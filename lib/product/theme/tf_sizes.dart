@@ -54,6 +54,9 @@ abstract final class TfSizes {
   /// Tıklanabilir kartın üzerine gelince yükseldiği mesafe.
   static const double cardLift = 4;
 
+  /// Belirme hareketinde (`TfReveal`) öğenin başladığı dikey kayma mesafesi.
+  static const double revealOffset = 20;
+
   static const double borderThin = 1;
   static const double focusRing = 2;
 }
