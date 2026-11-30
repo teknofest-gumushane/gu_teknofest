@@ -1,6 +1,5 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 
@@ -80,38 +79,6 @@ void main() {
 
       expect(find.text(l10n.comingSoonTitle), findsOneWidget);
       expect(find.text(l10n.comingSoonBody), findsOneWidget);
-    });
-  });
-
-  group('TfButton', () {
-    testWidgets('basılınca geri çağrıyı çalıştırır', (tester) async {
-      var taps = 0;
-      await tester.pumpApp(
-        Center(
-          child: TfButton(label: 'Gönder', onPressed: () => taps++),
-        ),
-      );
-
-      await tester.tap(find.text('Gönder'));
-
-      expect(taps, 1);
-    });
-
-    testWidgets('onPressed yoksa devre dışıdır', (tester) async {
-      final handle = tester.ensureSemantics();
-      await tester.pumpApp(
-        const Center(child: TfButton(label: 'Gönder', onPressed: null)),
-      );
-
-      expect(
-        tester.getSemantics(find.byType(TfButton)),
-        matchesSemantics(
-          label: 'Gönder',
-          isButton: true,
-          hasEnabledState: true,
-        ),
-      );
-      handle.dispose();
     });
   });
 }

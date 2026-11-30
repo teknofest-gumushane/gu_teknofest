@@ -83,7 +83,11 @@ class LandingHeader extends StatelessWidget {
                                   onTap: () => onSectionSelected(id),
                                 ),
                               TfGap.w12,
-                              TfButton(label: l10n.navJoin, onPressed: onJoin),
+                              TfButton(
+                                label: l10n.navJoin,
+                                onPressed: onJoin,
+                                onBrand: true,
+                              ),
                             ],
                           ),
                         ),

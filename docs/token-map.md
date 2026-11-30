@@ -62,12 +62,13 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | Token | Değer | Kullanım |
 |---|---|---|
 | `contentMaxWidth` | 1152 | İçerik en fazla genişliği |
+| `proseMaxWidth` | 720 | Paragraf metin bloklarının en fazla genişliği |
 | `headerLogoLarge` | 72 | Üst bar logosu, sayfa başında |
 | `headerLogoSmall` | 44 | Üst bar logosu, kaydırınca |
 | `notFoundLogo` | 160 | Bulunamadı sayfasındaki logo |
 | `logoPlateContentFactor` | 0.72 | Beyaz daire zeminli logoda görselin daireye oranı |
 | `tapTarget` | 44 | En küçük dokunma alanı, ikon butonlar |
-| `iconSm` / `iconMd` / `iconLg` | 16 / 20 / 24 | İkon boyutları |
+| `iconSm` / `iconMd` / `iconLg` / `iconXl` | 16 / 20 / 24 / 40 | İkon boyutları |
 | `drawerWidth` | 320 | Çekmece menü genişliği |
 | `borderThin` | 1 | Kenarlık kalınlığı |
 | `focusRing` | 2 | Odak çerçevesi kalınlığı |
@@ -75,6 +76,8 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `stateMaxWidth` | 480 | Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği |
 | `spinner` | 32 | Bekleme göstergesinin çapı |
 | `spinnerStroke` | 3 | Bekleme göstergesinin çizgi kalınlığı |
+| `buttonSpinner` | 16 | Buton içindeki bekleme göstergesinin çapı |
+| `buttonSpinnerStroke` | 2 | Buton içindeki bekleme göstergesinin çizgi kalınlığı |
 | `pastEventsMaxHeight` | 560 | Masaüstünde geçmiş etkinlikler listesinin en fazla yüksekliği |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)

@@ -48,4 +48,12 @@ abstract final class TfIcons {
   static const TfIconData imagePlaceholder = TfMaterialIconData(
     Icons.image_outlined,
   );
+  static const TfIconData group = TfMaterialIconData(Icons.groups_rounded);
+  static const TfIconData rocket = TfMaterialIconData(
+    Icons.rocket_launch_rounded,
+  );
+  static const TfIconData school = TfMaterialIconData(Icons.school_rounded);
+  static const TfIconData trophy = TfMaterialIconData(
+    Icons.emoji_events_rounded,
+  );
 }
