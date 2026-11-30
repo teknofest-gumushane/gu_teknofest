@@ -51,6 +51,11 @@
   "@commonLoading": { "description": "Yükleniyor görünümünün varsayılan ekran okuyucu etiketi." },
   "commonErrorMessage": "İçerik yüklenemedi. Lütfen tekrar deneyin.",
   "@commonErrorMessage": { "description": "Hata görünümünün varsayılan mesajı." },
+  "buttonLoadingSemantics": "{label}, yükleniyor",
+  "@buttonLoadingSemantics": {
+    "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
+    "placeholders": { "label": { "type": "String", "example": "Başvuruyu gönder" } }
+  },
 
   "footerCopyright": "© {year} Gümüşhane Üniversitesi Teknofest Kulübü",
   "@footerCopyright": {
