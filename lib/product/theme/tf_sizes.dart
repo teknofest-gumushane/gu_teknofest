@@ -38,6 +38,12 @@ abstract final class TfSizes {
   /// Bekleme göstergesinin çizgi kalınlığı.
   static const double spinnerStroke = 3;
 
+  /// Buton içindeki bekleme göstergesinin çapı.
+  static const double buttonSpinner = 16;
+
+  /// Buton içindeki bekleme göstergesinin çizgi kalınlığı.
+  static const double buttonSpinnerStroke = 2;
+
   /// Bulunamadı sayfasındaki logonun kenarı.
   static const double notFoundLogo = 160;
 
