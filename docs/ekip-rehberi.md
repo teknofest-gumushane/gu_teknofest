@@ -79,7 +79,17 @@ duracak. Özellik ve düzen olarak [mauteknofest.com](https://mauteknofest.com) 
 | Claude Code | Yapay zekâ aracı | Claude aboneliği (Pro, Max, Team …) ya da Console hesabı gerekir |
 
 Windows kullanıyorsan: projedeki betikler `bash` ile çalışır; **Git for Windows** (Git Bash) ya da WSL
-kur ve komutları orada çalıştır. Betikler Windows'ta denenmedi; sorun çıkarsa issue aç.
+kur ve komutları orada çalıştır. Depodaki `.gitattributes` dosyaları her platformda LF satır sonuyla
+getirir. Bu dosya gelmeden önce klonladıysan satır sonlarını bir kez düzelt (önce değişikliklerini
+commit et ya da `git stash` ile kenara al; son komut kaydedilmemiş değişiklikleri siler):
+
+```bash
+git pull
+git rm -r --cached -q .
+git reset --hard
+```
+
+Windows'ta başka bir sorun çıkarsa issue aç.
 
 ### Adımlar
 
@@ -509,6 +519,7 @@ hard-delete → test. Betiklerin tamamı: [`tool/README.md`](../tool/README.md).
 | Analiz "dosya bulunamadı" ya da `part` hatası veriyor | `bash tool/codegen.sh` (dal değiştirince de gerekir) |
 | Commit durdu, "kalite kapısı kırmızı" | Claude'a: *"Commit durdu, çıktıdaki ilk hatayı düzelt."* |
 | Kapı `format` adımında kırmızı | `dart format lib test packages` |
+| Windows'ta testler ya da betikler satır sonu (`\r`) yüzünden bozuluyor | Satır sonlarını bir kez düzelt: [Kurulum](#2-kurulum-bir-kez) bölümündeki Windows notu |
 | Hook sürekli aynı satırda uyarıyor | Token eksik olabilir: *"Bu ölçü için token ekle ve token-map'i güncelle."* |
 | PR'da CI kırmızı, yerelde yeşil | `bash tool/quality_gate.sh --check-format` ile yeniden üret; çıktıyı Claude'a ver |
 | Dalın `main`'in gerisinde, çakışma var | Claude'a: *"main'i dalıma birleştir, çakışmaları çöz, kapıyı çalıştır."* |

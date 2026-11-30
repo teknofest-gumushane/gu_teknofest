@@ -200,7 +200,12 @@ void main() {
         ),
       );
       expect(
-        RegExp(r'^\s+final [^;]*\bsnapshot;', multiLine: true).hasMatch(source),
+        // Yalnız yatay boşluk: `\s` satır sonunu da yutar ve CRLF'de yanlış
+        // eşleşir (#34).
+        RegExp(
+          r'^[ \t]+final [^;]*\bsnapshot;',
+          multiLine: true,
+        ).hasMatch(source),
         isFalse,
       );
     });
