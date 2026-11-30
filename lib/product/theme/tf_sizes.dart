@@ -33,6 +33,9 @@ abstract final class TfSizes {
   /// içine kırpılmadan sığar.
   static const double logoPlateContentFactor = 0.72;
 
+  /// Tıklanabilir kartın üzerine gelince yükseldiği mesafe.
+  static const double cardLift = 4;
+
   static const double borderThin = 1;
   static const double focusRing = 2;
 }
