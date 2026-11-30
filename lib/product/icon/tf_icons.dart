@@ -44,6 +44,7 @@ abstract final class TfIcons {
   static const TfIconData error = TfMaterialIconData(
     Icons.error_outline_rounded,
   );
+  static const TfIconData empty = TfMaterialIconData(Icons.inbox_rounded);
   static const TfIconData imagePlaceholder = TfMaterialIconData(
     Icons.image_outlined,
   );

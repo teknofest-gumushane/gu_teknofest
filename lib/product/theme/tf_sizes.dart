@@ -26,6 +26,15 @@ abstract final class TfSizes {
   /// "Yakında" kartının en fazla genişliği.
   static const double comingSoonMaxWidth = 480;
 
+  /// Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği.
+  static const double stateMaxWidth = 480;
+
+  /// Bekleme göstergesinin çapı.
+  static const double spinner = 32;
+
+  /// Bekleme göstergesinin çizgi kalınlığı.
+  static const double spinnerStroke = 3;
+
   /// Bulunamadı sayfasındaki logonun kenarı.
   static const double notFoundLogo = 160;
 

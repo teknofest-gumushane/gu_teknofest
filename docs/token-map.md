@@ -72,6 +72,9 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `borderThin` | 1 | Kenarlık kalınlığı |
 | `focusRing` | 2 | Odak çerçevesi kalınlığı |
 | `cardLift` | 4 | Tıklanabilir kartın üzerine gelince yükselmesi |
+| `stateMaxWidth` | 480 | Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği |
+| `spinner` | 32 | Bekleme göstergesinin çapı |
+| `spinnerStroke` | 3 | Bekleme göstergesinin çizgi kalınlığı |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
 
