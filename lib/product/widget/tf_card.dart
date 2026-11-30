@@ -13,6 +13,10 @@ import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 /// çerçevesi belirginleşir ve ekran okuyucuya buton olarak bildirilir.
 /// [onTap] yoksa yalnızca bir kaptır.
 ///
+/// Tıklanabilir kartın içeriği ekran okuyucudan gizlenir (kart tek bir
+/// butondur, etiketi [semanticLabel]); kartın içine ayrıca tıklanabilir öğe
+/// konmaz.
+///
 /// İçerik kartın köşelerine göre kırpılır; kartın üstüne dayanan bir görsel
 /// için [padding] `EdgeInsets.zero` verilir.
 class TfCard extends StatefulWidget {
@@ -91,7 +95,11 @@ class _TfCardState extends State<TfCard> {
         ),
       ),
       padding: widget.padding,
-      child: widget.child,
+      // Tıklanabilir kart ekran okuyucuya tek bir buton olarak, yalnızca
+      // [semanticLabel] ile bildirilir; içeriği ayrıca okunmaz.
+      child: _interactive
+          ? ExcludeSemantics(child: widget.child)
+          : widget.child,
     );
 
     if (!_interactive) return card;
@@ -104,8 +112,16 @@ class _TfCardState extends State<TfCard> {
       child: FocusableActionDetector(
         mouseCursor: SystemMouseCursors.click,
         onShowFocusHighlight: (value) => setState(() => _focused = value),
+        // Space ve masaüstü Enter `ActivateIntent`; web'de Enter
+        // `ButtonActivateIntent` gönderir. İkisi de bağlanır.
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              _activate();
+              return null;
+            },
+          ),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
             onInvoke: (_) {
               _activate();
               return null;
@@ -119,6 +135,9 @@ class _TfCardState extends State<TfCard> {
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
+            // Dokunma eylemi yukarıdaki Semantics düğümünde; ikinci bir
+            // dokunulabilir düğüm oluşmasın.
+            excludeFromSemantics: true,
             onTap: _activate,
             child: card,
           ),

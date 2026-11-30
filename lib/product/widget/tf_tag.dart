@@ -121,34 +121,50 @@ class _TfSelectableTagState extends State<_TfSelectableTag> {
       ),
     );
 
+    void activate() => widget.onSelected();
+
+    // Ekran okuyucu: tek düğüm (buton, seçili durumu, etiket, dokunma). Odak
+    // bayrakları FocusableActionDetector'dan gelir; yalnızca görünen metin
+    // dışarıda bırakılır.
     return Semantics(
       container: true,
       button: true,
       selected: selected,
       label: widget.label,
-      onTap: widget.onSelected,
-      child: ExcludeSemantics(
-        child: FocusableActionDetector(
-          mouseCursor: SystemMouseCursors.click,
-          onShowFocusHighlight: (value) => setState(() => _focused = value),
-          actions: {
-            ActivateIntent: CallbackAction<ActivateIntent>(
-              onInvoke: (_) {
-                widget.onSelected();
-                return null;
-              },
-            ),
-          },
-          // Üzerine gelme odak vurgusu kipinden bağımsız izlenir.
-          child: MouseRegion(
-            onEnter: (_) => setState(() => _hovered = true),
-            onExit: (_) => setState(() => _hovered = false),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: widget.onSelected,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: TfSizes.tapTarget),
-                child: Center(widthFactor: 1, heightFactor: 1, child: pill),
+      onTap: activate,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
+        // Space ve masaüstü Enter `ActivateIntent`; web'de Enter
+        // `ButtonActivateIntent` gönderir. İkisi de bağlanır.
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              activate();
+              return null;
+            },
+          ),
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(
+            onInvoke: (_) {
+              activate();
+              return null;
+            },
+          ),
+        },
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: activate,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: TfSizes.tapTarget),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              // Üzerine gelme görünen hapa bağlı; dokunma alanı daha yüksek.
+              child: MouseRegion(
+                onEnter: (_) => setState(() => _hovered = true),
+                onExit: (_) => setState(() => _hovered = false),
+                child: ExcludeSemantics(child: pill),
               ),
             ),
           ),

@@ -146,6 +146,25 @@ void main() {
       expect(taps, 2);
     });
 
+    testWidgets('web Enter niyeti (ButtonActivateIntent) çalıştırır', (
+      tester,
+    ) async {
+      // Flutter web'de Enter ActivateIntent değil ButtonActivateIntent
+      // gönderir. VM'de Enter varsayılan eşlemeye düştüğü için niyet odaklı
+      // öğeye doğrudan gönderilir.
+      await tester.pumpApp(chip());
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      Actions.maybeInvoke(
+        primaryFocus!.context!,
+        const ButtonActivateIntent(),
+      );
+      await tester.pump();
+
+      expect(taps, 1);
+    });
+
     testWidgets('ekran okuyucuya buton ve seçili durumuyla bildirilir', (
       tester,
     ) async {
@@ -160,6 +179,7 @@ void main() {
           isSelected: true,
           hasSelectedState: true,
           hasTapAction: true,
+          isFocusable: true,
         ),
       );
 

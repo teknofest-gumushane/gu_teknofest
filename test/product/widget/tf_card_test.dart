@@ -188,7 +188,26 @@ void main() {
       expect(_top(tester), before);
     });
 
-    testWidgets('ekran okuyucuya etiketiyle buton olarak bildirilir', (
+    testWidgets('web Enter niyeti (ButtonActivateIntent) çalıştırır', (
+      tester,
+    ) async {
+      // Flutter web'de Enter ActivateIntent değil ButtonActivateIntent
+      // gönderir. VM'de Enter varsayılan eşlemeye düştüğü için niyet odaklı
+      // öğeye doğrudan gönderilir.
+      await tester.pumpApp(card());
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
+      Actions.maybeInvoke(
+        primaryFocus!.context!,
+        const ButtonActivateIntent(),
+      );
+      await tester.pump();
+
+      expect(taps, 1);
+    });
+
+    testWidgets('ekran okuyucuya tek buton olarak, yalnız etiketiyle', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
@@ -199,10 +218,32 @@ void main() {
         isSemantics(
           label: l10n.navProjects,
           isButton: true,
+          isFocusable: true,
           hasTapAction: true,
         ),
       );
+      // İçerik ayrı (ve ikinci kez dokunulabilir) bir düğüm olarak okunmaz.
+      expect(find.bySemanticsLabel(l10n.projectsTitle), findsNothing);
       semantics.dispose();
+    });
+
+    testWidgets('hareket azaltılmışsa yükselme anında olur', (tester) async {
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: card(),
+          ),
+        ),
+      );
+      final before = _top(tester);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.byType(TfCard)));
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+
+      expect(_top(tester), before - TfSizes.cardLift);
     });
   });
 

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_card.dart';
 import 'package:gu_teknofest/product/widget/tf_responsive_grid.dart';
 
 import '../../helpers/pump_app.dart';
@@ -74,6 +75,35 @@ void main() {
     ];
     expect(heights[0], heights[1]);
     expect(heights[2], heights[1]);
+  });
+
+  testWidgets('TfCard hücreleri de eşit yükseklikte, taşma yok', (
+    tester,
+  ) async {
+    final long = [for (var i = 0; i < 8; i++) l10n.notFoundBody].join(' ');
+    await tester.pumpApp(
+      SingleChildScrollView(
+        child: TfResponsiveGrid(
+          children: [
+            TfCard(
+              onTap: () {},
+              semanticLabel: l10n.navProjects,
+              child: Text(l10n.navProjects),
+            ),
+            TfCard(child: Text(long)),
+            TfCard(glass: true, child: Text(l10n.navTeam)),
+          ],
+        ),
+      ),
+    );
+
+    final heights = [
+      for (final card in tester.widgetList(find.byType(TfCard)))
+        tester.getSize(find.byWidget(card)).height,
+    ];
+    expect(heights, hasLength(3));
+    expect(heights.toSet(), hasLength(1));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('eksik son satır sola yaslı ve aynı genişlikte', (tester) async {

@@ -10,6 +10,10 @@ import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 /// yüksekliğine uyar (sabit yükseklik verilmez). Son satır eksikse öğeler sola
 /// yaslanır ve diğer satırlarla aynı genişlikte kalır. Genel sayfa tek bir
 /// kaydırma alanı olduğu için ızgara tembel (lazy) değildir.
+///
+/// Satırlar `IntrinsicHeight` ile ölçülür: hücrelerin içinde kendi boyunu
+/// söyleyemeyen widget'lar (`LayoutBuilder`, `ListView`, `GridView` gibi)
+/// kullanılamaz; hata verir.
 class TfResponsiveGrid extends StatelessWidget {
   /// Izgara oluşturur.
   const TfResponsiveGrid({
