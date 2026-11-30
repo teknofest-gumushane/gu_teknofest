@@ -17,9 +17,6 @@ import 'tf_test_sizes.dart';
 Future<AppLocalizations> loadL10n() =>
     AppLocalizations.delegate.load(AppLocalizations.supportedLocales.first);
 
-/// `assets/mock` altındaki sahte veri dosyaları (uzantısız adlar).
-const _mockFiles = ['club_info', 'projects', 'events', 'members', 'gallery'];
-
 /// GetIt kayıtlarını `assets/mock` dosyalarıyla kurar ve test bitince
 /// sıfırlar. Veri okuyan ekran testlerinin `setUp`'ında çağrılır.
 ///
@@ -28,9 +25,13 @@ const _mockFiles = ['club_info', 'projects', 'events', 'members', 'gallery'];
 /// gerekmeden bir `pump()` ile tamamlanır (gerçek dosya okuması sahte zamanda
 /// hiç bitmez). Saat verilmezse [FakeAppClock] kullanılır.
 Future<void> setUpTestDependencies({AppClock? clock}) async {
+  // `assets/mock` altındaki her `.json` dosyası; yeni dosya eklenince bu
+  // yardımcı değişmez.
   final files = {
-    for (final name in _mockFiles)
-      name: File('assets/mock/$name.json').readAsStringSync(),
+    for (final file in Directory('assets/mock').listSync().whereType<File>())
+      if (file.path.endsWith('.json'))
+        file.uri.pathSegments.last.replaceAll('.json', ''): file
+            .readAsStringSync(),
   };
   await ProjectDependency.reset();
   await ProjectDependency.setup(

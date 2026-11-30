@@ -1,7 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/landing_view.dart';
+import 'package:gu_teknofest/features/landing/view/section/about_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/events_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/gallery_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/hero_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/projects_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/socials_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
@@ -17,10 +23,19 @@ void main() {
   setUpAll(() async => l10n = await loadL10n());
   setUp(setUpTestDependencies);
 
-  double scrollOffset(WidgetTester tester) => tester
-      .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-      .controller!
-      .offset;
+  // Sayfanın kendi kaydırma alanı: ağaçtaki ilk SingleChildScrollView.
+  // Bölümler kendi iç kaydırma alanlarını ekleyebilir (ör. #14).
+  final pageScroll = find
+      .descendant(
+        of: find.byType(LandingView),
+        matching: find.byType(SingleChildScrollView),
+      )
+      .first;
+
+  ScrollController pageController(WidgetTester tester) =>
+      tester.widget<SingleChildScrollView>(pageScroll).controller!;
+
+  double scrollOffset(WidgetTester tester) => pageController(tester).offset;
 
   group('LandingView · masaüstü', () {
     testWidgets('üst barda altı bölüm linki ve Takıma Katıl butonu var', (
@@ -46,20 +61,26 @@ void main() {
     testWidgets('yedi bölümün başlığı sayfada bulunur', (tester) async {
       await tester.pumpApp(const LandingView());
 
+      // Her başlık kendi bölümünün içinde aranır: hero başlığı üst bardaki
+      // marka adıyla aynı metin olduğu için sayfa genelinde aramak yetmez.
       final titles = {
-        LandingSectionId.hero: l10n.heroTitle,
-        LandingSectionId.about: l10n.aboutTitle,
-        LandingSectionId.projects: l10n.projectsTitle,
-        LandingSectionId.events: l10n.eventsTitle,
-        LandingSectionId.gallery: l10n.galleryTitle,
-        LandingSectionId.team: l10n.teamTitle,
-        LandingSectionId.socials: l10n.socialsTitle,
+        LandingSectionId.hero: (HeroSection, l10n.heroTitle),
+        LandingSectionId.about: (AboutSection, l10n.aboutTitle),
+        LandingSectionId.projects: (ProjectsSection, l10n.projectsTitle),
+        LandingSectionId.events: (EventsSection, l10n.eventsTitle),
+        LandingSectionId.gallery: (GallerySection, l10n.galleryTitle),
+        LandingSectionId.team: (TeamSection, l10n.teamTitle),
+        LandingSectionId.socials: (SocialsSection, l10n.socialsTitle),
       };
       expect(titles.keys, unorderedEquals(LandingSectionId.values));
-      for (final MapEntry(key: id, value: title) in titles.entries) {
+      for (final MapEntry(key: id, value: (section, title)) in titles.entries) {
         expect(
-          find.text(title, skipOffstage: false),
-          findsAtLeastNWidgets(1),
+          find.descendant(
+            of: find.byType(section, skipOffstage: false),
+            matching: find.text(title, skipOffstage: false),
+            skipOffstage: false,
+          ),
+          findsOneWidget,
           reason: id.name,
         );
       }
@@ -118,7 +139,7 @@ void main() {
       );
 
       await tester.drag(
-        find.byType(SingleChildScrollView),
+        pageScroll,
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();
@@ -227,9 +248,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
 
-        final controller = tester
-            .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-            .controller!;
+        final controller = pageController(tester);
         controller.jumpTo(controller.position.maxScrollExtent);
         await tester.pumpAndSettle();
 
