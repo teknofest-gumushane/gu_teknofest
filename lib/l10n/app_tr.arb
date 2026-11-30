@@ -45,6 +45,13 @@
   "comingSoonBody": "Ekibimiz bu bölüm üzerinde çalışıyor.",
   "joinComingSoon": "Başvuru formu yakında açılacak.",
 
+  "commonRetry": "Tekrar dene",
+  "@commonRetry": { "description": "Hata görünümündeki yeniden deneme düğmesi." },
+  "commonLoading": "Yükleniyor",
+  "@commonLoading": { "description": "Yükleniyor görünümünün varsayılan ekran okuyucu etiketi." },
+  "commonErrorMessage": "İçerik yüklenemedi. Lütfen tekrar deneyin.",
+  "@commonErrorMessage": { "description": "Hata görünümünün varsayılan mesajı." },
+
   "footerCopyright": "© {year} Gümüşhane Üniversitesi Teknofest Kulübü",
   "@footerCopyright": {
     "description": "Alt bilgideki telif satırı.",
