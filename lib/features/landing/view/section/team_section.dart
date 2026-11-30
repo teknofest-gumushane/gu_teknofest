@@ -10,7 +10,10 @@ import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 /// (`docs/analiz.md` §1 "Ekibimiz").
 class TeamSection extends ConsumerWidget {
   /// Bölümü oluşturur.
-  const TeamSection({super.key});
+  const TeamSection({required this.onJoin, super.key});
+
+  /// "Ekibe Katıl" butonu (başvuru formunu açar).
+  final VoidCallback onJoin;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

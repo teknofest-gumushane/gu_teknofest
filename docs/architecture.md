@@ -62,11 +62,11 @@ gu_teknofest/
 │   │   ├── theme/                tf_colors, tf_spacing, tf_radius, tf_sizes, tf_typography, tf_shadows,
 │   │   │                         tf_gradients, tf_motion, tf_breakpoints, tf_theme, tf_theme_extension
 │   │   ├── icon/                 tf_icons.dart, tf_icon.dart
-│   │   ├── extension/            build_context_x, build_context_l10n_x, build_context_responsive_x, string_x
+│   │   ├── extension/            *_x.dart (güncel liste klasörde)
 │   │   ├── form/                 form_field_error.dart
 │   │   ├── mixin/                external_link_mixin, form_validation_mixin
 │   │   ├── navigation/           app_router.dart, not_found_view.dart, routes/app_routes.dart
-│   │   └── widget/               tf_section_frame, tf_coming_soon, tf_button, tf_logo, tf_max_width_box
+│   │   └── widget/               tf_*.dart (ortak widget'lar; güncel liste klasörde)
 │   ├── features/
 │   │   ├── landing/
 │   │   │   ├── provider/         bölüm başına view_model + state (bölümler yazıldıkça)

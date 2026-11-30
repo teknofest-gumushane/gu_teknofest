@@ -8,19 +8,38 @@ import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/theme/tf_theme.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
+import '../fakes/fake_app_clock.dart';
 import 'tf_test_sizes.dart';
 
 /// Türkçe metinler (testte beklenen metni ARB'den almak için).
 Future<AppLocalizations> loadL10n() =>
     AppLocalizations.delegate.load(AppLocalizations.supportedLocales.first);
 
-/// GetIt kayıtlarını `assets/mock` dosyalarıyla (gecikmesiz) kurar ve test
-/// bitince sıfırlar. Veri okuyan ekran testlerinin `setUp`'ında çağrılır.
-Future<void> setUpTestDependencies() async {
+/// `assets/mock` altındaki sahte veri dosyaları (uzantısız adlar).
+const _mockFiles = ['club_info', 'projects', 'events', 'members', 'gallery'];
+
+/// GetIt kayıtlarını `assets/mock` dosyalarıyla kurar ve test bitince
+/// sıfırlar. Veri okuyan ekran testlerinin `setUp`'ında çağrılır.
+///
+/// Dosyalar burada **eşzamanlı** okunur ve yükleyiciye bellekteki metin
+/// verilir. Böylece `testWidgets` içinde bir repository okuması, `runAsync`
+/// gerekmeden bir `pump()` ile tamamlanır (gerçek dosya okuması sahte zamanda
+/// hiç bitmez). Saat verilmezse [FakeAppClock] kullanılır.
+Future<void> setUpTestDependencies({AppClock? clock}) async {
+  final files = {
+    for (final name in _mockFiles)
+      name: File('assets/mock/$name.json').readAsStringSync(),
+  };
   await ProjectDependency.reset();
   await ProjectDependency.setup(
-    mockAssetLoader: (name) => File('assets/mock/$name.json').readAsString(),
+    mockAssetLoader: (name) async {
+      final text = files[name];
+      if (text == null) throw StateError('Sahte veri dosyası yok: $name');
+      return text;
+    },
+    clock: clock ?? FakeAppClock(),
   );
   addTearDown(ProjectDependency.reset);
 }
@@ -36,9 +55,13 @@ extension PumpApp on WidgetTester {
   }
 
   /// [child]'ı tek başına çizer.
+  ///
+  /// [settle] `false` ise animasyonların bitmesi beklenmez, tek kare çizilir
+  /// (sonsuz animasyon, ör. bekleme göstergesi, içeren widget'lar için).
   Future<void> pumpApp(
     Widget child, {
     Size size = TfTestSizes.desktop,
+    bool settle = true,
   }) async {
     setScreenSize(size);
     await pumpWidget(
@@ -52,13 +75,15 @@ extension PumpApp on WidgetTester {
         ),
       ),
     );
-    await pumpAndSettle();
+    await _settle(settle);
   }
 
-  /// Uygulamayı [router] ile çizer (rota testleri).
+  /// Uygulamayı [router] ile çizer (rota testleri). [settle] için bkz.
+  /// [pumpApp].
   Future<void> pumpRouter(
     GoRouter router, {
     Size size = TfTestSizes.desktop,
+    bool settle = true,
   }) async {
     setScreenSize(size);
     await pumpWidget(
@@ -72,6 +97,8 @@ extension PumpApp on WidgetTester {
         ),
       ),
     );
-    await pumpAndSettle();
+    await _settle(settle);
   }
+
+  Future<void> _settle(bool settle) => settle ? pumpAndSettle() : pump();
 }

@@ -5,7 +5,6 @@ import 'package:gu_teknofest/features/landing/view/section/hero_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
-import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +15,7 @@ void main() {
   late AppLocalizations l10n;
 
   setUpAll(() async => l10n = await loadL10n());
+  setUp(setUpTestDependencies);
 
   double scrollOffset(WidgetTester tester) => tester
       .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
@@ -43,15 +43,26 @@ void main() {
       expect(find.byTooltip(l10n.navOpenMenu), findsNothing);
     });
 
-    testWidgets('yedi bölümün hepsi "yakında" yer tutucusu gösterir', (
-      tester,
-    ) async {
+    testWidgets('yedi bölümün başlığı sayfada bulunur', (tester) async {
       await tester.pumpApp(const LandingView());
 
-      expect(
-        find.byType(TfComingSoon, skipOffstage: false),
-        findsNWidgets(LandingSectionId.values.length),
-      );
+      final titles = {
+        LandingSectionId.hero: l10n.heroTitle,
+        LandingSectionId.about: l10n.aboutTitle,
+        LandingSectionId.projects: l10n.projectsTitle,
+        LandingSectionId.events: l10n.eventsTitle,
+        LandingSectionId.gallery: l10n.galleryTitle,
+        LandingSectionId.team: l10n.teamTitle,
+        LandingSectionId.socials: l10n.socialsTitle,
+      };
+      expect(titles.keys, unorderedEquals(LandingSectionId.values));
+      for (final MapEntry(key: id, value: title) in titles.entries) {
+        expect(
+          find.text(title, skipOffstage: false),
+          findsAtLeastNWidgets(1),
+          reason: id.name,
+        );
+      }
     });
 
     testWidgets('bölüm içerikleri üst barla aynı sol hizadan başlar', (
@@ -216,10 +227,10 @@ void main() {
 
         expect(tester.takeException(), isNull);
 
-        await tester.drag(
-          find.byType(SingleChildScrollView),
-          const Offset(0, -5000),
-        );
+        final controller = tester
+            .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+            .controller!;
+        controller.jumpTo(controller.position.maxScrollExtent);
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);
