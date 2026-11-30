@@ -54,6 +54,18 @@ abstract final class TfInsets {
     vertical: TfSpacing.s8,
   );
 
+  /// Düz etiketin (`TfTag`) iç boşluğu.
+  static const EdgeInsets tag = EdgeInsets.symmetric(
+    horizontal: TfSpacing.s12,
+    vertical: TfSpacing.s4,
+  );
+
+  /// Seçilebilir çipin (`TfTag`) iç boşluğu.
+  static const EdgeInsets chip = EdgeInsets.symmetric(
+    horizontal: TfSpacing.s16,
+    vertical: TfSpacing.s8,
+  );
+
   /// Çekmece menü satırının iç boşluğu.
   static const EdgeInsets drawerItem = EdgeInsets.symmetric(
     horizontal: TfSpacing.s24,

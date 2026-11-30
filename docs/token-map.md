@@ -44,6 +44,7 @@ Hero gradyanı: `TfGradients.hero` — sol üstten sağ alta `brandPurple → pr
 | | | | `s96` | 96 |
 
 Hazır boşluk widget'ları: `TfGap.h8`, `TfGap.w16` gibi (`SizedBox` yerine).
+Hazır iç boşluklar `TfInsets.*`: `all8` … `all32`, `button` (20 / 12), `navLink` (12 / 8), `drawerItem` (24 / 16), `tag` (12 / 4, düz etiket), `chip` (16 / 8, seçilebilir çip); parantezde yatay / dikey.
 Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dikey boşluğu: mobil `s80`, diğer `s96`.
 
 ## Köşe — `TfRadius.*`
@@ -70,6 +71,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `drawerWidth` | 320 | Çekmece menü genişliği |
 | `borderThin` | 1 | Kenarlık kalınlığı |
 | `focusRing` | 2 | Odak çerçevesi kalınlığı |
+| `cardLift` | 4 | Tıklanabilir kartın üzerine gelince yükselmesi |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
 
