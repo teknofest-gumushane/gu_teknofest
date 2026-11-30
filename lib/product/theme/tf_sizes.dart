@@ -3,6 +3,9 @@ abstract final class TfSizes {
   /// İçerik en fazla genişliği.
   static const double contentMaxWidth = 1152;
 
+  /// Paragraf metin bloklarının okunabilirlik için en fazla genişliği.
+  static const double proseMaxWidth = 720;
+
   /// Üst bar logosu, sayfa başında.
   static const double headerLogoLarge = 72;
 
