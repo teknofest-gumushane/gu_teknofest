@@ -1,11 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/landing_view.dart';
+import 'package:gu_teknofest/features/landing/view/section/about_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/events_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/gallery_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/hero_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/projects_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/socials_section.dart';
+import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
-import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,11 +21,21 @@ void main() {
   late AppLocalizations l10n;
 
   setUpAll(() async => l10n = await loadL10n());
+  setUp(setUpTestDependencies);
 
-  double scrollOffset(WidgetTester tester) => tester
-      .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
-      .controller!
-      .offset;
+  // Sayfanın kendi kaydırma alanı: ağaçtaki ilk SingleChildScrollView.
+  // Bölümler kendi iç kaydırma alanlarını ekleyebilir (ör. #14).
+  final pageScroll = find
+      .descendant(
+        of: find.byType(LandingView),
+        matching: find.byType(SingleChildScrollView),
+      )
+      .first;
+
+  ScrollController pageController(WidgetTester tester) =>
+      tester.widget<SingleChildScrollView>(pageScroll).controller!;
+
+  double scrollOffset(WidgetTester tester) => pageController(tester).offset;
 
   group('LandingView · masaüstü', () {
     testWidgets('üst barda altı bölüm linki ve Takıma Katıl butonu var', (
@@ -43,15 +58,32 @@ void main() {
       expect(find.byTooltip(l10n.navOpenMenu), findsNothing);
     });
 
-    testWidgets('yedi bölümün hepsi "yakında" yer tutucusu gösterir', (
-      tester,
-    ) async {
+    testWidgets('yedi bölümün başlığı sayfada bulunur', (tester) async {
       await tester.pumpApp(const LandingView());
 
-      expect(
-        find.byType(TfComingSoon, skipOffstage: false),
-        findsNWidgets(LandingSectionId.values.length),
-      );
+      // Her başlık kendi bölümünün içinde aranır: hero başlığı üst bardaki
+      // marka adıyla aynı metin olduğu için sayfa genelinde aramak yetmez.
+      final titles = {
+        LandingSectionId.hero: (HeroSection, l10n.heroTitle),
+        LandingSectionId.about: (AboutSection, l10n.aboutTitle),
+        LandingSectionId.projects: (ProjectsSection, l10n.projectsTitle),
+        LandingSectionId.events: (EventsSection, l10n.eventsTitle),
+        LandingSectionId.gallery: (GallerySection, l10n.galleryTitle),
+        LandingSectionId.team: (TeamSection, l10n.teamTitle),
+        LandingSectionId.socials: (SocialsSection, l10n.socialsTitle),
+      };
+      expect(titles.keys, unorderedEquals(LandingSectionId.values));
+      for (final MapEntry(key: id, value: (section, title)) in titles.entries) {
+        expect(
+          find.descendant(
+            of: find.byType(section, skipOffstage: false),
+            matching: find.text(title, skipOffstage: false),
+            skipOffstage: false,
+          ),
+          findsOneWidget,
+          reason: id.name,
+        );
+      }
     });
 
     testWidgets('bölüm içerikleri üst barla aynı sol hizadan başlar', (
@@ -107,7 +139,7 @@ void main() {
       );
 
       await tester.drag(
-        find.byType(SingleChildScrollView),
+        pageScroll,
         const Offset(0, -300),
       );
       await tester.pumpAndSettle();
@@ -216,10 +248,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
 
-        await tester.drag(
-          find.byType(SingleChildScrollView),
-          const Offset(0, -5000),
-        );
+        final controller = pageController(tester);
+        controller.jumpTo(controller.position.maxScrollExtent);
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull);

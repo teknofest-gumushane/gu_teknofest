@@ -53,12 +53,19 @@ class _LandingViewState extends ConsumerState<LandingView>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                HeroSection(key: sectionKeys[LandingSectionId.hero]),
+                HeroSection(
+                  key: sectionKeys[LandingSectionId.hero],
+                  onJoin: onJoinPressed,
+                  onSectionSelected: onSectionSelected,
+                ),
                 AboutSection(key: sectionKeys[LandingSectionId.about]),
                 ProjectsSection(key: sectionKeys[LandingSectionId.projects]),
                 EventsSection(key: sectionKeys[LandingSectionId.events]),
                 GallerySection(key: sectionKeys[LandingSectionId.gallery]),
-                TeamSection(key: sectionKeys[LandingSectionId.team]),
+                TeamSection(
+                  key: sectionKeys[LandingSectionId.team],
+                  onJoin: onJoinPressed,
+                ),
                 SocialsSection(key: sectionKeys[LandingSectionId.socials]),
                 const LandingFooter(),
               ],
