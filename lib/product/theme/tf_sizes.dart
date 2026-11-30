@@ -35,6 +35,9 @@ abstract final class TfSizes {
   /// Bekleme göstergesinin çizgi kalınlığı.
   static const double spinnerStroke = 3;
 
+  /// Masaüstünde geçmiş etkinlikler listesinin en fazla yüksekliği.
+  static const double pastEventsMaxHeight = 560;
+
   /// Bulunamadı sayfasındaki logonun kenarı.
   static const double notFoundLogo = 160;
 

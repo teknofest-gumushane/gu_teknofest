@@ -30,6 +30,7 @@ void main() {
   testWidgets('TfApp Türkçe açılır; Material metinleri de Türkçedir', (
     tester,
   ) async {
+    await setUpTestDependencies();
     tester.setScreenSize(TfTestSizes.wide);
 
     await tester.pumpWidget(const ProviderScope(child: TfApp()));

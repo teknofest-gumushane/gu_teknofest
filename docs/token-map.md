@@ -75,6 +75,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `stateMaxWidth` | 480 | Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği |
 | `spinner` | 32 | Bekleme göstergesinin çapı |
 | `spinnerStroke` | 3 | Bekleme göstergesinin çizgi kalınlığı |
+| `pastEventsMaxHeight` | 560 | Masaüstünde geçmiş etkinlikler listesinin en fazla yüksekliği |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
 

@@ -10,6 +10,8 @@ import '../../helpers/pump_app.dart';
 import '../../helpers/tf_test_sizes.dart';
 
 void main() {
+  setUp(setUpTestDependencies);
+
   testWidgets('kök adres genel sayfayı açar', (tester) async {
     final router = AppRouter.create();
     addTearDown(router.dispose);

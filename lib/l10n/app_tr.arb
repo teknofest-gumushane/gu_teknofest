@@ -34,6 +34,43 @@
   "projectsTitle": "Üzerinde çalıştıklarımız",
   "eventsEyebrow": "Etkinlikler",
   "eventsTitle": "Buluşmalarımız",
+  "eventsUpcomingTitle": "Yaklaşan etkinlikler",
+  "@eventsUpcomingTitle": { "description": "Etkinlikler bölümü, yaklaşan etkinlikler alt başlığı." },
+  "eventsPastTitle": "Geçmiş etkinlikler",
+  "@eventsPastTitle": { "description": "Etkinlikler bölümü, geçmiş etkinlikler alt başlığı." },
+  "eventsUpcomingEmpty": "Şu anda planlanmış etkinlik yok.",
+  "@eventsUpcomingEmpty": { "description": "Etkinlikler bölümü, yaklaşan etkinlikler listesi boşken gösterilen mesaj." },
+  "eventsPastEmpty": "Henüz geçmiş etkinlik yok.",
+  "@eventsPastEmpty": { "description": "Etkinlikler bölümü, geçmiş etkinlikler listesi boşken gösterilen mesaj." },
+  "eventsEmptyTitle": "Henüz etkinlik eklenmedi.",
+  "@eventsEmptyTitle": { "description": "Etkinlikler bölümü, hiç etkinlik yokken gösterilen boş durum başlığı." },
+  "eventsErrorMessage": "Etkinlikler yüklenemedi.",
+  "@eventsErrorMessage": { "description": "Etkinlikler bölümü, veri yüklenemediğinde gösterilen hata mesajı." },
+  "eventsMetaFull": "{time} · {location} - {place}",
+  "@eventsMetaFull": {
+    "description": "Etkinlik kartında saat, konum ve mekan birlikte doluyken bilgi satırı.",
+    "placeholders": {
+      "time": { "type": "String" },
+      "location": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
+  "eventsMetaLocation": "{time} · {location}",
+  "@eventsMetaLocation": {
+    "description": "Etkinlik kartında yalnızca saat ve konum doluyken bilgi satırı.",
+    "placeholders": {
+      "time": { "type": "String" },
+      "location": { "type": "String" }
+    }
+  },
+  "eventsMetaPlace": "{time} · {place}",
+  "@eventsMetaPlace": {
+    "description": "Etkinlik kartında yalnızca saat ve mekan doluyken bilgi satırı.",
+    "placeholders": {
+      "time": { "type": "String" },
+      "place": { "type": "String" }
+    }
+  },
   "galleryEyebrow": "Galeri",
   "galleryTitle": "Kulüpten kareler",
   "teamEyebrow": "Ekibimiz",
