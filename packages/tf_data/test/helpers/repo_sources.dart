@@ -29,9 +29,11 @@ String _findRepoRoot() {
   }
 }
 
-/// Depo köküne göreli [relative] dosyasının metni.
+/// Depo köküne göreli [relative] dosyasının metni. Satır sonları `\n`'ye
+/// çevrilir: Windows'ta CRLF ile açılmış bir kopyada da kaynak desenleri aynı
+/// sonucu verir (#34).
 String readRepoFile(String relative) =>
-    File('$repoRoot/$relative').readAsStringSync();
+    File('$repoRoot/$relative').readAsStringSync().replaceAll('\r\n', '\n');
 
 /// Depo köküne göreli [relative] JSON dosyasının kök nesnesi.
 Map<String, Object?> readRepoJson(String relative) =>

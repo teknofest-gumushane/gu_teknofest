@@ -1,0 +1,17 @@
+# Satır sonları: depoda ve her platformdaki çalışma kopyasında LF (#34).
+# Windows'ta core.autocrlf=true olsa bile metin dosyaları LF gelir; böylece
+# kaynak okuyan testler ve bash betikleri (tool/*.sh) her yerde aynı davranır.
+* text=auto eol=lf
+
+# İkili dosyalar: satır sonu dönüşümü ve metin farkı yok.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
