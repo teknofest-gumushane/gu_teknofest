@@ -96,6 +96,7 @@ void main() {
       (
         tester,
       ) async {
+        await setUpTestDependencies();
         final router = AppRouter.create(initialLocation: '/olmayan-sayfa');
         addTearDown(router.dispose);
         await tester.pumpRouter(router);

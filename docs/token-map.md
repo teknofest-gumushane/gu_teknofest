@@ -78,6 +78,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `spinnerStroke` | 3 | Bekleme göstergesinin çizgi kalınlığı |
 | `buttonSpinner` | 16 | Buton içindeki bekleme göstergesinin çapı |
 | `buttonSpinnerStroke` | 2 | Buton içindeki bekleme göstergesinin çizgi kalınlığı |
+| `pastEventsMaxHeight` | 560 | Masaüstünde geçmiş etkinlikler listesinin en fazla yüksekliği |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
 
