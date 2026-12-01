@@ -75,6 +75,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `cardLift` | 4 | Tıklanabilir kartın üzerine gelince yükselmesi |
 | `revealOffset` | 20 | Belirme hareketinde (`TfReveal`) başlangıç dikey kayması |
 | `stateMaxWidth` | 480 | Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği |
+| `dialogMaxWidth` | 560 | Açılır pencerelerin (`TfDialog`) en fazla genişliği |
 | `spinner` | 32 | Bekleme göstergesinin çapı |
 | `spinnerStroke` | 3 | Bekleme göstergesinin çizgi kalınlığı |
 | `buttonSpinner` | 16 | Buton içindeki bekleme göstergesinin çapı |
