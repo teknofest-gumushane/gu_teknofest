@@ -162,10 +162,36 @@ void main() {
     });
 
     testWidgets(
-      'varsayılanlarda (boş sabitler) buton yok ve socialsEmptyTitle görünür',
+      'varsayılanlarla adresi girilen hesapların butonları görünür',
       (tester) async {
         await tester.pumpApp(
           const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
+        );
+
+        expect(find.byType(TfComingSoon), findsNothing);
+        expect(find.byType(TfEmptyState), findsNothing);
+
+        final activeAccounts = SocialAccount.values
+            .where((account) => account.defaultUrl.trim().isNotEmpty)
+            .toList();
+        expect(activeAccounts, isNotEmpty);
+        expect(
+          find.byType(TfIconButton),
+          findsNWidgets(activeAccounts.length),
+        );
+        for (final account in activeAccounts) {
+          expect(find.byTooltip(account.label(l10n)), findsOneWidget);
+        }
+      },
+    );
+
+    testWidgets(
+      'tüm adresler boşken buton yok ve socialsEmptyTitle görünür',
+      (tester) async {
+        await tester.pumpApp(
+          const Scaffold(
+            body: SingleChildScrollView(child: SocialsSection(urls: {})),
+          ),
         );
 
         expect(find.byType(TfComingSoon), findsNothing);
