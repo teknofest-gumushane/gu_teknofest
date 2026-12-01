@@ -6,12 +6,16 @@ import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/landing/view/section/events_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/event_tile.dart';
+import 'package:gu_teknofest/features/landing/view/widget/event_viewer_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/extension/date_time_x.dart';
 import 'package:gu_teknofest/product/extension/string_x.dart';
 import 'package:gu_teknofest/product/theme/tf_colors.dart';
 import 'package:gu_teknofest/product/theme/tf_radius.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
+import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
+import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
@@ -65,7 +69,8 @@ void main() {
     fake = FakeEventRepository(result);
     GetIt.I
       ..registerSingleton<AppClock>(FakeAppClock(fixedNow))
-      ..registerSingleton<EventRepository>(fake);
+      ..registerSingleton<EventRepository>(fake)
+      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
     addTearDown(ProjectDependency.reset);
   }
 
@@ -518,6 +523,232 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.byType(EventTile), findsNWidgets(2));
+      });
+    }
+  });
+
+  group('EventsSection · geçmiş etkinlik görsel penceresi', () {
+    final pastTwoImages = EventModel(
+      id: 'p-img-2',
+      name: 'Proje Yazma Atölyesi',
+      description: 'Başvuru süreçleri üzerine uygulamalı atölye.',
+      eventTime: DateTime.utc(2026, 10, 22, 11),
+      location: 'Gümüşhane Üniversitesi',
+      place: 'Konferans Salonu',
+      images: const [
+        EventImageModel(
+          path: 'events/e02/20261022T120000Z_00000000000000a1.jpg',
+          title: 'Atölye Açılışı',
+          description: 'İlk sunum karesi.',
+        ),
+        EventImageModel(
+          path: 'events/e02/20261022T120500Z_00000000000000a2.jpg',
+          title: 'Grup Çalışması',
+          description: 'Takım masaları.',
+        ),
+      ],
+    );
+    final pastOneImageNoLocation = EventModel(
+      id: 'p-img-1',
+      name: 'Kodlama Günü',
+      description: 'Ortak geliştirme buluşması.',
+      eventTime: DateTime.utc(2026, 9, 15, 11),
+      images: const [
+        EventImageModel(
+          path: 'events/e03/20260915T120000Z_00000000000000b1.jpg',
+          title: 'Kodlama Karesi',
+        ),
+      ],
+    );
+    final upcomingWithImages = EventModel(
+      id: 'u-img',
+      name: 'Gelecek Seminer',
+      eventTime: DateTime.utc(2027, 3, 10, 12),
+      location: 'Gümüşhane Üniversitesi',
+      images: const [
+        EventImageModel(
+          path: 'events/u1/20270310T120000Z_00000000000000c1.jpg',
+          title: 'Afiş',
+        ),
+      ],
+    );
+
+    testWidgets(
+      'buton yalnızca görseli olan geçmiş etkinliklerde görünür; çoğul etiketi '
+      'görsel sayısına uyar',
+      (tester) async {
+        await registerDependencies(
+          FirebaseSuccess([
+            upcomingWithImages,
+            pastTwoImages,
+            pastOneImageNoLocation,
+            pastTimeOnly,
+          ]),
+        );
+
+        await tester.pumpApp(wrapSection());
+
+        expect(find.byType(TfButton), findsNWidgets(2));
+        expect(find.text(l10n.eventsViewImages(2)), findsOneWidget);
+        expect(find.text(l10n.eventsViewImages(1)), findsOneWidget);
+
+        // Yaklaşan etkinlikte ve görselsiz geçmiş etkinlikte buton yoktur.
+        final upcomingTile = find.ancestor(
+          of: find.text(upcomingWithImages.name),
+          matching: find.byType(EventTile),
+        );
+        expect(
+          find.descendant(of: upcomingTile, matching: find.byType(TfButton)),
+          findsNothing,
+        );
+
+        final noImagesPastTile = find.ancestor(
+          of: find.text(pastTimeOnly.name),
+          matching: find.byType(EventTile),
+        );
+        expect(
+          find.descendant(
+            of: noImagesPastTile,
+            matching: find.byType(TfButton),
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets(
+      'butona basınca pencere başlık, üst bilgi, sayaç ile açılır ve sonraki '
+      'ikinci görsele geçer',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess([pastTwoImages]));
+
+        await tester.pumpApp(wrapSection());
+
+        await tester.tap(find.text(l10n.eventsViewImages(2)));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.byType(EventViewerHeader), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(TfDialog),
+            matching: find.text(pastTwoImages.name),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(EventViewerHeader),
+            matching: find.text(
+              l10n.eventsViewerMeta(
+                pastTwoImages.eventTime.trLongDate,
+                pastTwoImages.location,
+              ),
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(EventViewerHeader),
+            matching: find.text(pastTwoImages.description),
+          ),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.viewerCounter(1, 2)), findsOneWidget);
+        expect(find.text('Atölye Açılışı'), findsAtLeastNWidgets(1));
+        expect(find.text('İlk sunum karesi.'), findsOneWidget);
+
+        await tester.tap(find.byTooltip(l10n.viewerNext));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.viewerCounter(2, 2)), findsOneWidget);
+        expect(find.text('Grup Çalışması'), findsAtLeastNWidgets(1));
+        expect(find.text('Takım masaları.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('konumu boş etkinlikte üst bilgide yalnızca tarih görünür', (
+      tester,
+    ) async {
+      await registerDependencies(FirebaseSuccess([pastOneImageNoLocation]));
+
+      await tester.pumpApp(wrapSection());
+
+      await tester.tap(find.text(l10n.eventsViewImages(1)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(EventViewerHeader), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(EventViewerHeader),
+          matching: find.text(pastOneImageNoLocation.eventTime.trLongDate),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(EventViewerHeader),
+          matching: find.textContaining('·'),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets(
+      'buton Tab ile odaklanır, Enter ile pencereyi açar; Esc kapatır ve '
+      'odak butona döner',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess([pastTwoImages]));
+
+        await tester.pumpApp(wrapSection());
+
+        final buttonFinder = find.widgetWithText(
+          TfButton,
+          l10n.eventsViewImages(2),
+        );
+        FocusNode? buttonFocusNode;
+        for (var i = 0; i < 6; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          final focused = FocusManager.instance.primaryFocus;
+          if (focused?.context?.findAncestorWidgetOfExactType<TfButton>() !=
+              null) {
+            buttonFocusNode = focused;
+            break;
+          }
+        }
+        expect(buttonFinder, findsOneWidget);
+        expect(buttonFocusNode, isNotNull);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pumpAndSettle();
+        expect(find.byType(TfDialog), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.byType(TfDialog), findsNothing);
+        expect(FocusManager.instance.primaryFocus, buttonFocusNode);
+      },
+    );
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('pencere açıkken taşma yok: ${size.width.toInt()} px', (
+        tester,
+      ) async {
+        await registerDependencies(
+          FirebaseSuccess([upcomingWithImages, pastTwoImages]),
+        );
+
+        await tester.pumpApp(wrapSection(), size: size);
+
+        final buttonFinder = find.text(l10n.eventsViewImages(2));
+        await tester.ensureVisible(buttonFinder);
+        await tester.tap(buttonFinder);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(tester.takeException(), isNull);
       });
     }
   });

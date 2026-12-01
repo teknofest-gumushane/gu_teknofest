@@ -101,6 +101,21 @@
       "place": { "type": "String" }
     }
   },
+  "eventsViewImages": "{count, plural, =1{1 görseli gör} other{{count} görseli gör}}",
+  "@eventsViewImages": {
+    "description": "Geçmiş etkinlik kartında görsel penceresini açan düğmenin etiketi.",
+    "placeholders": {
+      "count": { "type": "int", "example": "2" }
+    }
+  },
+  "eventsViewerMeta": "{date} · {location}",
+  "@eventsViewerMeta": {
+    "description": "Etkinlik görsel penceresinin üst bilgisindeki tarih ve konum satırı.",
+    "placeholders": {
+      "date": { "type": "String", "example": "22 Ekim 2026" },
+      "location": { "type": "String", "example": "Gümüşhane Üniversitesi" }
+    }
+  },
   "galleryEyebrow": "Galeri",
   "galleryTitle": "Kulüpten kareler",
   "teamEyebrow": "Ekibimiz",

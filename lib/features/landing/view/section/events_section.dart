@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gu_teknofest/features/landing/provider/events_state.dart';
 import 'package:gu_teknofest/features/landing/provider/events_view_model.dart';
 import 'package:gu_teknofest/features/landing/view/widget/event_tile.dart';
+import 'package:gu_teknofest/features/landing/view/widget/event_viewer_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
@@ -13,6 +14,7 @@ import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_image_viewer.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
@@ -101,6 +103,7 @@ class _EventsSectionState extends ConsumerState<EventsSection> {
               events: state.past,
               scrollController: _pastScrollController,
               focusHighlight: _pastListFocusHighlight,
+              onViewImages: (event) => _openImages(context, event),
             ),
           ),
         ],
@@ -116,8 +119,27 @@ class _EventsSectionState extends ConsumerState<EventsSection> {
           title: l10n.eventsPastTitle,
           emptyMessage: l10n.eventsPastEmpty,
           events: state.past,
+          onViewImages: (event) => _openImages(context, event),
         ),
       ],
+    );
+  }
+
+  void _openImages(BuildContext context, EventModel event) {
+    unawaited(
+      showTfImageViewer(
+        context: context,
+        title: event.name,
+        images: [
+          for (final image in event.images)
+            TfViewerImage(
+              path: image.path,
+              title: image.title,
+              description: image.description,
+            ),
+        ],
+        header: EventViewerHeader(event: event),
+      ),
     );
   }
 }
@@ -129,6 +151,7 @@ class _EventListColumn extends StatelessWidget {
     required this.events,
     this.scrollController,
     this.focusHighlight,
+    this.onViewImages,
   });
 
   final String title;
@@ -136,6 +159,7 @@ class _EventListColumn extends StatelessWidget {
   final List<EventModel> events;
   final ScrollController? scrollController;
   final ValueNotifier<bool>? focusHighlight;
+  final ValueChanged<EventModel>? onViewImages;
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +181,12 @@ class _EventListColumn extends StatelessWidget {
         children: [
           for (var i = 0; i < events.length; i++) ...[
             if (i > 0) TfGap.h16,
-            EventTile(event: events[i]),
+            EventTile(
+              event: events[i],
+              onViewImages: onViewImages == null || events[i].images.isEmpty
+                  ? null
+                  : () => onViewImages!(events[i]),
+            ),
           ],
         ],
       );
