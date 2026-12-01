@@ -51,6 +51,24 @@ geçerlidir. Taslak yalnızca bakılacak şeydir; taslağa uysun diye koda sayı
 | [#19](https://github.com/teknofest-gumushane/gu_teknofest/issues/19) | [`19-takima-katil-formu.svg`](tasarim/19-takima-katil-formu.svg) | Takıma Katıl formu: alanlar, hata, kapalı / başarılı / gönderilemedi |
 | [#20](https://github.com/teknofest-gumushane/gu_teknofest/issues/20) | [`20-alt-bilgi.svg`](tasarim/20-alt-bilgi.svg) | Alt bilgi: bugün görünenler ve içerik gelince dolacak alanlar |
 
+### Admin paneli ve KVKK
+
+Admin taslaklarında sol çerçeve masaüstündeki yan menülü kabuktur, sağ çerçeve telefondaki üst bar. Liste ve
+form sayfaları ayrı adreslerdedir; ikisi aynı dosyada alt alta çizildi.
+
+| Görev | Taslak | Ne gösteriyor |
+|---|---|---|
+| [#58](https://github.com/teknofest-gumushane/gu_teknofest/issues/58) | [`58-admin-girisi.svg`](tasarim/58-admin-girisi.svg) | Giriş: hatalı giriş, alan hataları, kilit, gönderim sürüyor, oturum bilinmiyor |
+| [#60](https://github.com/teknofest-gumushane/gu_teknofest/issues/60) | [`60-admin-ortak-widgetlar.svg`](tasarim/60-admin-ortak-widgetlar.svg) | Liste satırı, silme onayı, form sayfası iskeleti, anahtar, tehlike butonu, bildirim |
+| [#63](https://github.com/teknofest-gumushane/gu_teknofest/issues/63) | [`63-kvkk-onay.svg`](tasarim/63-kvkk-onay.svg) | Takıma Katıl formunda onay kutusu ve aydınlatma metni penceresi |
+| [#65](https://github.com/teknofest-gumushane/gu_teknofest/issues/65) | [`65-admin-kabugu-pano.svg`](tasarim/65-admin-kabugu-pano.svg) | Yan menü, pano kartları, yer tutucu ekran, telefonda çekmece |
+| [#67](https://github.com/teknofest-gumushane/gu_teknofest/issues/67) | [`67-admin-etkinlikler.svg`](tasarim/67-admin-etkinlikler.svg) | Etkinlikler: liste, silinenler, ekle / düzenle sayfası |
+| [#68](https://github.com/teknofest-gumushane/gu_teknofest/issues/68) | [`68-admin-uyeler.svg`](tasarim/68-admin-uyeler.svg) | Üyeler: liste, pasif rozeti, ekle / düzenle sayfası |
+| [#69](https://github.com/teknofest-gumushane/gu_teknofest/issues/69) | [`69-admin-projeler.svg`](tasarim/69-admin-projeler.svg) | Projeler: liste, etiket ekleme, durum, ekle / düzenle sayfası |
+| [#70](https://github.com/teknofest-gumushane/gu_teknofest/issues/70) | [`70-admin-galeri.svg`](tasarim/70-admin-galeri.svg) | Galeri: liste, düzenle sayfası, kayıt bulunamadı |
+| [#71](https://github.com/teknofest-gumushane/gu_teknofest/issues/71) | [`71-admin-ayarlar.svg`](tasarim/71-admin-ayarlar.svg) | Ayarlar: istatistikler, başvuru anahtarı, iletişim adresleri |
+| [#72](https://github.com/teknofest-gumushane/gu_teknofest/issues/72) | [`72-admin-basvurular.svg`](tasarim/72-admin-basvurular.svg) | Başvurular: liste, ayrıntı sayfası, silinmiş başvuru |
+
 ### Taslağı olmayan görevler
 
 | Görev | Neden yok | Nereye bakılır |
@@ -61,8 +79,10 @@ geçerlidir. Taslak yalnızca bakılacak şeydir; taslağa uysun diye koda sayı
 | [#10](https://github.com/teknofest-gumushane/gu_teknofest/issues/10) İletişim ve ikonlar | Sabitler ve ikonlar | Kullanıldığı yerler: `17-ekibimiz.svg`, `18-sosyal-medya.svg`, `20-alt-bilgi.svg` |
 | [#21](https://github.com/teknofest-gumushane/gu_teknofest/issues/21) Gerçek içerik | Yeni yerleşim yok | Yer tutucuların dolacağı yerler: `12`, `17`, `18`, `20` |
 | [#22](https://github.com/teknofest-gumushane/gu_teknofest/issues/22) Belirme hareketi | Hareket çizimle gösterilemez | Issue'daki süre ve eğri token'ları |
-
-Admin paneli ve admin girişi ekranlarının taslağı yoktur; o görevler yazılırken eklenecek.
+| [#59](https://github.com/teknofest-gumushane/gu_teknofest/issues/59) Admin veri katmanı | Ekranda görünen bir şey yok | Sınırların kullanıldığı formlar: `67`–`71` |
+| [#61](https://github.com/teknofest-gumushane/gu_teknofest/issues/61), [#64](https://github.com/teknofest-gumushane/gu_teknofest/issues/64), [#66](https://github.com/teknofest-gumushane/gu_teknofest/issues/66), [#73](https://github.com/teknofest-gumushane/gu_teknofest/issues/73)–[#76](https://github.com/teknofest-gumushane/gu_teknofest/issues/76) Firebase görevleri | Arka uç; yeni ekran yok | Issue'lardaki adımlar ve test planı |
+| [#62](https://github.com/teknofest-gumushane/gu_teknofest/issues/62) Görseller nerede duracak | Karar görevi | — |
+| [#77](https://github.com/teknofest-gumushane/gu_teknofest/issues/77) İletişim adresleri | Yerleşim değişmez | `17-ekibimiz.svg`, `18-sosyal-medya.svg`, `20-alt-bilgi.svg` |
 
 ---
 
@@ -180,3 +200,43 @@ Tek sayfada göz atmak için. Büyütmek için resme tıkla.
 ### #20 Alt bilgi
 
 ![#20 Alt bilgi taslağı](tasarim/20-alt-bilgi.svg)
+
+### #58 Admin girişi
+
+![#58 Admin girişi taslağı](tasarim/58-admin-girisi.svg)
+
+### #60 Admin ortak widget'ları
+
+![#60 Admin ortak widget'ları taslağı](tasarim/60-admin-ortak-widgetlar.svg)
+
+### #63 KVKK onayı
+
+![#63 KVKK onayı taslağı](tasarim/63-kvkk-onay.svg)
+
+### #65 Admin kabuğu ve pano
+
+![#65 Admin kabuğu ve pano taslağı](tasarim/65-admin-kabugu-pano.svg)
+
+### #67 Admin: Etkinlikler
+
+![#67 Admin: Etkinlikler taslağı](tasarim/67-admin-etkinlikler.svg)
+
+### #68 Admin: Üyeler
+
+![#68 Admin: Üyeler taslağı](tasarim/68-admin-uyeler.svg)
+
+### #69 Admin: Projeler
+
+![#69 Admin: Projeler taslağı](tasarim/69-admin-projeler.svg)
+
+### #70 Admin: Galeri
+
+![#70 Admin: Galeri taslağı](tasarim/70-admin-galeri.svg)
+
+### #71 Admin: Ayarlar
+
+![#71 Admin: Ayarlar taslağı](tasarim/71-admin-ayarlar.svg)
+
+### #72 Admin: Başvurular
+
+![#72 Admin: Başvurular taslağı](tasarim/72-admin-basvurular.svg)
