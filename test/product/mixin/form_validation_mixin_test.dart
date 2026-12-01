@@ -52,4 +52,33 @@ void main() {
     expect(form.firstErrorField(errors, _Field.values), _Field.email);
     expect(form.firstErrorField(const {}, _Field.values), isNull);
   });
+
+  test('phoneError boş, geçerli ve bozuk cep numaralarını ayırır', () {
+    expect(form.phoneError(''), FormFieldError.required);
+    expect(form.phoneError('   '), FormFieldError.required);
+
+    expect(form.phoneError('+905550000000'), isNull);
+    expect(form.phoneError('05550000000'), isNull);
+    expect(form.phoneError('5550000000'), isNull);
+    expect(form.phoneError('0 (555) 000-00 00'), isNull);
+
+    expect(form.phoneError('1234567'), FormFieldError.invalidFormat);
+    expect(form.phoneError('+445550000000'), FormFieldError.invalidFormat);
+    expect(form.phoneError('05550000'), FormFieldError.invalidFormat);
+    expect(form.phoneError('abc'), FormFieldError.invalidFormat);
+    expect(form.phoneError('905550000000'), FormFieldError.invalidFormat);
+    expect(form.phoneError('04550000000'), FormFieldError.invalidFormat);
+  });
+
+  test('normalizePhone geçerli biçimleri +905XXXXXXXXX yapar', () {
+    expect(form.normalizePhone('+905550000000'), '+905550000000');
+    expect(form.normalizePhone('05550000000'), '+905550000000');
+    expect(form.normalizePhone('5550000000'), '+905550000000');
+    expect(form.normalizePhone('0 (555) 000-00 00'), '+905550000000');
+
+    expect(form.normalizePhone(''), isNull);
+    expect(form.normalizePhone('1234567'), isNull);
+    expect(form.normalizePhone('+445550000000'), isNull);
+    expect(form.normalizePhone('abc'), isNull);
+  });
 }

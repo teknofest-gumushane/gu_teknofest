@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/landing_view.dart';
+import 'package:gu_teknofest/features/landing/view/widget/join_form_dialog.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/theme/tf_motion.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
+import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// [LandingView]'in davranışı: kaydırma, bölüm anahtarları, üst barın
@@ -64,12 +68,16 @@ mixin LandingViewMixin on ConsumerState<LandingView> {
     await scrollToSection(id);
   }
 
-  /// "Takıma Katıl" basıldı. Form yazılana kadar "yakında" bildirimi gösterir.
+  /// "Takıma Katıl" basıldı: çekmece açıksa kapatır, başvuru penceresini açar.
   void onJoinPressed() {
     _closeMenuIfOpen();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(context.l10n.joinComingSoon)));
+    unawaited(
+      showTfDialog<void>(
+        context: context,
+        title: context.l10n.joinFormTitle,
+        builder: (_) => const JoinFormDialog(),
+      ),
+    );
   }
 
   void _closeMenuIfOpen() {
