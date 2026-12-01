@@ -10,6 +10,7 @@ import 'package:gu_teknofest/product/widget/tf_external_link.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../fakes/fake_app_clock.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/tf_test_sizes.dart';
 
@@ -44,6 +45,20 @@ void main() {
         expect(find.byType(Image), findsOneWidget);
       },
     );
+
+    testWidgets('yıl verilmezse uygulama saatinin Türkiye yılı kullanılır', (
+      tester,
+    ) async {
+      // 31 Aralık 2029 22:00 UTC, Türkiye'de 1 Ocak 2030.
+      await setUpTestDependencies(
+        clock: FakeAppClock(DateTime.utc(2029, 12, 31, 22)),
+      );
+      await tester.pumpApp(
+        const Scaffold(body: SingleChildScrollView(child: LandingFooter())),
+      );
+
+      expect(find.text(l10n.footerCopyright('2030')), findsOneWidget);
+    });
 
     testWidgets('verilen yıl telif satırında gösterilir', (tester) async {
       await tester.pumpApp(
