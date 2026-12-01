@@ -41,6 +41,9 @@ abstract final class TfSizes {
   /// Görsel penceresindeki (`TfImageViewer`) görsel alanının en/boy oranı.
   static const double viewerAspectRatio = 16 / 9;
 
+  /// Proje kartındaki görsel alanının en/boy oranı.
+  static const double cardImageAspectRatio = 16 / 9;
+
   /// Bekleme göstergesinin çapı.
   static const double spinner = 32;
 
