@@ -25,11 +25,57 @@ void main() {
 
   group('LandingFooter', () {
     testWidgets(
-      'varsayılan durumda logo, ad ve telif görünür; boş alanlar gizlidir',
+      'varsayılan durumda adres, e-posta, not, görseller ve telif görünür',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        try {
+          await tester.pumpApp(
+            const Scaffold(
+              body: SingleChildScrollView(child: LandingFooter(year: 2026)),
+            ),
+          );
+
+          expect(find.byType(TfLogo), findsOneWidget);
+          expect(
+            find.text('${l10n.brandUniversity} ${l10n.brandName}'),
+            findsOneWidget,
+          );
+          expect(find.text(l10n.footerAddress), findsOneWidget);
+          expect(find.text(AppConstants.contactEmail), findsOneWidget);
+          expect(find.text(l10n.footerNote), findsOneWidget);
+          expect(find.text(l10n.footerCopyright('2026')), findsOneWidget);
+          expect(find.byType(TfExternalLink), findsOneWidget);
+          // TfLogo + üniversite logosu + kampüs görseli = 3 Image.
+          expect(find.byType(Image), findsNWidgets(3));
+          expect(
+            find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(l10n.footerCampusImageSemantics),
+            findsOneWidget,
+          );
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+
+    testWidgets(
+      'boş alanlar verildiğinde yalnızca logo, ad ve telif görünür',
       (tester) async {
         await tester.pumpApp(
           const Scaffold(
-            body: SingleChildScrollView(child: LandingFooter(year: 2026)),
+            body: SingleChildScrollView(
+              child: LandingFooter(
+                year: 2026,
+                address: '',
+                contactEmail: '',
+                note: '',
+                universityLogo: null,
+                campusImage: null,
+              ),
+            ),
           ),
         );
 
@@ -76,7 +122,14 @@ void main() {
       await tester.pumpApp(
         const Scaffold(
           body: SingleChildScrollView(
-            child: LandingFooter(year: 2026, address: _sampleAddress),
+            child: LandingFooter(
+              year: 2026,
+              address: _sampleAddress,
+              contactEmail: '',
+              note: '',
+              universityLogo: null,
+              campusImage: null,
+            ),
           ),
         ),
       );
@@ -93,7 +146,14 @@ void main() {
       await tester.pumpApp(
         const Scaffold(
           body: SingleChildScrollView(
-            child: LandingFooter(year: 2026, contactEmail: _sampleEmail),
+            child: LandingFooter(
+              year: 2026,
+              address: '',
+              contactEmail: _sampleEmail,
+              note: '',
+              universityLogo: null,
+              campusImage: null,
+            ),
           ),
         ),
       );
@@ -108,7 +168,14 @@ void main() {
       await tester.pumpApp(
         const Scaffold(
           body: SingleChildScrollView(
-            child: LandingFooter(year: 2026, note: _sampleNote),
+            child: LandingFooter(
+              year: 2026,
+              address: '',
+              contactEmail: '',
+              note: _sampleNote,
+              universityLogo: null,
+              campusImage: null,
+            ),
           ),
         ),
       );
@@ -120,31 +187,33 @@ void main() {
       'üniversite logosu ve kampüs görseli ARB Semantics etiketleriyle çizilir',
       (tester) async {
         final semantics = tester.ensureSemantics();
-
-        await tester.pumpApp(
-          const Scaffold(
-            body: SingleChildScrollView(
-              child: LandingFooter(
-                year: 2026,
-                universityLogo: AppAssets.logo,
-                campusImage: AppAssets.logo,
+        try {
+          await tester.pumpApp(
+            const Scaffold(
+              body: SingleChildScrollView(
+                child: LandingFooter(
+                  year: 2026,
+                  address: '',
+                  contactEmail: '',
+                  note: '',
+                ),
               ),
             ),
-          ),
-        );
+          );
 
-        // TfLogo + üniversite logosu + kampüs görseli = 3 Image.
-        expect(find.byType(Image), findsNWidgets(3));
-        expect(
-          find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
-          findsOneWidget,
-        );
-        expect(
-          find.bySemanticsLabel(l10n.footerCampusImageSemantics),
-          findsOneWidget,
-        );
-
-        semantics.dispose();
+          // TfLogo + üniversite logosu + kampüs görseli = 3 Image.
+          expect(find.byType(Image), findsNWidgets(3));
+          expect(
+            find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(l10n.footerCampusImageSemantics),
+            findsOneWidget,
+          );
+        } finally {
+          semantics.dispose();
+        }
       },
     );
 
@@ -162,8 +231,6 @@ void main() {
                   address: _sampleAddress,
                   contactEmail: _sampleEmail,
                   note: _sampleNote,
-                  universityLogo: AppAssets.logo,
-                  campusImage: AppAssets.logo,
                 ),
               ),
             ),
@@ -218,8 +285,6 @@ void main() {
                   address: _sampleAddress,
                   contactEmail: _sampleEmail,
                   note: _sampleNote,
-                  universityLogo: AppAssets.logo,
-                  campusImage: AppAssets.logo,
                 ),
               ),
             ),
@@ -263,8 +328,6 @@ void main() {
                 address: longAddress,
                 contactEmail: 'uzun.iletisim.adresi@example.com',
                 note: longNote,
-                universityLogo: AppAssets.logo,
-                campusImage: AppAssets.logo,
               ),
             ),
           ),

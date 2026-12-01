@@ -12,6 +12,20 @@ yeniden renklendirme.
 
 Karar: `docs/decisions.md` D-24.
 
+## `images/universite-logo.png` *(GEÇİCİ İÇERİK — güncellenecek)*
+
+Proje sahibinin onayıyla (#21) gerçek üniversite logosu temin edilene kadar yerleştirilen **geçici** saydam PNG amblem (`256×256`, proje renk paletiyle yerel olarak üretilmiştir; herhangi bir üçüncü taraf ya da referans siteden alınmamıştır).
+
+- **Kaynak / izin:** Proje içinde özgün geçici çizim (proje içi kullanım).
+- **Güncelleme notu:** Gerçek Gümüşhane Üniversitesi kurumsal logosu (saydam PNG) ve kullanım izni geldiğinde bu dosya değiştirilip bu bölümdeki kaynak/izin satırı güncellenecektir (`lib/core/constants/app_constants.dart` → `AppAssets.universityLogo`).
+
+## `images/kampus.jpg` *(GEÇİCİ İÇERİK — güncellenecek)*
+
+Proje sahibinin onayıyla (#21) izinli gerçek kampüs fotoğrafı temin edilene kadar yerleştirilen **geçici** kampüs görseli (`1200×400` JPEG, uzun kenar ≤ 1600 px; proje renk paletiyle yerel olarak üretilmiştir; herhangi bir üçüncü taraf ya da referans siteden alınmamıştır).
+
+- **Kaynak / izin:** Proje içinde özgün geçici çizim (proje içi kullanım).
+- **Güncelleme notu:** Kulübe ait ya da kullanım izni alınmış gerçek kampüs fotoğrafı (uzun kenar ≤ 1600 px) geldiğinde bu dosya değiştirilip bu bölümdeki kaynak/izin satırı güncellenecektir (`lib/core/constants/app_constants.dart` → `AppAssets.campusImage`).
+
 ## `icons/*.svg`
 
 Sosyal medya marka ikonları tek renkli (`24×24`) SVG olarak tutulur ve `TfIcon` ile boyanır. Referans siteden dosya alınmamıştır.

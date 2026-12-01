@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gu_teknofest/core/constants/app_constants.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/member_card.dart';
@@ -123,13 +124,33 @@ void main() {
             );
           }
 
-          // Varsayılan (boş) e-postada bağlantı çizilmez.
-          expect(find.byType(TfExternalLink), findsNothing);
+          // Varsayılanla iletişim e-posta bağlantısı görünür.
+          final link = tester.widget<TfExternalLink>(
+            find.byType(TfExternalLink),
+          );
+          expect(link.label, AppConstants.contactEmail);
+          expect(find.text(AppConstants.contactEmail), findsOneWidget);
         } finally {
           semantics.dispose();
         }
       },
     );
+
+    testWidgets('contactEmail boş verildiğinde e-posta bağlantısı çizilmez', (
+      tester,
+    ) async {
+      await registerDependencies(const FirebaseSuccess(_threeMembers));
+
+      await tester.pumpApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: TeamSection(onJoin: () {}, contactEmail: ''),
+          ),
+        ),
+      );
+
+      expect(find.byType(TfExternalLink), findsNothing);
+    });
 
     testWidgets('Ekibe Katıl butonuna basınca onJoin bir kez çağrılır', (
       tester,

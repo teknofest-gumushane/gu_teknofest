@@ -180,6 +180,7 @@ void main() {
       testWidgets('$size genişliğinde taşma yok', (tester) async {
         await tester.pumpApp(buildSection(), size: size);
 
+        expect(find.byType(TfCard), findsNWidgets(4));
         expect(tester.takeException(), isNull);
       });
     }
