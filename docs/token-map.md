@@ -86,6 +86,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `pastEventsMaxHeight` | 560 | Masaüstünde geçmiş etkinlikler listesinin en fazla yüksekliği |
 | `footerLogo` | 56 | Alt bilgideki üniversite logosunun en fazla yüksekliği |
 | `footerImageWidth` | 240 | Alt bilgideki kampüs görselinin en fazla genişliği |
+| `memberAvatar` | 96 | Ekibimiz üye kartındaki avatar çapı |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
 

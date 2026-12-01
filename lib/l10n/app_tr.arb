@@ -152,6 +152,20 @@
   "@galleryErrorMessage": { "description": "Galeri bölümünde veri yüklenemediğinde gösterilen hata mesajı." },
   "teamEyebrow": "Ekibimiz",
   "teamTitle": "Kulübü yürütenler",
+  "teamJoin": "Ekibe Katıl",
+  "@teamJoin": { "description": "Ekibimiz bölümündeki başvuru formu düğmesinin etiketi." },
+  "teamEmptyTitle": "Ekip üyeleri yakında burada.",
+  "@teamEmptyTitle": { "description": "Ekibimiz bölümünde aktif üye yokken gösterilen boş durum başlığı." },
+  "teamErrorMessage": "Ekip yüklenemedi.",
+  "@teamErrorMessage": { "description": "Ekibimiz bölümünde veri yüklenemediğinde gösterilen hata mesajı." },
+  "teamMemberSemantics": "{name}, {title}",
+  "@teamMemberSemantics": {
+    "description": "Ekibimiz bölümündeki üye kartının ekran okuyucu etiketi.",
+    "placeholders": {
+      "name": { "type": "String", "example": "Ayşe Demir" },
+      "title": { "type": "String", "example": "Kulüp Başkanı" }
+    }
+  },
   "socialsEyebrow": "Sosyal Medya",
   "socialsTitle": "Bizi takip edin",
   "socialsOpenInstagram": "Instagram hesabımız (yeni sekmede açılır)",
