@@ -32,6 +32,9 @@ abstract final class TfSizes {
   /// Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği.
   static const double stateMaxWidth = 480;
 
+  /// Açılır pencerelerin (`TfDialog`) en fazla genişliği.
+  static const double dialogMaxWidth = 560;
+
   /// Bekleme göstergesinin çapı.
   static const double spinner = 32;
 
