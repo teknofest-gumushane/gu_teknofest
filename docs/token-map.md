@@ -83,6 +83,8 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `buttonSpinner` | 16 | Buton içindeki bekleme göstergesinin çapı |
 | `buttonSpinnerStroke` | 2 | Buton içindeki bekleme göstergesinin çizgi kalınlığı |
 | `pastEventsMaxHeight` | 560 | Masaüstünde geçmiş etkinlikler listesinin en fazla yüksekliği |
+| `footerLogo` | 56 | Alt bilgideki üniversite logosunun en fazla yüksekliği |
+| `footerImageWidth` | 240 | Alt bilgideki kampüs görselinin en fazla genişliği |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
 

@@ -59,6 +59,12 @@ abstract final class TfSizes {
   /// Bulunamadı sayfasındaki logonun kenarı.
   static const double notFoundLogo = 160;
 
+  /// Alt bilgideki üniversite logosunun en fazla yüksekliği.
+  static const double footerLogo = 56;
+
+  /// Alt bilgideki kampüs görselinin en fazla genişliği.
+  static const double footerImageWidth = 240;
+
   /// Beyaz daire zeminli logoda görselin daireye oranı: kare görsel dairenin
   /// içine kırpılmadan sığar.
   static const double logoPlateContentFactor = 0.72;

@@ -27,4 +27,10 @@ abstract final class AppConstants {
 abstract final class AppAssets {
   /// Resmi TEKNOFEST logosu (saydam zeminli PNG; `assets/README.md`).
   static const String logo = 'assets/images/logo.png';
+
+  /// Üniversite logosu; dosya gelene kadar `null` (#21).
+  static const String? universityLogo = null;
+
+  /// Kampüs görseli; dosya gelene kadar `null` (#21).
+  static const String? campusImage = null;
 }
