@@ -79,6 +79,7 @@ flutter:
 
   assets:
     - assets/images/ # logo
+    - assets/icons/ # sosyal medya ikonları (D-30)
     - assets/mock/ # sahte veri (ENV=mock); arayüz fazı
 
   # Inter gömülüdür (D-20); 700 ağırlığı yok (docs/decisions.md → Açık konular).

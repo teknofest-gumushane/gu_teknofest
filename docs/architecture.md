@@ -62,6 +62,7 @@ gu_teknofest/
 │   │   ├── theme/                tf_colors, tf_spacing, tf_radius, tf_sizes, tf_typography, tf_shadows,
 │   │   │                         tf_gradients, tf_motion, tf_breakpoints, tf_theme, tf_theme_extension
 │   │   ├── icon/                 tf_icons.dart, tf_icon.dart
+│   │   ├── image/                image_source_view_model.dart, image_source_state.dart (D-29)
 │   │   ├── extension/            *_x.dart (güncel liste klasörde)
 │   │   ├── form/                 form_field_error.dart
 │   │   ├── mixin/                external_link_mixin, form_validation_mixin
@@ -77,6 +78,8 @@ gu_teknofest/
 └── test/                         flutter_test_config.dart, helpers/, fakes/, core/, product/,
                                   features/, data/
 ```
+
+Görselleri `TfNetworkImage` kendi `product/image/` view model'iyle çözer (`D-29`); sahte veri kipinde gerçek görsel dosyası bulunmadığından yoldan türetilen renkte, üstünde başlığı yazan bir kutu çizilir (`D-28`).
 
 ## 3. Veri akışı
 

@@ -205,8 +205,6 @@ class _TfTextFieldState extends State<TfTextField> {
           TfGap.h8,
         ],
         Semantics(
-          container: true,
-          explicitChildNodes: true,
           label: widget.label,
           child: TextField(
             controller: widget.controller,

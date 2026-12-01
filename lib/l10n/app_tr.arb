@@ -120,6 +120,10 @@
   "@commonErrorMessage": { "description": "Hata görünümünün varsayılan mesajı." },
   "commonClear": "Temizle",
   "@commonClear": { "description": "Metin alanındaki temizle düğmesinin ipucu ve ekran okuyucu etiketi." },
+  "linkOpenFailed": "Bağlantı açılamadı.",
+  "@linkOpenFailed": { "description": "Dış bağlantı açılamadığında gösterilen bildirim metni." },
+  "commonClose": "Kapat",
+  "@commonClose": { "description": "Ortak pencere kapatma düğmesi ve karartma katmanı etiketi." },
   "buttonLoadingSemantics": "{label}, yükleniyor",
   "@buttonLoadingSemantics": {
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",

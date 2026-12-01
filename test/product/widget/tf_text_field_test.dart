@@ -47,12 +47,54 @@ void main() {
         );
 
         expect(find.text(l10n.navProjects), findsNothing);
-        expect(find.bySemanticsLabel(l10n.navProjects), findsOneWidget);
-        await tester.enterText(
-          find.bySemanticsLabel(l10n.navProjects),
-          'otonom',
+        // Alanın düğümü: etiket, ardından ipucu.
+        final field = find.bySemanticsLabel(
+          RegExp('^${RegExp.escape(l10n.navProjects)}'),
         );
+        expect(field, findsOneWidget);
+        await tester.enterText(field, 'otonom');
         expect(controller.text, 'otonom');
+        semantics.dispose();
+      },
+    );
+
+    testWidgets(
+      'etiket metin alanının kendi düğümündedir (ekran okuyucu alanı adıyla okur)',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await tester.pumpApp(
+          _wrap(
+            Column(
+              children: [
+                TfTextField(label: l10n.navProjects),
+                TfTextField(label: l10n.navTeam, hint: l10n.teamTitle),
+                TfTextField(label: l10n.navEvents, hideLabel: true),
+              ],
+            ),
+          ),
+        );
+
+        final fields = find.byType(EditableText);
+        expect(fields, findsNWidgets(3));
+        final labels = [
+          for (final field in fields.evaluate())
+            tester
+                .getSemantics(find.byWidget(field.widget))
+                .getSemanticsData()
+                .label,
+        ];
+        expect(labels[0], l10n.navProjects);
+        // İpucu etiketin arkasından okunur.
+        expect(labels[1], startsWith(l10n.navTeam));
+        expect(labels[1], contains(l10n.teamTitle));
+        // Görünmeyen etiket de alanın düğümündedir.
+        expect(labels[2], l10n.navEvents);
+        for (final field in fields.evaluate()) {
+          expect(
+            tester.getSemantics(find.byWidget(field.widget)),
+            isSemantics(isTextField: true),
+          );
+        }
         semantics.dispose();
       },
     );
