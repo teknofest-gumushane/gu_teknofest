@@ -7,6 +7,8 @@ import 'package:tf_data/tf_data.dart';
 /// enum'ıdır.
 mixin FormValidationMixin<F extends Enum> {
   static final RegExp _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
+  static final RegExp _phoneSeparators = RegExp(r'[\s\-()]');
+  static final RegExp _trMobilePhone = RegExp(r'^(?:\+90|0)?(5\d{9})$');
 
   /// [rules] içindeki her kuralı çalıştırır; yalnızca hatalı alanları döner.
   Map<F, FormFieldError> validateFields(
@@ -35,6 +37,21 @@ mixin FormValidationMixin<F extends Enum> {
     final address = value.trim();
     if (address.isEmpty) return FormFieldError.required;
     return _email.hasMatch(address) ? null : FormFieldError.invalidEmail;
+  }
+
+  /// Türkiye cep numarası; boşsa `required`, biçim uymuyorsa `invalidFormat`.
+  FormFieldError? phoneError(String value) {
+    if (value.trim().isEmpty) return FormFieldError.required;
+    return normalizePhone(value) == null ? FormFieldError.invalidFormat : null;
+  }
+
+  /// `"+905XXXXXXXXX"` biçimi; biçim uymuyorsa `null`.
+  String? normalizePhone(String value) {
+    final cleaned = value.replaceAll(_phoneSeparators, '');
+    final match = _trMobilePhone.firstMatch(cleaned);
+    final digits = match?.group(1);
+    if (digits == null) return null;
+    return '+90$digits';
   }
 
   /// Uzunluk: [min] sıfırdan büyükse alan zorunludur.

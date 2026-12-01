@@ -8,12 +8,15 @@ import 'package:gu_teknofest/features/landing/view/section/hero_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/projects_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/socials_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
+import 'package:gu_teknofest/features/landing/view/widget/join_form_dialog.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../fakes/fake_app_clock.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/tf_test_sizes.dart';
 
@@ -150,7 +153,7 @@ void main() {
       );
     });
 
-    testWidgets('Takıma Katıl "yakında" bildirimi gösterir', (tester) async {
+    testWidgets('Takıma Katıl başvuru penceresini açar', (tester) async {
       await tester.pumpApp(const LandingView());
 
       await tester.tap(
@@ -159,13 +162,21 @@ void main() {
           matching: find.text(l10n.navJoin),
         ),
       );
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.text(l10n.joinComingSoon), findsOneWidget);
+      expect(find.byType(TfDialog), findsOneWidget);
+      expect(find.byType(JoinFormDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TfDialog),
+          matching: find.text(l10n.joinFormTitle),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
-      'Hero butonları bildirim gösterir ve Projeler bölümüne kaydırır',
+      'Hero butonları başvuru penceresini açar ve Projeler bölümüne kaydırır',
       (tester) async {
         await tester.pumpApp(const LandingView());
 
@@ -173,8 +184,20 @@ void main() {
         await tester.tap(
           find.descendant(of: hero, matching: find.text(l10n.navJoin)),
         );
-        await tester.pump();
-        expect(find.text(l10n.joinComingSoon), findsOneWidget);
+        await tester.pumpAndSettle();
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.byType(JoinFormDialog), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(TfDialog),
+            matching: find.text(l10n.joinFormTitle),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byTooltip(l10n.commonClose));
+        await tester.pumpAndSettle();
+        expect(find.byType(TfDialog), findsNothing);
 
         await tester.tap(
           find.descendant(
@@ -254,10 +277,8 @@ void main() {
     });
 
     testWidgets(
-      'çekmecedeki Takıma Katıl çekmeceyi kapatıp bildirim gösterir',
-      (
-        tester,
-      ) async {
+      'çekmecedeki Takıma Katıl çekmeceyi kapatıp başvuru penceresini açar',
+      (tester) async {
         await tester.pumpApp(const LandingView(), size: TfTestSizes.mobile);
         await tester.tap(find.byTooltip(l10n.navOpenMenu));
         await tester.pumpAndSettle();
@@ -271,7 +292,15 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LandingDrawer), findsNothing);
-        expect(find.text(l10n.joinComingSoon), findsOneWidget);
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.byType(JoinFormDialog), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(TfDialog),
+            matching: find.text(l10n.joinFormTitle),
+          ),
+          findsOneWidget,
+        );
       },
     );
   });
@@ -289,7 +318,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(
-          find.text(l10n.footerCopyright('${DateTime.now().year}')),
+          // Yıl saatten gelir: FakeAppClock 2026-11-15.
+          find.text(l10n.footerCopyright('${FakeAppClock.defaultNow.year}')),
           findsOneWidget,
         );
       });

@@ -3,18 +3,24 @@ import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/extension/date_time_x.dart';
+import 'package:gu_teknofest/product/icon/tf_icons.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_card.dart';
 import 'package:tf_data/tf_data.dart';
 
-/// Etkinlikler bölümündeki tek etkinlik kartı: tarih, ad, bilgi satırı ve
-/// isteğe bağlı açıklama.
+/// Etkinlikler bölümündeki tek etkinlik kartı: tarih, ad, bilgi satırı,
+/// isteğe bağlı açıklama ve geçmiş etkinlik görselleri butonu.
 class EventTile extends StatelessWidget {
-  /// Etkinlik kartı oluşturur.
-  const EventTile({required this.event, super.key});
+  /// Etkinlik kartı oluşturur. [onViewImages] verilmezse görsel butonu
+  /// çizilmez.
+  const EventTile({required this.event, this.onViewImages, super.key});
 
   /// Gösterilecek etkinlik.
   final EventModel event;
+
+  /// Verilirse kartın altında görsel penceresini açan buton gösterilir.
+  final VoidCallback? onViewImages;
 
   @override
   Widget build(BuildContext context) {
@@ -46,6 +52,15 @@ class EventTile extends StatelessWidget {
             Text(
               description,
               style: tf.text.body.copyWith(color: colors.text),
+            ),
+          ],
+          if (onViewImages case final openImages?) ...[
+            TfGap.h16,
+            TfButton(
+              variant: TfButtonVariant.secondary,
+              icon: TfIcons.imagePlaceholder,
+              label: l10n.eventsViewImages(event.images.length),
+              onPressed: openImages,
             ),
           ],
         ],

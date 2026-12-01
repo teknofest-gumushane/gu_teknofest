@@ -143,8 +143,29 @@
       "place": { "type": "String" }
     }
   },
+  "eventsViewImages": "{count, plural, =1{1 görseli gör} other{{count} görseli gör}}",
+  "@eventsViewImages": {
+    "description": "Geçmiş etkinlik kartında görsel penceresini açan düğmenin etiketi.",
+    "placeholders": {
+      "count": { "type": "int", "example": "2" }
+    }
+  },
+  "eventsViewerMeta": "{date} · {location}",
+  "@eventsViewerMeta": {
+    "description": "Etkinlik görsel penceresinin üst bilgisindeki tarih ve konum satırı.",
+    "placeholders": {
+      "date": { "type": "String", "example": "22 Ekim 2026" },
+      "location": { "type": "String", "example": "Gümüşhane Üniversitesi" }
+    }
+  },
   "galleryEyebrow": "Galeri",
   "galleryTitle": "Kulüpten kareler",
+  "galleryViewerTitle": "Galeri",
+  "@galleryViewerTitle": { "description": "Galeri görsel penceresinin başlığı." },
+  "galleryEmptyTitle": "Henüz görsel eklenmedi.",
+  "@galleryEmptyTitle": { "description": "Galeri bölümünde hiç görsel yokken gösterilen boş durum başlığı." },
+  "galleryErrorMessage": "Galeri yüklenemedi.",
+  "@galleryErrorMessage": { "description": "Galeri bölümünde veri yüklenemediğinde gösterilen hata mesajı." },
   "teamEyebrow": "Ekibimiz",
   "teamTitle": "Kulübü yürütenler",
   "socialsEyebrow": "Sosyal Medya",
@@ -162,7 +183,39 @@
 
   "comingSoonTitle": "Bu bölüm yakında gelecek",
   "comingSoonBody": "Ekibimiz bu bölüm üzerinde çalışıyor.",
-  "joinComingSoon": "Başvuru formu yakında açılacak.",
+
+  "joinFormTitle": "Takıma Katıl",
+  "@joinFormTitle": { "description": "Takıma Katıl başvuru penceresinin başlığı." },
+  "joinFormFirstName": "Ad",
+  "@joinFormFirstName": { "description": "Başvuru formu ad alanı etiketi." },
+  "joinFormLastName": "Soyad",
+  "@joinFormLastName": { "description": "Başvuru formu soyad alanı etiketi." },
+  "joinFormClassYear": "Sınıf",
+  "@joinFormClassYear": { "description": "Başvuru formu sınıf alanı etiketi." },
+  "joinFormClassYearHint": "Örn. 2. sınıf",
+  "@joinFormClassYearHint": { "description": "Başvuru formu sınıf alanı ipucu." },
+  "joinFormDepartment": "Bölüm",
+  "@joinFormDepartment": { "description": "Başvuru formu bölüm alanı etiketi." },
+  "joinFormDepartmentHint": "Örn. Bilgisayar Mühendisliği",
+  "@joinFormDepartmentHint": { "description": "Başvuru formu bölüm alanı ipucu." },
+  "joinFormEmail": "E-posta",
+  "@joinFormEmail": { "description": "Başvuru formu e-posta alanı etiketi." },
+  "joinFormPhone": "Telefon",
+  "@joinFormPhone": { "description": "Başvuru formu telefon alanı etiketi." },
+  "joinFormPhoneHint": "+90 5XX XXX XX XX",
+  "@joinFormPhoneHint": { "description": "Başvuru formu telefon alanı ipucu." },
+  "joinFormAbout": "Kendinizden kısaca bahsedin",
+  "@joinFormAbout": { "description": "Başvuru formu isteğe bağlı tanıtım alanı etiketi." },
+  "joinFormSubmit": "Başvuruyu gönder",
+  "@joinFormSubmit": { "description": "Başvuru formu gönderim düğmesi." },
+  "joinFormSuccessTitle": "Başvurunuz alındı.",
+  "@joinFormSuccessTitle": { "description": "Başvuru başarıyla gönderildiğinde gösterilen başlık." },
+  "joinFormSuccessBody": "En kısa sürede sizinle iletişime geçeceğiz.",
+  "@joinFormSuccessBody": { "description": "Başvuru başarıyla gönderildiğinde gösterilen açıklama." },
+  "joinFormErrorMessage": "Başvuru gönderilemedi. Lütfen tekrar deneyin.",
+  "@joinFormErrorMessage": { "description": "Başvuru gönderimi başarısız olduğunda form üstünde gösterilen hata." },
+  "joinFormClosedTitle": "Başvurular şu anda kapalı.",
+  "@joinFormClosedTitle": { "description": "Başvurular kapalıyken pencere içinde gösterilen başlık." },
 
   "commonRetry": "Tekrar dene",
   "@commonRetry": { "description": "Hata görünümündeki yeniden deneme düğmesi." },
@@ -207,6 +260,14 @@
   "formErrorLimitExceeded": "İzin verilen sınır aşıldı.",
   "@formErrorLimitExceeded": { "description": "Form alanı izin verilen sınırı aştığında gösterilen hata." },
 
+  "footerAddress": "",
+  "@footerAddress": { "description": "Boş bırakıldı; gerçek metin #21'de gelecek. Boşken alan gizlenir." },
+  "footerNote": "",
+  "@footerNote": { "description": "Boş bırakıldı; gerçek metin #21'de gelecek. Boşken alan gizlenir." },
+  "footerUniversityLogoSemantics": "Gümüşhane Üniversitesi logosu",
+  "@footerUniversityLogoSemantics": { "description": "Alt bilgideki üniversite logosunun ekran okuyucu etiketi." },
+  "footerCampusImageSemantics": "Gümüşhane Üniversitesi kampüsü",
+  "@footerCampusImageSemantics": { "description": "Alt bilgideki kampüs görselinin ekran okuyucu etiketi." },
   "footerCopyright": "© {year} Gümüşhane Üniversitesi Teknofest Kulübü",
   "@footerCopyright": {
     "description": "Alt bilgideki telif satırı.",

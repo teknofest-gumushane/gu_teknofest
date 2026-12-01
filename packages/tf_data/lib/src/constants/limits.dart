@@ -43,4 +43,27 @@ abstract final class Limits {
   /// Yüklenebilen bir görselin en büyük boyutu (5 MB). Proje, etkinlik,
   /// galeri, üye fotoğrafı ve logo için aynıdır.
   static const int imageMaxBytes = 5 * 1024 * 1024;
+
+  // ── Başvuru formu ────────────────────────────────────────────────────
+
+  /// Ad ve soyad alanlarının en az karakter sayısı.
+  static const int nameMinLength = 2;
+
+  /// Ad ve soyad alanlarının en fazla karakter sayısı.
+  static const int nameMaxLength = 50;
+
+  /// Sınıf alanının en fazla karakter sayısı.
+  static const int classYearMaxLength = 20;
+
+  /// Bölüm alanının en az karakter sayısı.
+  static const int departmentMinLength = 2;
+
+  /// Bölüm alanının en fazla karakter sayısı.
+  static const int departmentMaxLength = 80;
+
+  /// E-posta alanının en fazla karakter sayısı.
+  static const int emailMaxLength = 254;
+
+  /// "Kendinizden kısaca bahsedin" alanının en fazla karakter sayısı.
+  static const int aboutMaxLength = 1000;
 }

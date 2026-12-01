@@ -41,6 +41,9 @@ abstract final class TfSizes {
   /// Görsel penceresindeki (`TfImageViewer`) görsel alanının en/boy oranı.
   static const double viewerAspectRatio = 16 / 9;
 
+  /// Galeri bölümündeki görsel karolarının en/boy oranı.
+  static const double galleryAspectRatio = 4 / 3;
+
   /// Proje kartındaki görsel alanının en/boy oranı.
   static const double cardImageAspectRatio = 16 / 9;
 
@@ -61,6 +64,12 @@ abstract final class TfSizes {
 
   /// Bulunamadı sayfasındaki logonun kenarı.
   static const double notFoundLogo = 160;
+
+  /// Alt bilgideki üniversite logosunun en fazla yüksekliği.
+  static const double footerLogo = 56;
+
+  /// Alt bilgideki kampüs görselinin en fazla genişliği.
+  static const double footerImageWidth = 240;
 
   /// Beyaz daire zeminli logoda görselin daireye oranı: kare görsel dairenin
   /// içine kırpılmadan sığar.

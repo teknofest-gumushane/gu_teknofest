@@ -63,7 +63,11 @@ class TfErrorState extends StatelessWidget {
               ),
               if (retry != null) ...[
                 TfGap.h16,
-                TfButton(label: l10n.commonRetry, onPressed: retry),
+                TfButton(
+                  label: l10n.commonRetry,
+                  onPressed: retry,
+                  onBrand: onBrand,
+                ),
               ],
             ],
           ),

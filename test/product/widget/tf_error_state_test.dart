@@ -62,6 +62,42 @@ void main() {
     );
 
     testWidgets(
+      'onBrand: butonun odak çerçevesi açık zeminde deep, mor zeminde onBrand',
+      (tester) async {
+        for (final onBrand in [false, true]) {
+          await tester.pumpApp(TfErrorState(onBrand: onBrand, onRetry: () {}));
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+
+          final shape =
+              tester
+                      .widget<Material>(
+                        find.descendant(
+                          of: find.byType(TfButton),
+                          matching: find.byType(Material),
+                        ),
+                      )
+                      .shape!
+                  as OutlinedBorder;
+          expect(
+            shape.side.width,
+            TfSizes.focusRing,
+            reason: 'onBrand: $onBrand',
+          );
+          expect(
+            shape.side.color,
+            onBrand ? TfColors.light.onBrand : TfColors.light.deep,
+            reason: 'onBrand: $onBrand',
+          );
+          expect(
+            tester.widget<TfButton>(find.byType(TfButton)).onBrand,
+            onBrand,
+          );
+        }
+      },
+    );
+
+    testWidgets(
       'Tekrar dene butonu Tab ile odaklanır, odak çerçevesi gösterir ve Enter/Space ile çalışır',
       (tester) async {
         var retries = 0;
