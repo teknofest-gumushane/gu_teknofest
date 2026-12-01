@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/theme/tf_breakpoints.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_reveal.dart';
 
 /// Ekran sınıfına göre sütunlu ızgara: 640 px altı [mobileColumns],
 /// 640–1023 px [tabletColumns], 1024 px ve üstü [desktopColumns].
@@ -22,6 +23,7 @@ class TfResponsiveGrid extends StatelessWidget {
     this.tabletColumns = 2,
     this.desktopColumns = 3,
     this.spacing = TfSpacing.s24,
+    this.reveal = true,
     super.key,
   }) : assert(
          mobileColumns > 0 && tabletColumns > 0 && desktopColumns > 0,
@@ -43,6 +45,9 @@ class TfResponsiveGrid extends StatelessWidget {
   /// Yatay ve dikey aralık.
   final double spacing;
 
+  /// Öğeler görünür alana girince [TfReveal] ile aşağıdan belirsin mi.
+  final bool reveal;
+
   @override
   Widget build(BuildContext context) {
     if (children.isEmpty) return const SizedBox.shrink();
@@ -63,7 +68,9 @@ class TfResponsiveGrid extends StatelessWidget {
                 if (column > 0) SizedBox(width: spacing),
                 Expanded(
                   child: start + column < children.length
-                      ? children[start + column]
+                      ? (reveal
+                            ? TfReveal(child: children[start + column])
+                            : children[start + column])
                       : const SizedBox.shrink(),
                 ),
               ],

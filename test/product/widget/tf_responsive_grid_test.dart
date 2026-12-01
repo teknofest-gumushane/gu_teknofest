@@ -4,6 +4,7 @@ import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_card.dart';
 import 'package:gu_teknofest/product/widget/tf_responsive_grid.dart';
+import 'package:gu_teknofest/product/widget/tf_reveal.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/tf_test_sizes.dart';
@@ -129,6 +130,31 @@ void main() {
     expect(tester.getSize(find.byType(TfResponsiveGrid)), Size.zero);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'varsayılanla her çocuk TfReveal içindedir; reveal: false iken değildir',
+    (
+      tester,
+    ) async {
+      await tester.pumpApp(grid(5));
+
+      expect(find.byType(TfReveal), findsNWidgets(5));
+
+      await tester.pumpApp(
+        SingleChildScrollView(
+          child: TfResponsiveGrid(
+            reveal: false,
+            children: [for (var i = 0; i < 5; i++) _cell(i, l10n.navProjects)],
+          ),
+        ),
+      );
+
+      expect(find.byType(TfReveal), findsNothing);
+      for (var i = 0; i < 5; i++) {
+        expect(_cellFinder(i), findsOneWidget);
+      }
+    },
+  );
 
   group('TfResponsiveGrid, genişlikler', () {
     for (final size in TfTestSizes.all) {
