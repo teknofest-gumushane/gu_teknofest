@@ -118,11 +118,26 @@
   "@commonLoading": { "description": "Yükleniyor görünümünün varsayılan ekran okuyucu etiketi." },
   "commonErrorMessage": "İçerik yüklenemedi. Lütfen tekrar deneyin.",
   "@commonErrorMessage": { "description": "Hata görünümünün varsayılan mesajı." },
+  "commonClear": "Temizle",
+  "@commonClear": { "description": "Metin alanındaki temizle düğmesinin ipucu ve ekran okuyucu etiketi." },
   "buttonLoadingSemantics": "{label}, yükleniyor",
   "@buttonLoadingSemantics": {
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
     "placeholders": { "label": { "type": "String", "example": "Başvuruyu gönder" } }
   },
+
+  "formErrorRequired": "Bu alan zorunlu.",
+  "@formErrorRequired": { "description": "Zorunlu form alanı boş bırakıldığında gösterilen hata." },
+  "formErrorTooShort": "Bu alan çok kısa.",
+  "@formErrorTooShort": { "description": "Form alanı en az uzunluktan kısa olduğunda gösterilen hata." },
+  "formErrorTooLong": "Bu alan çok uzun.",
+  "@formErrorTooLong": { "description": "Form alanı en fazla uzunluğu aştığında gösterilen hata." },
+  "formErrorInvalidFormat": "Biçim geçersiz.",
+  "@formErrorInvalidFormat": { "description": "Form alanı beklenen biçime uymadığında gösterilen hata." },
+  "formErrorInvalidEmail": "Geçerli bir e-posta adresi yazın.",
+  "@formErrorInvalidEmail": { "description": "E-posta alanı geçersiz olduğunda gösterilen hata." },
+  "formErrorLimitExceeded": "İzin verilen sınır aşıldı.",
+  "@formErrorLimitExceeded": { "description": "Form alanı izin verilen sınırı aştığında gösterilen hata." },
 
   "footerCopyright": "© {year} Gümüşhane Üniversitesi Teknofest Kulübü",
   "@footerCopyright": {
