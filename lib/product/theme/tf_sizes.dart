@@ -6,6 +6,9 @@ abstract final class TfSizes {
   /// Paragraf metin bloklarının okunabilirlik için en fazla genişliği.
   static const double proseMaxWidth = 720;
 
+  /// Hero istatistik kartının en fazla genişliği.
+  static const double heroStatsMaxWidth = 720;
+
   /// Üst bar logosu, sayfa başında.
   static const double headerLogoLarge = 72;
 

@@ -155,7 +155,12 @@ void main() {
     testWidgets('Takıma Katıl başvuru penceresini açar', (tester) async {
       await tester.pumpApp(const LandingView());
 
-      await tester.tap(find.text(l10n.navJoin));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(LandingHeader),
+          matching: find.text(l10n.navJoin),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(TfDialog), findsOneWidget);
@@ -168,6 +173,43 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets(
+      'Hero butonları başvuru penceresini açar ve Projeler bölümüne kaydırır',
+      (tester) async {
+        await tester.pumpApp(const LandingView());
+
+        final hero = find.byType(HeroSection);
+        await tester.tap(
+          find.descendant(of: hero, matching: find.text(l10n.navJoin)),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.byType(JoinFormDialog), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(TfDialog),
+            matching: find.text(l10n.joinFormTitle),
+          ),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.byTooltip(l10n.commonClose));
+        await tester.pumpAndSettle();
+        expect(find.byType(TfDialog), findsNothing);
+
+        await tester.tap(
+          find.descendant(
+            of: hero,
+            matching: find.text(l10n.heroSecondaryAction),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(scrollOffset(tester), greaterThan(0));
+        expect(find.text(l10n.projectsTitle).hitTestable(), findsOneWidget);
+      },
+    );
   });
 
   group('LandingView · dar ekran', () {
@@ -240,7 +282,12 @@ void main() {
         await tester.tap(find.byTooltip(l10n.navOpenMenu));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text(l10n.navJoin));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(LandingDrawer),
+            matching: find.text(l10n.navJoin),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(find.byType(LandingDrawer), findsNothing);
