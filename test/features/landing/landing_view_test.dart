@@ -153,11 +153,41 @@ void main() {
     testWidgets('Takıma Katıl "yakında" bildirimi gösterir', (tester) async {
       await tester.pumpApp(const LandingView());
 
-      await tester.tap(find.text(l10n.navJoin));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(LandingHeader),
+          matching: find.text(l10n.navJoin),
+        ),
+      );
       await tester.pump();
 
       expect(find.text(l10n.joinComingSoon), findsOneWidget);
     });
+
+    testWidgets(
+      'Hero butonları bildirim gösterir ve Projeler bölümüne kaydırır',
+      (tester) async {
+        await tester.pumpApp(const LandingView());
+
+        final hero = find.byType(HeroSection);
+        await tester.tap(
+          find.descendant(of: hero, matching: find.text(l10n.navJoin)),
+        );
+        await tester.pump();
+        expect(find.text(l10n.joinComingSoon), findsOneWidget);
+
+        await tester.tap(
+          find.descendant(
+            of: hero,
+            matching: find.text(l10n.heroSecondaryAction),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(scrollOffset(tester), greaterThan(0));
+        expect(find.text(l10n.projectsTitle).hitTestable(), findsOneWidget);
+      },
+    );
   });
 
   group('LandingView · dar ekran', () {
@@ -232,7 +262,12 @@ void main() {
         await tester.tap(find.byTooltip(l10n.navOpenMenu));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text(l10n.navJoin));
+        await tester.tap(
+          find.descendant(
+            of: find.byType(LandingDrawer),
+            matching: find.text(l10n.navJoin),
+          ),
+        );
         await tester.pumpAndSettle();
 
         expect(find.byType(LandingDrawer), findsNothing);
