@@ -244,6 +244,14 @@
   "formErrorLimitExceeded": "İzin verilen sınır aşıldı.",
   "@formErrorLimitExceeded": { "description": "Form alanı izin verilen sınırı aştığında gösterilen hata." },
 
+  "footerAddress": "",
+  "@footerAddress": { "description": "Boş bırakıldı; gerçek metin #21'de gelecek. Boşken alan gizlenir." },
+  "footerNote": "",
+  "@footerNote": { "description": "Boş bırakıldı; gerçek metin #21'de gelecek. Boşken alan gizlenir." },
+  "footerUniversityLogoSemantics": "Gümüşhane Üniversitesi logosu",
+  "@footerUniversityLogoSemantics": { "description": "Alt bilgideki üniversite logosunun ekran okuyucu etiketi." },
+  "footerCampusImageSemantics": "Gümüşhane Üniversitesi kampüsü",
+  "@footerCampusImageSemantics": { "description": "Alt bilgideki kampüs görselinin ekran okuyucu etiketi." },
   "footerCopyright": "© {year} Gümüşhane Üniversitesi Teknofest Kulübü",
   "@footerCopyright": {
     "description": "Alt bilgideki telif satırı.",
