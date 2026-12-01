@@ -1,27 +1,107 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gu_teknofest/core/constants/app_constants.dart';
+import 'package:gu_teknofest/features/landing/provider/team_state.dart';
+import 'package:gu_teknofest/features/landing/provider/team_view_model.dart';
+import 'package:gu_teknofest/features/landing/view/widget/member_card.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
-import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
+import 'package:gu_teknofest/product/icon/tf_icons.dart';
+import 'package:gu_teknofest/product/mixin/external_link_mixin.dart';
+import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_button.dart';
+import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
+import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_external_link.dart';
+import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_responsive_grid.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 
-/// Ekibimiz bölümü: üye kartları.
-///
-/// İçerik henüz yazılmadı: [TfComingSoon] yerine gerçek içerik gelecek
-/// (`docs/analiz.md` §1 "Ekibimiz").
-class TeamSection extends ConsumerWidget {
-  /// Bölümü oluşturur.
-  const TeamSection({required this.onJoin, super.key});
+/// Ekibimiz bölümü: aktif üye kartları, "Ekibe Katıl" butonu ve iletişim
+/// e-posta bağlantısı.
+class TeamSection extends ConsumerStatefulWidget {
+  /// Ekibimiz bölümünü oluşturur.
+  const TeamSection({
+    required this.onJoin,
+    this.contactEmail = AppConstants.contactEmail,
+    super.key,
+  });
 
   /// "Ekibe Katıl" butonu (başvuru formunu açar).
   final VoidCallback onJoin;
 
+  /// İletişim e-posta adresi; boşsa e-posta bağlantısı gizlenir.
+  final String contactEmail;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TeamSection> createState() => _TeamSectionState();
+}
+
+class _TeamSectionState extends ConsumerState<TeamSection> {
+  @override
+  void initState() {
+    super.initState();
+    unawaited(
+      Future<void>.microtask(
+        () => ref.read(teamViewModelProvider.notifier).fetch(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final state = ref.watch(teamViewModelProvider);
+    final trimmedEmail = widget.contactEmail.trim();
+    final mailUri = ExternalLinks.mail(trimmedEmail);
+
     return TfSectionFrame(
       eyebrow: l10n.teamEyebrow,
       title: l10n.teamTitle,
-      child: const TfComingSoon(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildMembersArea(state),
+          TfGap.h32,
+          Wrap(
+            spacing: TfSpacing.s24,
+            runSpacing: TfSpacing.s12,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              TfButton(label: l10n.teamJoin, onPressed: widget.onJoin),
+              if (mailUri != null)
+                TfExternalLink(
+                  label: trimmedEmail,
+                  uri: mailUri,
+                  icon: TfIcons.email,
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildMembersArea(TeamState state) {
+    final l10n = context.l10n;
+    if (state.isError) {
+      return TfErrorState(
+        message: l10n.teamErrorMessage,
+        onRetry: () =>
+            unawaited(ref.read(teamViewModelProvider.notifier).fetch()),
+      );
+    }
+    if (state.isFetching) {
+      return const TfLoadingState();
+    }
+    if (state.members.isEmpty) {
+      return TfEmptyState(title: l10n.teamEmptyTitle);
+    }
+    return TfResponsiveGrid(
+      children: [
+        for (final member in state.members) MemberCard(member: member),
+      ],
     );
   }
 }
