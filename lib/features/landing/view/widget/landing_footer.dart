@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gu_teknofest/core/constants/app_constants.dart';
+import 'package:gu_teknofest/core/di/app_clock_provider.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
@@ -17,7 +19,7 @@ import 'package:gu_teknofest/product/widget/tf_max_width_box.dart';
 /// (bilgilendirme notu ve telif).
 ///
 /// İçeriği boş olan alanlar ve bütün alanları boş olan bloklar çizilmez.
-class LandingFooter extends StatelessWidget {
+class LandingFooter extends ConsumerWidget {
   /// Alt bilgiyi oluşturur. İsteğe bağlı alanlar testler için dışarıdan
   /// verilebilir; varsayılanlar ARB ve [AppConstants] / [AppAssets]'ten okunur.
   const LandingFooter({
@@ -30,7 +32,8 @@ class LandingFooter extends StatelessWidget {
     super.key,
   });
 
-  /// Telif satırındaki yıl; verilmezse içinde bulunulan yıl.
+  /// Telif satırındaki yıl; verilmezse uygulama saatine göre Türkiye'de
+  /// içinde bulunulan yıl ([currentYearProvider], D-34).
   final int? year;
 
   /// Adres satırı; `null` ise `l10n.footerAddress` kullanılır.
@@ -49,7 +52,7 @@ class LandingFooter extends StatelessWidget {
   final String? campusImage;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final tf = context.tf;
     final colors = tf.colors;
     final l10n = context.l10n;
@@ -125,7 +128,9 @@ class LandingFooter extends StatelessWidget {
                 TfGap.h8,
               ],
               Text(
-                l10n.footerCopyright('${year ?? DateTime.now().year}'),
+                l10n.footerCopyright(
+                  '${year ?? ref.watch(currentYearProvider)}',
+                ),
                 style: tf.text.bodySmall.copyWith(color: colors.onBrandMuted),
               ),
             ],

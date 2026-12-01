@@ -16,6 +16,7 @@ import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../fakes/fake_app_clock.dart';
 import '../../helpers/pump_app.dart';
 import '../../helpers/tf_test_sizes.dart';
 
@@ -317,7 +318,8 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(
-          find.text(l10n.footerCopyright('${DateTime.now().year}')),
+          // Yıl saatten gelir: FakeAppClock 2026-11-15.
+          find.text(l10n.footerCopyright('${FakeAppClock.defaultNow.year}')),
           findsOneWidget,
         );
       });
