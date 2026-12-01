@@ -1,0 +1,338 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1455" width="1000" height="1455" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" role="img" aria-label="#69 Admin: Projeler: tasarım taslağı">
+<title>#69 Admin: Projeler: tasarım taslağı</title>
+<defs><linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#682D8B"/><stop offset=".5" stop-color="#2F97C1"/><stop offset="1" stop-color="#1B3C73"/></linearGradient></defs>
+<rect width="1000" height="1455" fill="#FFFFFF"/>
+<rect x="24" y="20" width="52" height="26" rx="13" fill="#F47A1F"/>
+<text x="50" y="37.5" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">#69</text>
+<text x="88" y="39" font-size="18" font-weight="600" fill="#1B3C73">Admin: Projeler</text>
+<text x="976" y="32" font-size="10" fill="#1B3C73" fill-opacity=".7" text-anchor="end">Şematik taslak: yerleşimi ve durumları gösterir.</text>
+<text x="976" y="46" font-size="10" fill="#1B3C73" fill-opacity=".7" text-anchor="end">Ölçü ve renk için token, davranış için issue geçerlidir.</text>
+<line x1="24" y1="58" x2="976" y2="58" stroke="#E2E8F0"/>
+<text x="24" y="77" font-size="10.5" font-weight="400" fill="#1B3C73" fill-opacity="0.75">Masaüstü · 1024 px ve üstü · /admin/projects</text>
+<rect x="24" y="86" width="680" height="440" fill="#F8F9FA" rx="10" stroke="#E2E8F0" stroke-width="1"/>
+<clipPath id="k1"><rect x="24" y="86" width="680" height="440" rx="10"/></clipPath><g clip-path="url(#k1)">
+<rect x="24" y="86" width="150" height="440" fill="#682D8B"/>
+<circle cx="46" cy="110" r="11" fill="#FFFFFF"/>
+<circle cx="46" cy="110" r="6.05" fill="#682D8B" fill-opacity="0.25"/>
+<text x="64" y="113.5" font-size="10" font-weight="600" fill="#FFFFFF">Yönetim paneli</text>
+<rect x="41" y="147" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<rect x="46.8" y="147" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<rect x="41" y="152.8" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<rect x="46.8" y="152.8" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<text x="60" y="155.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Pano</text>
+<rect x="41" y="176" width="10" height="9" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<line x1="41" y1="179.2" x2="51" y2="179.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="43.5" y1="174.5" x2="43.5" y2="177" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="48.5" y1="174.5" x2="48.5" y2="177" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="183.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Etkinlikler</text>
+<circle cx="43.5" cy="206" r="2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<circle cx="49" cy="206" r="2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<path d="M40 213 Q43.5 208 47 213" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<path d="M45.5 213 Q49 208 52.5 213" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<text x="60" y="211.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Üyeler</text>
+<rect x="32" y="224" width="134" height="24" fill="#FFFFFF" rx="7" fill-opacity="0.12"/>
+<path d="M46 230 Q50 235 48.5 239 L43.5 239 Q42 235 46 230 Z" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="44.8" y1="240.5" x2="44.8" y2="242" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="47.2" y1="240.5" x2="47.2" y2="242" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+<text x="60" y="239.5" font-size="9.5" font-weight="600" fill="#FFFFFF">Projeler</text>
+<rect x="40.5" y="259.5" width="11" height="9" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<path d="M42 267 L45 263.5 L47 265.5 L48.5 264 L50 267" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<text x="60" y="267.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Galeri</text>
+<rect x="42" y="286.5" width="8" height="11" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<line x1="44" y1="290" x2="48" y2="290" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="44" y1="293" x2="48" y2="293" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="44" y1="295.5" x2="46.5" y2="295.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="295.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Başvurular</text>
+<circle cx="46" cy="320" r="4.6" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<circle cx="46" cy="320" r="1.6" fill="#FFFFFF" fill-opacity="0.85"/>
+<line x1="46" y1="314.93" x2="46" y2="313.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="46" y1="325.07" x2="46" y2="326.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="40.93" y1="320" x2="39.5" y2="320" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="51.07" y1="320" x2="52.5" y2="320" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="323.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Ayarlar</text>
+<line x1="36" y1="434" x2="162" y2="434" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" stroke-opacity="0.25"/>
+<circle cx="46" cy="454" r="5.2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<line x1="40.8" y1="454" x2="51.2" y2="454" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" stroke-opacity="0.85"/>
+<path d="M46 448.8 Q49.6 454 46 459.2 Q42.4 454 46 448.8" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<text x="60" y="457.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Siteyi görüntüle</text>
+<text x="40" y="484" font-size="8" font-weight="400" fill="#FFFFFF" fill-opacity="0.8">yonetici@ornek.test</text>
+<path d="M45 499 L41 499 L41 509 L45 509" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<line x1="44" y1="504" x2="51.5" y2="504" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="51.5" y1="504" x2="49" y2="501.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="51.5" y1="504" x2="49" y2="506.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="507.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Çıkış yap</text>
+<text x="196" y="126" font-size="15.5" font-weight="600" fill="#1B3C73">Projeler</text>
+<rect x="574" y="110" width="108" height="26" fill="#2F97C1" rx="13"/>
+<line x1="589.5" y1="123" x2="598.5" y2="123" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="594" y1="118.5" x2="594" y2="127.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+<text x="606" y="126.6" font-size="10" font-weight="600" fill="#FFFFFF">Yeni proje</text>
+<text x="196" y="163" font-size="10" font-weight="400" fill="#0F172A">Silinenleri göster</text>
+<rect x="324.8" y="152" width="30" height="17" fill="#FFFFFF" rx="8.5" stroke="#1B3C73" stroke-width="1.2" stroke-opacity="0.45"/>
+<circle cx="333.3" cy="160.5" r="5" fill="#1B3C73" fill-opacity="0.5"/>
+<rect x="198" y="193" width="482" height="72" fill="#2B4F87" rx="12" fill-opacity="0.09"/>
+<rect x="196" y="188" width="486" height="72" fill="#FFFFFF" rx="10" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.2"/>
+<text x="208" y="210" font-size="11" font-weight="600" fill="#1B3C73">Örnek Proje 1</text>
+<text x="208" y="225" font-size="9" font-weight="400" fill="#1B3C73" fill-opacity="0.72">Örnek açıklama satırı</text>
+<rect x="208" y="232" width="71.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="243.8" y="242.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Devam ediyor</text>
+<rect x="284.6" y="232" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="308.4" y="242.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Sıra: 0</text>
+<rect x="337.2" y="232" width="42.8" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="358.6" y="242.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Otonom</text>
+<rect x="385" y="232" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="408.8" y="242.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Robotik</text>
+<circle cx="628" cy="224" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="624" y1="228" x2="631.5" y2="220.5" stroke="#1B3C73" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="623" y1="229.5" x2="627" y2="229.5" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="658" cy="224" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<rect x="654.5" y="221.5" width="7" height="8" rx="1" fill="none" stroke="#1B3C73" stroke-width="1.4"/>
+<line x1="653" y1="220.5" x2="663" y2="220.5" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="656.5" y1="218.8" x2="659.5" y2="218.8" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="198" y="277" width="482" height="72" fill="#2B4F87" rx="12" fill-opacity="0.09"/>
+<rect x="196" y="272" width="486" height="72" fill="#FFFFFF" rx="10" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.2"/>
+<text x="208" y="294" font-size="11" font-weight="600" fill="#1B3C73">Örnek Proje 2</text>
+<text x="208" y="309" font-size="9" font-weight="400" fill="#1B3C73" fill-opacity="0.72">Örnek açıklama satırı</text>
+<rect x="208" y="316" width="62" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="239" y="326.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Tamamlandı</text>
+<rect x="275" y="316" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="298.8" y="326.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Sıra: 1</text>
+<rect x="327.6" y="316" width="28.4" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="341.8" y="326.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Web</text>
+<circle cx="628" cy="308" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="624" y1="312" x2="631.5" y2="304.5" stroke="#1B3C73" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="623" y1="313.5" x2="627" y2="313.5" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="658" cy="308" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<rect x="654.5" y="305.5" width="7" height="8" rx="1" fill="none" stroke="#1B3C73" stroke-width="1.4"/>
+<line x1="653" y1="304.5" x2="663" y2="304.5" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="656.5" y1="302.8" x2="659.5" y2="302.8" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="198" y="361" width="482" height="58" fill="#2B4F87" rx="12" fill-opacity="0.09"/>
+<rect x="196" y="356" width="486" height="58" fill="#FFFFFF" rx="10" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.2"/>
+<text x="208" y="378" font-size="11" font-weight="600" fill="#1B3C73">Örnek Proje 3</text>
+<rect x="208" y="385" width="71.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="243.8" y="395.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Devam ediyor</text>
+<rect x="284.6" y="385" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="308.4" y="395.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Sıra: 2</text>
+<circle cx="628" cy="385" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="624" y1="389" x2="631.5" y2="381.5" stroke="#1B3C73" stroke-width="1.8" stroke-linecap="round"/>
+<line x1="623" y1="390.5" x2="627" y2="390.5" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<circle cx="658" cy="385" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<rect x="654.5" y="382.5" width="7" height="8" rx="1" fill="none" stroke="#1B3C73" stroke-width="1.4"/>
+<line x1="653" y1="381.5" x2="663" y2="381.5" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="656.5" y1="379.8" x2="659.5" y2="379.8" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="329" y="480" width="220" height="30" fill="#0F172A" rx="6"/>
+<text x="343" y="499" font-size="9.5" font-weight="400" fill="#FFFFFF">Geri alındı.</text>
+</g>
+<text x="736" y="77" font-size="10.5" font-weight="400" fill="#1B3C73" fill-opacity="0.75">Telefon · 640 px altı · silinenler açık</text>
+<rect x="736" y="86" width="240" height="440" fill="#F8F9FA" rx="10" stroke="#E2E8F0" stroke-width="1"/>
+<clipPath id="k2"><rect x="736" y="86" width="240" height="440" rx="10"/></clipPath><g clip-path="url(#k2)">
+<rect x="736" y="86" width="240" height="32" fill="#682D8B"/>
+<circle cx="754" cy="102" r="9" fill="#FFFFFF"/>
+<circle cx="754" cy="102" r="4.95" fill="#682D8B" fill-opacity="0.25"/>
+<text x="770" y="105.5" font-size="9.5" font-weight="600" fill="#FFFFFF">Yönetim paneli</text>
+<circle cx="956" cy="102" r="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.8" fill-opacity="0.14" stroke-opacity="0.5"/>
+<line x1="952" y1="99" x2="960" y2="99" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="952" y1="102" x2="960" y2="102" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="952" y1="105" x2="960" y2="105" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+<text x="750" y="146" font-size="13.5" font-weight="600" fill="#1B3C73">Projeler</text>
+<rect x="750" y="156" width="108" height="26" fill="#2F97C1" rx="13"/>
+<line x1="765.5" y1="169" x2="774.5" y2="169" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="770" y1="164.5" x2="770" y2="173.5" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+<text x="782" y="172.6" font-size="10" font-weight="600" fill="#FFFFFF">Yeni proje</text>
+<text x="750" y="211" font-size="10" font-weight="400" fill="#0F172A">Silinenleri göster</text>
+<rect x="932" y="200" width="30" height="17" fill="#2F97C1" rx="8.5"/>
+<circle cx="953.5" cy="208.5" r="6" fill="#FFFFFF"/>
+<rect x="752" y="239" width="208" height="100" fill="#2B4F87" rx="12" fill-opacity="0.09"/>
+<rect x="750" y="234" width="212" height="100" fill="#FFFFFF" rx="10" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.2"/>
+<text x="762" y="256" font-size="11" font-weight="600" fill="#1B3C73" fill-opacity="0.55">Örnek Proje 4</text>
+<text x="762" y="271" font-size="9" font-weight="400" fill="#1B3C73" fill-opacity="0.5">Örnek açıklama satırı</text>
+<rect x="762" y="278" width="62" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="793" y="288.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Tamamlandı</text>
+<rect x="829" y="278" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="852.8" y="288.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Sıra: 3</text>
+<rect x="881.6" y="278" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="905.4" y="288.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Silindi</text>
+<circle cx="938" cy="312" r="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<path d="M933.5 312 A4.5 4.5 0 1 0 938 307.5" fill="none" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="933.5" y1="312" x2="931.5" y2="309.6" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="933.5" y1="312" x2="935.8" y2="310.2" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+</g>
+<circle cx="672" cy="98" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="672" y="101.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<circle cx="371" cy="160" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="371" y="163.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<circle cx="496" cy="240" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="496" y="243.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<circle cx="565" cy="495" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="565" y="498.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<circle cx="962" cy="248" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="962" y="251.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="24" y="557" font-size="10.5" font-weight="400" fill="#1B3C73" fill-opacity="0.75">Masaüstü · 1024 px ve üstü · /admin/projects/new</text>
+<rect x="24" y="566" width="680" height="660" fill="#F8F9FA" rx="10" stroke="#E2E8F0" stroke-width="1"/>
+<clipPath id="k3"><rect x="24" y="566" width="680" height="660" rx="10"/></clipPath><g clip-path="url(#k3)">
+<rect x="24" y="566" width="150" height="660" fill="#682D8B"/>
+<circle cx="46" cy="590" r="11" fill="#FFFFFF"/>
+<circle cx="46" cy="590" r="6.05" fill="#682D8B" fill-opacity="0.25"/>
+<text x="64" y="593.5" font-size="10" font-weight="600" fill="#FFFFFF">Yönetim paneli</text>
+<rect x="41" y="627" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<rect x="46.8" y="627" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<rect x="41" y="632.8" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<rect x="46.8" y="632.8" width="4.2" height="4.2" rx="1" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<text x="60" y="635.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Pano</text>
+<rect x="41" y="656" width="10" height="9" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<line x1="41" y1="659.2" x2="51" y2="659.2" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="43.5" y1="654.5" x2="43.5" y2="657" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="48.5" y1="654.5" x2="48.5" y2="657" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="663.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Etkinlikler</text>
+<circle cx="43.5" cy="686" r="2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<circle cx="49" cy="686" r="2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<path d="M40 693 Q43.5 688 47 693" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<path d="M45.5 693 Q49 688 52.5 693" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<text x="60" y="691.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Üyeler</text>
+<rect x="32" y="704" width="134" height="24" fill="#FFFFFF" rx="7" fill-opacity="0.12"/>
+<path d="M46 710 Q50 715 48.5 719 L43.5 719 Q42 715 46 710 Z" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="44.8" y1="720.5" x2="44.8" y2="722" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="47.2" y1="720.5" x2="47.2" y2="722" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round"/>
+<text x="60" y="719.5" font-size="9.5" font-weight="600" fill="#FFFFFF">Projeler</text>
+<rect x="40.5" y="739.5" width="11" height="9" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<path d="M42 747 L45 743.5 L47 745.5 L48.5 744 L50 747" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<text x="60" y="747.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Galeri</text>
+<rect x="42" y="766.5" width="8" height="11" rx="1.5" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<line x1="44" y1="770" x2="48" y2="770" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="44" y1="773" x2="48" y2="773" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="44" y1="775.5" x2="46.5" y2="775.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="775.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Başvurular</text>
+<circle cx="46" cy="800" r="4.6" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<circle cx="46" cy="800" r="1.6" fill="#FFFFFF" fill-opacity="0.85"/>
+<line x1="46" y1="794.93" x2="46" y2="793.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="46" y1="805.07" x2="46" y2="806.5" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="40.93" y1="800" x2="39.5" y2="800" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="51.07" y1="800" x2="52.5" y2="800" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="803.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Ayarlar</text>
+<line x1="36" y1="1134" x2="162" y2="1134" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" stroke-opacity="0.25"/>
+<circle cx="46" cy="1154" r="5.2" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-opacity="0.85"/>
+<line x1="40.8" y1="1154" x2="51.2" y2="1154" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" stroke-opacity="0.85"/>
+<path d="M46 1148.8 Q49.6 1154 46 1159.2 Q42.4 1154 46 1148.8" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<text x="60" y="1157.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Siteyi görüntüle</text>
+<text x="40" y="1184" font-size="8" font-weight="400" fill="#FFFFFF" fill-opacity="0.8">yonetici@ornek.test</text>
+<path d="M45 1199 L41 1199 L41 1209 L45 1209" fill="none" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.85"/>
+<line x1="44" y1="1204" x2="51.5" y2="1204" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="51.5" y1="1204" x2="49" y2="1201.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<line x1="51.5" y1="1204" x2="49" y2="1206.5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.85"/>
+<text x="60" y="1207.5" font-size="9.5" font-weight="400" fill="#FFFFFF" fill-opacity="0.88">Çıkış yap</text>
+<text x="196" y="606" font-size="15.5" font-weight="600" fill="#1B3C73">Yeni proje</text>
+<text x="196" y="634" font-size="8.5" font-weight="400" fill="#1B3C73" fill-opacity="0.72">Görsel yükleme sonraki bir sürümde eklenecek.</text>
+<text x="196" y="656" font-size="9.5" font-weight="600" fill="#1B3C73">Proje adı</text>
+<rect x="196" y="662" width="486" height="28" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="206" y="680" font-size="10" font-weight="400" fill="#0F172A">Örnek Proje 5</text>
+<text x="196" y="708" font-size="9.5" font-weight="600" fill="#1B3C73">Açıklama</text>
+<rect x="196" y="714" width="486" height="48" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="196" y="780" font-size="9.5" font-weight="600" fill="#1B3C73">Etiketler</text>
+<rect x="196" y="786" width="378" height="28" fill="#FFFFFF" rx="8" stroke="#DC2626" stroke-width="1.4"/>
+<text x="206" y="804" font-size="10" font-weight="400" fill="#0F172A">Çok uzun bir örnek etiket adı yazıldı…</text>
+<text x="196" y="826" font-size="9" font-weight="400" fill="#DC2626">Bu alan çok uzun.</text>
+<rect x="584" y="787" width="98" height="26" fill="none" rx="13" stroke="#2F97C1" stroke-width="1.2"/>
+<text x="633" y="803.6" font-size="10" font-weight="600" fill="#2F97C1" text-anchor="middle">Etiket ekle</text>
+<rect x="196" y="838" width="42.8" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="217.4" y="848.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Otonom</text>
+<circle cx="249.8" cy="845.5" r="9" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="246.3" y1="842" x2="253.3" y2="849" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="253.3" y1="842" x2="246.3" y2="849" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="268.8" y="838" width="47.6" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="292.6" y="848.4" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Robotik</text>
+<circle cx="327.4" cy="845.5" r="9" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="323.9" y1="842" x2="330.9" y2="849" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="330.9" y1="842" x2="323.9" y2="849" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<text x="196" y="878" font-size="9.5" font-weight="600" fill="#1B3C73">Durum</text>
+<rect x="196" y="886" width="90.4" height="22" fill="#2F97C1" rx="11"/>
+<text x="241.2" y="900.3" font-size="9.5" font-weight="500" fill="#FFFFFF" text-anchor="middle">Devam ediyor</text>
+<rect x="294.4" y="886" width="79" height="22" fill="#FFFFFF" rx="11" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="333.9" y="900.3" font-size="9.5" font-weight="500" fill="#1B3C73" text-anchor="middle">Tamamlandı</text>
+<text x="196" y="928" font-size="9.5" font-weight="600" fill="#1B3C73">Sıra</text>
+<rect x="196" y="934" width="160" height="28" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="206" y="952" font-size="10" font-weight="400" fill="#0F172A">4</text>
+<rect x="604.8" y="986" width="77.2" height="26" fill="#2F97C1" rx="13"/>
+<text x="643.4" y="1002.6" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">Kaydet</text>
+<rect x="527.6" y="986" width="67.2" height="26" fill="none" rx="13" stroke="#2F97C1" stroke-width="1.2"/>
+<text x="561.2" y="1002.6" font-size="10" font-weight="600" fill="#2F97C1" text-anchor="middle">Vazgeç</text>
+</g>
+<text x="736" y="557" font-size="10.5" font-weight="400" fill="#1B3C73" fill-opacity="0.75">Telefon · 640 px altı · /admin/projects/:id/edit</text>
+<rect x="736" y="566" width="240" height="660" fill="#F8F9FA" rx="10" stroke="#E2E8F0" stroke-width="1"/>
+<clipPath id="k4"><rect x="736" y="566" width="240" height="660" rx="10"/></clipPath><g clip-path="url(#k4)">
+<rect x="736" y="566" width="240" height="32" fill="#682D8B"/>
+<circle cx="754" cy="582" r="9" fill="#FFFFFF"/>
+<circle cx="754" cy="582" r="4.95" fill="#682D8B" fill-opacity="0.25"/>
+<text x="770" y="585.5" font-size="9.5" font-weight="600" fill="#FFFFFF">Yönetim paneli</text>
+<circle cx="956" cy="582" r="10" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="0.8" fill-opacity="0.14" stroke-opacity="0.5"/>
+<line x1="952" y1="579" x2="960" y2="579" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="952" y1="582" x2="960" y2="582" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+<line x1="952" y1="585" x2="960" y2="585" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/>
+<text x="750" y="626" font-size="13.5" font-weight="600" fill="#1B3C73">Projeyi düzenle</text>
+<rect x="750" y="648" width="131.44" height="98.58" fill="#682D8B" rx="6"/>
+<text x="815.72" y="700.79" font-size="8.5" font-weight="600" fill="#FFFFFF" text-anchor="middle">Örnek Proje 2</text>
+<text x="750" y="762.58" font-size="8.5" font-weight="400" fill="#1B3C73" fill-opacity="0.72">Görsel yükleme sonraki bir sürümde</text>
+<text x="750" y="775.58" font-size="8.5" font-weight="400" fill="#1B3C73" fill-opacity="0.72">eklenecek.</text>
+<text x="750" y="797.58" font-size="9.5" font-weight="600" fill="#1B3C73">Proje adı</text>
+<rect x="750" y="803.58" width="212" height="28" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="760" y="821.58" font-size="10" font-weight="400" fill="#0F172A">Örnek Proje 2</text>
+<text x="750" y="847.58" font-size="9.5" font-weight="600" fill="#1B3C73">Açıklama</text>
+<rect x="750" y="853.58" width="212" height="40" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="750" y="909.58" font-size="9.5" font-weight="600" fill="#1B3C73">Etiketler</text>
+<rect x="750" y="915.58" width="112" height="28" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="760" y="933.58" font-size="9.5" font-weight="400" fill="#1B3C73" fill-opacity="0.5">Etiketi yazıp…</text>
+<rect x="870" y="916.58" width="92" height="26" fill="none" rx="13" stroke="#2F97C1" stroke-width="1.2"/>
+<text x="916" y="933.18" font-size="10" font-weight="600" fill="#2F97C1" text-anchor="middle">Etiket ekle</text>
+<rect x="750" y="953.58" width="28.4" height="15" fill="#F8F9FA" rx="7.5" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.3"/>
+<text x="764.2" y="963.98" font-size="8" font-weight="500" fill="#2F97C1" text-anchor="middle">Web</text>
+<circle cx="789.4" cy="961.08" r="9" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="785.9" y1="957.58" x2="792.9" y2="964.58" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<line x1="792.9" y1="957.58" x2="785.9" y2="964.58" stroke="#1B3C73" stroke-width="1.4" stroke-linecap="round"/>
+<text x="750" y="993.58" font-size="9.5" font-weight="600" fill="#1B3C73">Durum</text>
+<rect x="750" y="1001.58" width="90.4" height="22" fill="#FFFFFF" rx="11" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="795.2" y="1015.88" font-size="9.5" font-weight="500" fill="#1B3C73" text-anchor="middle">Devam ediyor</text>
+<rect x="846.4" y="1001.58" width="79" height="22" fill="#2F97C1" rx="11"/>
+<text x="885.9" y="1015.88" font-size="9.5" font-weight="500" fill="#FFFFFF" text-anchor="middle">Tamamlandı</text>
+<text x="750" y="1043.58" font-size="9.5" font-weight="600" fill="#1B3C73">Sıra</text>
+<rect x="750" y="1049.58" width="212" height="28" fill="#FFFFFF" rx="8" stroke="#2F97C1" stroke-width="1" stroke-opacity="0.35"/>
+<text x="760" y="1067.58" font-size="10" font-weight="400" fill="#0F172A">1</text>
+<rect x="750" y="1097.58" width="212" height="26" fill="#2F97C1" rx="13"/>
+<text x="856" y="1114.18" font-size="10" font-weight="600" fill="#FFFFFF" text-anchor="middle">Kaydet</text>
+<rect x="750" y="1131.58" width="212" height="26" fill="none" rx="13" stroke="#2F97C1" stroke-width="1.2"/>
+<text x="856" y="1148.18" font-size="10" font-weight="600" fill="#2F97C1" text-anchor="middle">Vazgeç</text>
+</g>
+<circle cx="694" cy="800" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="694" y="803.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<circle cx="416" cy="838" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="416" y="841.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<circle cx="406" cy="897" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="406" y="900.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
+<circle cx="895.44" cy="660" r="8" fill="#F47A1F" stroke="#FFFFFF" stroke-width="1.5"/>
+<text x="895.44" y="663.2" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">9</text>
+<text x="24" y="1260" font-size="11.5" font-weight="600" fill="#1B3C73">Notlar</text>
+<circle cx="32" cy="1276.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1279.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="48" y="1280" font-size="10.5" font-weight="400" fill="#0F172A">&quot;Yeni proje&quot; /admin/projects/new&#x27;i açar; düzenle /admin/projects/:id/edit&#x27;e gider. Form pencere değil sayfadır.</text>
+<circle cx="32" cy="1295.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1298.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="48" y="1299" font-size="10.5" font-weight="400" fill="#0F172A">&quot;Silinenleri göster&quot; değişince diğer liste okunur. Boşsa &quot;Henüz proje eklenmedi.&quot; ya da &quot;Silinmiş proje yok.&quot; yazar.</text>
+<circle cx="32" cy="1314.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1317.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="48" y="1318" font-size="10.5" font-weight="400" fill="#0F172A">Satır: ad, açıklama (boşsa yok); rozetler sırasıyla durum, &quot;Sıra: n&quot; ve her etiket. Sığmayan rozet alt satıra iner.</text>
+<circle cx="32" cy="1333.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1336.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="48" y="1337" font-size="10.5" font-weight="400" fill="#0F172A">Sil onay sorar (#60), Geri al sormaz; her işlemden sonra bildirim (&quot;Geri alındı.&quot; gibi).</text>
+<circle cx="32" cy="1352.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1355.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="48" y="1356" font-size="10.5" font-weight="400" fill="#0F172A">Silinenler görünümünde satır soluk, &quot;Silindi&quot; rozetli; tek eylem &quot;Geri al&quot;.</text>
+<circle cx="32" cy="1371.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1374.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="48" y="1375" font-size="10.5" font-weight="400" fill="#0F172A">Etiket Enter ya da &quot;Etiket ekle&quot; ile eklenir; alan temizlenir, odakta kalır. Çok uzun etiket ya da 10&#x27;dan fazlası hata verir.</text>
+<circle cx="32" cy="1390.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1393.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="48" y="1394" font-size="10.5" font-weight="400" fill="#0F172A">Aynı etiket (Türkçe küçük harfle karşılaştırılır) ikinci kez eklenmez, hata da çıkmaz. Kaldır düğmesinin etiketi &quot;Otonom etiketini kaldır&quot;.</text>
+<circle cx="32" cy="1409.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1412.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
+<text x="48" y="1413" font-size="10.5" font-weight="400" fill="#0F172A">Durum iki seçilebilir etikettir, her zaman biri seçili; eklemede &quot;Devam ediyor&quot; ve önerilen sıra (en büyük + 1).</text>
+<circle cx="32" cy="1428.4" r="8" fill="#F47A1F"/>
+<text x="32" y="1431.6" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">9</text>
+<text x="48" y="1432" font-size="10.5" font-weight="400" fill="#0F172A">Görsel varsa 4:3 önizlenir (değiştirilemez). Kaydet, Vazgeç, hata ve bildirim kuralları Etkinlikler (#67) ile aynıdır.</text>
+</svg>
