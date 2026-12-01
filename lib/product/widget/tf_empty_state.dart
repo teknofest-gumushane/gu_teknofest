@@ -81,7 +81,7 @@ class TfEmptyState extends StatelessWidget {
               ],
               if (label != null && label.isNotEmpty && action != null) ...[
                 TfGap.h16,
-                TfButton(label: label, onPressed: action),
+                TfButton(label: label, onPressed: action, onBrand: onBrand),
               ],
             ],
           ),
