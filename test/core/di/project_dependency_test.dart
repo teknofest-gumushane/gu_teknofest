@@ -24,14 +24,19 @@ void main() {
     expect(GetIt.I.isRegistered<MemberRepository>(), isTrue);
     expect(GetIt.I.isRegistered<GalleryRepository>(), isTrue);
     expect(GetIt.I.isRegistered<JoinApplicationRepository>(), isTrue);
+    expect(GetIt.I.isRegistered<ImageUrlRepository>(), isTrue);
   });
 
   test('mixin kayıtlı repository üzerinden veri okur', () async {
     await ProjectDependency.setup(mockAssetLoader: loader);
 
-    final info = await _Consumer().clubInfoRepository.fetchClubInfo();
+    final consumer = _Consumer();
+    final info = await consumer.clubInfoRepository.fetchClubInfo();
+    final imageUrl = await consumer.imageUrlRepository.resolveUrl('a/b.jpg');
 
     expect(info.dataOrNull!.memberCount, 7);
+    expect(imageUrl, isA<FirebaseSuccess<String?, StorageError>>());
+    expect(imageUrl.dataOrNull, isNull);
   });
 
   test(
