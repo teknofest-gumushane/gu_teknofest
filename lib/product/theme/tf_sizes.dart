@@ -35,6 +35,9 @@ abstract final class TfSizes {
   /// Açılır pencerelerin (`TfDialog`) en fazla genişliği.
   static const double dialogMaxWidth = 560;
 
+  /// Görsel penceresindeki (`TfImageViewer`) görsel alanının en/boy oranı.
+  static const double viewerAspectRatio = 16 / 9;
+
   /// Bekleme göstergesinin çapı.
   static const double spinner = 32;
 

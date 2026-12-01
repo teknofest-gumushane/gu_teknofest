@@ -127,6 +127,18 @@
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
     "placeholders": { "label": { "type": "String", "example": "Başvuruyu gönder" } }
   },
+  "viewerPrevious": "Önceki görsel",
+  "@viewerPrevious": { "description": "Görsel penceresinde önceki görsele geçme düğmesi." },
+  "viewerNext": "Sonraki görsel",
+  "@viewerNext": { "description": "Görsel penceresinde sonraki görsele geçme düğmesi." },
+  "viewerCounter": "{current} / {total}",
+  "@viewerCounter": {
+    "description": "Görsel penceresindeki aktif görsel sayacı.",
+    "placeholders": {
+      "current": { "type": "int", "example": "1" },
+      "total": { "type": "int", "example": "7" }
+    }
+  },
 
   "footerCopyright": "© {year} Gümüşhane Üniversitesi Teknofest Kulübü",
   "@footerCopyright": {
