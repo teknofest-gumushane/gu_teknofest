@@ -79,6 +79,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `dialogMaxWidth` | 560 | Açılır pencerelerin (`TfDialog`) en fazla genişliği |
 | `viewerAspectRatio` | 16 / 9 | Görsel penceresindeki (`TfImageViewer`) görsel alanının en/boy oranı |
 | `galleryAspectRatio` | 4 / 3 | Galeri bölümündeki görsel karolarının en/boy oranı |
+| `cardImageAspectRatio` | 16 / 9 | Proje kartındaki görsel alanının en/boy oranı |
 | `spinner` | 32 | Bekleme göstergesinin çapı |
 | `spinnerStroke` | 3 | Bekleme göstergesinin çizgi kalınlığı |
 | `buttonSpinner` | 16 | Buton içindeki bekleme göstergesinin çapı |
