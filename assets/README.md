@@ -11,3 +11,16 @@ kimlik kuralları (boşluk, zemin, en küçük boyut) kulübün sorumluluğundad
 yeniden renklendirme.
 
 Karar: `docs/decisions.md` D-24.
+
+## `icons/*.svg`
+
+Sosyal medya marka ikonları tek renkli (`24×24`) SVG olarak tutulur ve `TfIcon` ile boyanır. Referans siteden dosya alınmamıştır.
+
+| Dosya | Kaynak | Sürüm | Lisans / Kullanım Koşulu |
+|---|---|---|---|
+| `icons/instagram.svg` | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.39.0/icons/instagram.svg) | `16.39.0` | CC0 1.0 (marka hakları Meta'ya aittir) |
+| `icons/whatsapp.svg` | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.39.0/icons/whatsapp.svg) | `16.39.0` | CC0 1.0 (marka hakları WhatsApp / Meta'ya aittir) |
+| `icons/youtube.svg` | [Simple Icons](https://github.com/simple-icons/simple-icons/blob/16.39.0/icons/youtube.svg) | `16.39.0` | CC0 1.0 (marka hakları Google'a aittir) |
+| `icons/linkedin.svg` | [LinkedIn Brand Guidelines](https://brand.linkedin.com/policies) referansıyla üretilen tek renkli `[in]` SVG (#10 proje sahibi onayı) | 2026-12 | LinkedIn marka kuralları: yalnızca LinkedIn Mavisi (`#0A66C2`), siyah (`#000000`) veya beyaz (`#FFFFFF`) olarak kullanılır; özel renklendirme yapılmaz. Sosyal medya ikon satırlarında beyaz `[in]` kullanımı izinlidir (`TfIconButton(filled: true)` ile `colors.onBrand` olarak çizilir). |
+
+Karar: `docs/decisions.md` D-30.

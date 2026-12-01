@@ -56,4 +56,16 @@ abstract final class TfIcons {
   static const TfIconData trophy = TfMaterialIconData(
     Icons.emoji_events_rounded,
   );
+  static const TfIconData instagram = TfSvgIconData(
+    'assets/icons/instagram.svg',
+  );
+  static const TfIconData whatsapp = TfSvgIconData('assets/icons/whatsapp.svg');
+  static const TfIconData youtube = TfSvgIconData('assets/icons/youtube.svg');
+  static const TfIconData linkedin = TfSvgIconData('assets/icons/linkedin.svg');
+  static const TfIconData email = TfMaterialIconData(
+    Icons.mail_outline_rounded,
+  );
+  static const TfIconData location = TfMaterialIconData(
+    Icons.location_on_outlined,
+  );
 }

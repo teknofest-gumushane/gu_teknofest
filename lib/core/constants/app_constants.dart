@@ -5,6 +5,22 @@ abstract final class AppConstants {
 
   /// Sahte veri dosyalarının uzantısı.
   static const String mockAssetExtension = '.json';
+
+  /// Kulübün iletişim e-posta adresi; gerçek adres #21'de girilecek.
+  static const String contactEmail = '';
+
+  /// Kulübün Instagram hesap adresi; gerçek adres #21'de girilecek.
+  static const String instagramUrl = '';
+
+  /// Kulübün WhatsApp davet / iletişim bağlantısı; gerçek adres #21'de
+  /// girilecek.
+  static const String whatsappUrl = '';
+
+  /// Kulübün YouTube kanal adresi; gerçek adres #21'de girilecek.
+  static const String youtubeUrl = '';
+
+  /// Kulübün LinkedIn sayfa adresi; gerçek adres #21'de girilecek.
+  static const String linkedinUrl = '';
 }
 
 /// Görsel dosya yolları.
