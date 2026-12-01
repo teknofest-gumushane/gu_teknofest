@@ -118,6 +118,8 @@
   "@commonLoading": { "description": "Yükleniyor görünümünün varsayılan ekran okuyucu etiketi." },
   "commonErrorMessage": "İçerik yüklenemedi. Lütfen tekrar deneyin.",
   "@commonErrorMessage": { "description": "Hata görünümünün varsayılan mesajı." },
+  "commonClose": "Kapat",
+  "@commonClose": { "description": "Ortak pencere kapatma düğmesi ve karartma katmanı etiketi." },
   "buttonLoadingSemantics": "{label}, yükleniyor",
   "@buttonLoadingSemantics": {
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
