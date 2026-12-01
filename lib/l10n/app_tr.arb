@@ -118,6 +118,8 @@
   "@commonLoading": { "description": "Yükleniyor görünümünün varsayılan ekran okuyucu etiketi." },
   "commonErrorMessage": "İçerik yüklenemedi. Lütfen tekrar deneyin.",
   "@commonErrorMessage": { "description": "Hata görünümünün varsayılan mesajı." },
+  "linkOpenFailed": "Bağlantı açılamadı.",
+  "@linkOpenFailed": { "description": "Dış bağlantı açılamadığında gösterilen bildirim metni." },
   "buttonLoadingSemantics": "{label}, yükleniyor",
   "@buttonLoadingSemantics": {
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
