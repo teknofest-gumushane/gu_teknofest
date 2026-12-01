@@ -8,9 +8,11 @@ import 'package:gu_teknofest/features/landing/view/section/hero_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/projects_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/socials_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
+import 'package:gu_teknofest/features/landing/view/widget/join_form_dialog.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -150,13 +152,21 @@ void main() {
       );
     });
 
-    testWidgets('Takıma Katıl "yakında" bildirimi gösterir', (tester) async {
+    testWidgets('Takıma Katıl başvuru penceresini açar', (tester) async {
       await tester.pumpApp(const LandingView());
 
       await tester.tap(find.text(l10n.navJoin));
-      await tester.pump();
+      await tester.pumpAndSettle();
 
-      expect(find.text(l10n.joinComingSoon), findsOneWidget);
+      expect(find.byType(TfDialog), findsOneWidget);
+      expect(find.byType(JoinFormDialog), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(TfDialog),
+          matching: find.text(l10n.joinFormTitle),
+        ),
+        findsOneWidget,
+      );
     });
   });
 
@@ -224,10 +234,8 @@ void main() {
     });
 
     testWidgets(
-      'çekmecedeki Takıma Katıl çekmeceyi kapatıp bildirim gösterir',
-      (
-        tester,
-      ) async {
+      'çekmecedeki Takıma Katıl çekmeceyi kapatıp başvuru penceresini açar',
+      (tester) async {
         await tester.pumpApp(const LandingView(), size: TfTestSizes.mobile);
         await tester.tap(find.byTooltip(l10n.navOpenMenu));
         await tester.pumpAndSettle();
@@ -236,7 +244,15 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(LandingDrawer), findsNothing);
-        expect(find.text(l10n.joinComingSoon), findsOneWidget);
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.byType(JoinFormDialog), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(TfDialog),
+            matching: find.text(l10n.joinFormTitle),
+          ),
+          findsOneWidget,
+        );
       },
     );
   });
