@@ -48,7 +48,8 @@ abstract final class ProjectDependency {
       )
       ..registerSingleton<JoinApplicationRepository>(
         MockJoinApplicationRepository(source, clock: clock),
-      );
+      )
+      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
   }
 
   /// Tüm kayıtları siler (testler arasında).

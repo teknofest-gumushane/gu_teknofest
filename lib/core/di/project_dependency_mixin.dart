@@ -27,4 +27,7 @@ mixin ProjectDependencyMixin {
   /// Takıma Katıl başvuruları.
   JoinApplicationRepository get joinApplicationRepository =>
       GetIt.I<JoinApplicationRepository>();
+
+  /// Depolama yolu → indirilebilir görsel adresi çözücüsü (`D-29`).
+  ImageUrlRepository get imageUrlRepository => GetIt.I<ImageUrlRepository>();
 }
