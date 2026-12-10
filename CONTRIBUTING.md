@@ -27,14 +27,16 @@ bash tool/dev.sh
 Site Chrome'da sahte veriyle açılır. Firebase hesabı ya da ayarı gerekmez.
 VS Code kullanıyorsan F5 de aynı şeyi yapar.
 
-### Emülatör kurulumu (backend fazı)
+### Emülatör ve kural testi kurulumu (backend fazı)
 
-Sahte veri kipi (`bash tool/dev.sh`) için aşağıdakilerin hiçbiri gerekmez. Yalnızca
-`ENV=emulator` ile yerel Firebase emülatörlerini çalıştıracaksan kur:
+Sahte veri kipi (`bash tool/dev.sh`) ve ara kontroller (`--fast` / `--static`) için aşağıdakilerin
+hiçbiri gerekmez. Yerel Firebase emülatörlerini (`ENV=emulator`) ve tam kalite kapısının `rules`
+adımını (`bash tool/quality_gate.sh`) çalıştıracaksan kur (D-40, D-42):
 
-- Node.js LTS
-- Java JDK 21 (emülatörler Java üzerinde çalışır)
+- Node.js 22 (LTS)
+- Java JDK 21 (Temurin — emülatörler Java üzerinde çalışır)
 - Firebase CLI: `npm i -g firebase-tools`
+- Kural testi bağımlılıkları: `npm ci --prefix firebase`
 
 Çalıştırma (iki ayrı terminalde):
 
@@ -42,6 +44,8 @@ Sahte veri kipi (`bash tool/dev.sh`) için aşağıdakilerin hiçbiri gerekmez. 
 bash tool/emulators.sh               # 1. terminal: Firestore, Auth, Storage ve arayüz (http://127.0.0.1:4000)
 bash tool/dev.sh --env emulator      # 2. terminal: uygulamayı emülatöre bağlı aç
 ```
+
+Yalnızca güvenlik kuralı testlerini çalıştırmak için: `(cd firebase && npm test)`.
 
 Emülatör verisi `firebase/emulator-data/` altına kaydedilir ve git'e girmez; temiz başlangıç
 için `bash tool/emulators.sh --no-import` kullanılır. Gerçek Firebase hesabı gerekmez (D-40).

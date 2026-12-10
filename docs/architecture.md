@@ -32,7 +32,7 @@ gu_teknofest/
 ├── .claude/                      settings.json, launch.json, skills/, agents/
 ├── .github/                      workflows/ci.yml, ISSUE_TEMPLATE/ (görev, hata, öneri), PULL_REQUEST_TEMPLATE.md
 ├── docs/                         ekip-rehberi, analiz, architecture, decisions, packages, token-map
-├── firebase/                     firebase.json, .firebaserc, firestore.rules, storage.rules, firestore.indexes.json (D-40)
+├── firebase/                     firebase.json, .firebaserc, firestore.rules, storage.rules, firestore.indexes.json, package.json, test/ (D-40, D-42)
 ├── tool/                         betikler (emulators.sh, dev.sh …; tool/README.md)
 ├── assets/
 │   ├── README.md                 logo ve yazı tipi notları
