@@ -15,6 +15,9 @@ enum TfButtonVariant {
 
   /// Çerçeveli ikincil buton.
   secondary,
+
+  /// Silme gibi geri alınabilir ama tehlikeli işlemler için dolgulu buton.
+  danger,
 }
 
 /// Hap biçimli ortak buton: [TfButtonVariant.primary] dolgulu,
@@ -154,6 +157,12 @@ class TfButton extends StatelessWidget {
             : active
             ? colors.accent
             : colors.primary,
+      TfButtonVariant.danger =>
+        disabled
+            ? colors.textSubtle
+            : active
+            ? colors.accent
+            : colors.danger,
       TfButtonVariant.secondary =>
         onBrand && !disabled && active ? colors.glass : Colors.transparent,
     };
@@ -164,6 +173,7 @@ class TfButton extends StatelessWidget {
     final active = _isHoveredOrPressed(states);
     return switch (variant) {
       TfButtonVariant.primary => colors.onBrand,
+      TfButtonVariant.danger => colors.onBrand,
       TfButtonVariant.secondary =>
         onBrand
             ? (disabled ? colors.onBrandMuted : colors.onBrand)
@@ -180,7 +190,7 @@ class TfButton extends StatelessWidget {
     if (states.contains(WidgetState.focused)) {
       return BorderSide(color: focusColor, width: TfSizes.focusRing);
     }
-    if (variant == TfButtonVariant.primary) return BorderSide.none;
+    if (variant != TfButtonVariant.secondary) return BorderSide.none;
 
     final disabled = _isDisabled(states);
     final active = _isHoveredOrPressed(states);
@@ -195,7 +205,7 @@ class TfButton extends StatelessWidget {
   }
 
   Color _spinnerColor(TfColors colors) =>
-      variant == TfButtonVariant.primary || onBrand
+      variant != TfButtonVariant.secondary || onBrand
       ? colors.onBrand
       : colors.primary;
 }

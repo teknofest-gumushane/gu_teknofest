@@ -243,6 +243,51 @@
   "@linkOpenFailed": { "description": "Dış bağlantı açılamadığında gösterilen bildirim metni." },
   "commonClose": "Kapat",
   "@commonClose": { "description": "Ortak pencere kapatma düğmesi ve karartma katmanı etiketi." },
+  "commonSave": "Kaydet",
+  "commonCancel": "Vazgeç",
+  "commonEdit": "Düzenle",
+  "commonDelete": "Sil",
+  "commonRestore": "Geri al",
+  "commonShowDeleted": "Silinenleri göster",
+  "commonDeletedBadge": "Silindi",
+  "commonDeleteConfirmTitle": "\"{name}\" silinsin mi?",
+  "@commonDeleteConfirmTitle": {
+    "description": "Silme onay penceresinin başlığı.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "commonDeleteConfirmBody": "Kayıt sitede görünmez. \"Silinenleri göster\" ile bulup geri alabilirsiniz.",
+  "commonEditSemantics": "{name} kaydını düzenle",
+  "@commonEditSemantics": {
+    "description": "Kayıt düzenleme düğmesinin ekran okuyucu etiketi.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "commonDeleteSemantics": "{name} kaydını sil",
+  "@commonDeleteSemantics": {
+    "description": "Kayıt silme düğmesinin ekran okuyucu etiketi.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "commonRestoreSemantics": "{name} kaydını geri al",
+  "@commonRestoreSemantics": {
+    "description": "Kayıt geri alma düğmesinin ekran okuyucu etiketi.",
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "commonSaved": "Kaydedildi.",
+  "commonDeletedMessage": "Silindi.",
+  "commonRestoredMessage": "Geri alındı.",
+  "commonActionFailed": "İşlem tamamlanamadı. Lütfen tekrar deneyin.",
+  "commonSaveFailed": "Kaydedilemedi. Lütfen tekrar deneyin.",
+  "commonRecordNotFound": "Kayıt bulunamadı. Silinmiş ya da adres hatalı olabilir.",
+  "commonBackToList": "Listeye dön",
+  "commonLoadFailed": "Kayıt yüklenemedi.",
+  "formDescription": "Açıklama",
+  "formDisplayOrder": "Sıra",
+  "formDisplayOrderHint": "Küçük sayı önce gösterilir.",
+  "formDisplayOrderBadge": "Sıra: {order}",
+  "@formDisplayOrderBadge": {
+    "description": "Kayıt sıra rozetinin metni.",
+    "placeholders": { "order": { "type": "int" } }
+  },
+  "formImageUploadLater": "Görsel yükleme sonraki bir sürümde eklenecek.",
   "buttonLoadingSemantics": "{label}, yükleniyor",
   "@buttonLoadingSemantics": {
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
