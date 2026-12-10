@@ -9,6 +9,7 @@ Projedeki tüm tekrarlayan işler bu klasördeki betiklerle yapılır. Hepsi pro
 |---|---|---|
 | `setup.sh` | Bağımlılıkları kurar, kod üretir, git hook'unu kurar | Taze klonda, bir kez |
 | `dev.sh` | Uygulamayı Chrome'da çalıştırır | Geliştirirken |
+| `emulators.sh` | Firebase yerel emülatörlerini başlatır (Firestore, Auth, Storage, arayüz) | `--env emulator` ile çalışırken |
 | `codegen.sh` | `*.g.dart` ve yerelleştirme dosyalarını üretir | `@riverpod`, rota, model ya da ARB değişince |
 | `quality_gate.sh` | Tüm kontrolleri sırayla çalıştırır | Commit ve PR öncesi |
 | `build_web.sh` | Release web derlemesi (`build/web`) | Yayın öncesi; CI kullanır |
@@ -41,7 +42,7 @@ kurar ve öz-testi koşturur. Tekrar çalıştırmak zararsızdır.
 
 ```bash
 bash tool/dev.sh                    # Chrome, sahte veri (ENV=mock)
-bash tool/dev.sh --env emulator     # Firebase emülatörü (backend fazı)
+bash tool/dev.sh --env emulator     # Firebase emülatörü (önce `bash tool/emulators.sh`)
 bash tool/dev.sh --env prod         # gerçek Firebase projesi — gerçek veri
 bash tool/dev.sh --port 5000        # sabit port
 bash tool/dev.sh --server           # tarayıcı açmaz; ağdaki başka cihazdan bakmak için
@@ -50,6 +51,20 @@ bash tool/dev.sh --profile          # tanınmayan argümanlar flutter run'a geç
 
 `--env` değeri uygulamaya `--dart-define=ENV=<değer>` olarak geçer;
 `lib/core/env/app_environment.dart` okur ve hangi repository'lerin kaydedileceğini belirler.
+`--env emulator` seçiliyse `http://127.0.0.1:4400/emulators` hub adresi yoklanır; emülatör
+kapalıysa açıklayıcı mesajla `1` çıkış koduyla durur (emülatörü kendisi başlatmaz).
+
+### `emulators.sh`
+
+```bash
+bash tool/emulators.sh              # emülatörleri aç; varsa emulator-data'yı geri yükler
+bash tool/emulators.sh --no-import  # temiz veriyle aç (kayıtlı veriyi yükleme)
+```
+
+`firebase/` içinden `demo-gu-teknofest` proje kimliğiyle Firestore (`8080`), Auth (`9099`),
+Storage (`9199`) ve arayüz (`4000`, hub `4400`) emülatörlerini başlatır (D-38). Veri kapanışta
+`firebase/emulator-data/` altına yazılır (git'e girmez) ve sonraki açılışta geri yüklenir.
+`firebase` CLI ya da Java yoksa kurulum ipucuyla `2` çıkış koduyla durur (`CONTRIBUTING.md`).
 
 ### `codegen.sh`
 

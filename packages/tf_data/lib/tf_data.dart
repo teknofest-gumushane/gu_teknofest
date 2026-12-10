@@ -51,6 +51,7 @@ export 'src/repositories/project_repository.dart';
 export 'src/repositories/query_x.dart';
 export 'src/repositories/repository_helpers.dart';
 export 'src/services/auth_service.dart';
+export 'src/services/firebase_backend.dart';
 export 'src/services/firestore_service.dart';
 export 'src/services/firestore_types.dart';
 export 'src/services/firestore_write_source.dart';

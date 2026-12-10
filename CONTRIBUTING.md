@@ -27,6 +27,25 @@ bash tool/dev.sh
 Site Chrome'da sahte veriyle açılır. Firebase hesabı ya da ayarı gerekmez.
 VS Code kullanıyorsan F5 de aynı şeyi yapar.
 
+### Emülatör kurulumu (backend fazı)
+
+Sahte veri kipi (`bash tool/dev.sh`) için aşağıdakilerin hiçbiri gerekmez. Yalnızca
+`ENV=emulator` ile yerel Firebase emülatörlerini çalıştıracaksan kur:
+
+- Node.js LTS
+- Java JDK 21 (emülatörler Java üzerinde çalışır)
+- Firebase CLI: `npm i -g firebase-tools`
+
+Çalıştırma (iki ayrı terminalde):
+
+```bash
+bash tool/emulators.sh               # 1. terminal: Firestore, Auth, Storage ve arayüz (http://127.0.0.1:4000)
+bash tool/dev.sh --env emulator      # 2. terminal: uygulamayı emülatöre bağlı aç
+```
+
+Emülatör verisi `firebase/emulator-data/` altına kaydedilir ve git'e girmez; temiz başlangıç
+için `bash tool/emulators.sh --no-import` kullanılır. Gerçek Firebase hesabı gerekmez (D-38).
+
 ## Akış: issue → dal → PR
 
 Her iş bir issue ile başlar, kendi dalında yürür ve bir PR ile `main`'e girer.
@@ -73,7 +92,8 @@ Genel sayfanın her bölümü `lib/features/landing/view/section/` altında bir 
 5. Test yaz (`test/features/landing/`).
 
 İki kişi aynı dosyaya dokunmasın: bir bölüm = bir kişi. Satır eklenen ortak dosyalar (ARB, ikon ve ölçü
-kayıtları, `docs/token-map.md`) bunun dışındadır (D-31).
+kayıtları, `docs/token-map.md`, `packages/tf_data/lib/tf_data.dart`, `docs/architecture.md`) bunun
+dışındadır (D-31).
 
 ## Commit ve PR başlığı
 

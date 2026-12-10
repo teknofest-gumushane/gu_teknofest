@@ -8,7 +8,7 @@ import 'package:gu_teknofest/core/error/app_error_handler.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 /// Uygulamanın açılış sırası: hata kancaları → temiz adresler → tarih verisi →
-/// Firebase (yalnızca `prod`) → bağımlılıklar → `runApp`.
+/// Firebase (`emulator` ve `prod`) → bağımlılıklar → `runApp`.
 abstract final class AppBootstrap {
   /// Türkçe tarih biçimleri için yerel ayar.
   static const String dateLocale = 'tr_TR';
