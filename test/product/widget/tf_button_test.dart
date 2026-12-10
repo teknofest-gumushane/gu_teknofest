@@ -214,6 +214,70 @@ void main() {
     });
   });
 
+  group('TfButton, danger', () {
+    testWidgets('danger zemin ve yazı renklerini kullanır', (tester) async {
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.commonDelete,
+            variant: TfButtonVariant.danger,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(_surface(tester).color, colors.danger);
+      expect(_foreground(tester), colors.onBrand);
+    });
+
+    testWidgets('danger devre dışı ve yükleniyor durumlarını destekler', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.commonDelete,
+            variant: TfButtonVariant.danger,
+            onPressed: null,
+          ),
+        ),
+      );
+      expect(_surface(tester).color, colors.textSubtle);
+
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.commonDelete,
+            variant: TfButtonVariant.danger,
+            isLoading: true,
+            onPressed: () {},
+          ),
+        ),
+        settle: false,
+      );
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('danger hover primary ile aynı vurgu rengini kullanır', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.commonDelete,
+            variant: TfButtonVariant.danger,
+            onPressed: () {},
+          ),
+        ),
+      );
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.byType(TfButton)));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+      expect(_surface(tester).color, colors.accent);
+    });
+  });
+
   group('TfButton, klavye ve odak', () {
     testWidgets('açık zeminde odak çerçevesi deep; Enter ve Space çalışır', (
       tester,

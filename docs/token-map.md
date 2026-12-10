@@ -64,6 +64,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `contentMaxWidth` | 1152 | İçerik en fazla genişliği |
 | `proseMaxWidth` | 720 | Paragraf metin bloklarının en fazla genişliği |
 | `heroStatsMaxWidth` | 720 | Hero istatistik kartının en fazla genişliği |
+| `formMaxWidth` | 720 | Admin form içeriklerinin en fazla genişliği |
 | `headerLogoLarge` | 72 | Üst bar logosu, sayfa başında |
 | `headerLogoSmall` | 44 | Üst bar logosu, kaydırınca |
 | `notFoundLogo` | 160 | Bulunamadı sayfasındaki logo |

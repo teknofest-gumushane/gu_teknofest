@@ -36,6 +36,12 @@ abstract final class TfIcons {
   static const TfIconData arrowBack = TfMaterialIconData(
     Icons.arrow_back_rounded,
   );
+  static const TfIconData add = TfMaterialIconData(Icons.add_rounded);
+  static const TfIconData edit = TfMaterialIconData(Icons.edit_outlined);
+  static const TfIconData delete = TfMaterialIconData(
+    Icons.delete_outline_rounded,
+  );
+  static const TfIconData restore = TfMaterialIconData(Icons.restore_rounded);
   static const TfIconData search = TfMaterialIconData(Icons.search_rounded);
   static const TfIconData check = TfMaterialIconData(Icons.check_rounded);
   static const TfIconData comingSoon = TfMaterialIconData(
