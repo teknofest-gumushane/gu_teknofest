@@ -81,4 +81,76 @@ void main() {
     expect(form.normalizePhone('+445550000000'), isNull);
     expect(form.normalizePhone('abc'), isNull);
   });
+
+  test('intError ve parseInt boş, biçim ve aralık sınırlarını doğrular', () {
+    expect(form.intError('', min: 0, max: 9999), FormFieldError.required);
+    expect(form.intError('   ', min: 0, max: 9999), FormFieldError.required);
+    expect(
+      form.intError('abc', min: 0, max: 9999),
+      FormFieldError.invalidFormat,
+    );
+    expect(
+      form.intError('1.5', min: 0, max: 9999),
+      FormFieldError.invalidFormat,
+    );
+    expect(
+      form.intError('-1', min: 0, max: 9999),
+      FormFieldError.limitExceeded,
+    );
+    expect(
+      form.intError('10000', min: 0, max: 9999),
+      FormFieldError.limitExceeded,
+    );
+    expect(form.intError('0', min: 0, max: 9999), isNull);
+    expect(form.intError('9999', min: 0, max: 9999), isNull);
+    expect(form.intError(' 42 ', min: 0, max: 9999), isNull);
+
+    expect(form.parseInt(' 7 '), 7);
+    expect(form.parseInt('x'), isNull);
+    expect(form.parseInt(''), isNull);
+  });
+
+  test('webUrlError isteğe bağlı https, izinli host ve uzunluğu doğrular', () {
+    const hosts = {'instagram.com'};
+
+    expect(form.webUrlError('', allowedHosts: hosts), isNull);
+    expect(form.webUrlError('   ', allowedHosts: hosts), isNull);
+    expect(
+      form.webUrlError('https://instagram.com/ornek', allowedHosts: hosts),
+      isNull,
+    );
+    expect(
+      form.webUrlError('https://www.instagram.com/ornek', allowedHosts: hosts),
+      isNull,
+    );
+    expect(
+      form.webUrlError('http://instagram.com/x', allowedHosts: hosts),
+      FormFieldError.invalidFormat,
+    );
+    expect(
+      form.webUrlError('https://ornek.test/x', allowedHosts: hosts),
+      FormFieldError.invalidFormat,
+    );
+    expect(
+      form.webUrlError('https://evilinstagram.com/x', allowedHosts: hosts),
+      FormFieldError.invalidFormat,
+    );
+    expect(
+      form.webUrlError('https://kisi:sifre@instagram.com', allowedHosts: hosts),
+      FormFieldError.invalidFormat,
+    );
+    expect(
+      form.webUrlError('instagram', allowedHosts: hosts),
+      FormFieldError.invalidFormat,
+    );
+
+    const prefix = 'https://instagram.com/';
+    final tooLong =
+        prefix + 'a' * (Limits.shortTextMaxLength - prefix.length + 1);
+    expect(tooLong.length, Limits.shortTextMaxLength + 1);
+    expect(
+      form.webUrlError(tooLong, allowedHosts: hosts),
+      FormFieldError.tooLong,
+    );
+  });
 }

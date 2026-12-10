@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tf_data/tf_data.dart';
 
+import '../helpers/repo_sources.dart';
+
 void main() {
   final instant = DateTime.utc(2026, 10, 8, 20, 15);
 
@@ -15,13 +17,75 @@ void main() {
       expect(model.activeMemberCount, 0);
       expect(model.isApplicationOpen, isTrue);
       expect(model.logoPath, isNull);
+      expect(model.contactEmail, isNull);
+      expect(model.instagramUrl, isNull);
+      expect(model.whatsappUrl, isNull);
+      expect(model.youtubeUrl, isNull);
+      expect(model.linkedinUrl, isNull);
     });
 
-    test('copyWith clearLogoPath logoyu kaldırır', () {
-      const model = ClubInfoModel(logoPath: 'club/main/a.jpg');
+    test('iletişim ve sosyal medya alanları fromJson / toJson gidiş-dönüş '
+        'korunur', () {
+      const json = <String, Object?>{
+        FirestoreFields.memberCount: 48,
+        FirestoreFields.activeMemberCount: 21,
+        FirestoreFields.projectCount: 3,
+        FirestoreFields.isApplicationOpen: true,
+        FirestoreFields.contactEmail: 'iletisim@example.com',
+        FirestoreFields.instagramUrl: 'https://instagram.com/ornek',
+        FirestoreFields.whatsappUrl: 'https://wa.me/905550000000',
+        FirestoreFields.youtubeUrl: 'https://youtube.com/@ornek',
+        FirestoreFields.linkedinUrl: 'https://linkedin.com/company/ornek',
+      };
 
-      expect(model.copyWith(clearLogoPath: true).logoPath, isNull);
-      expect(model.copyWith(memberCount: 3).logoPath, 'club/main/a.jpg');
+      final model = ClubInfoModel.fromJson(json);
+      final encoded = model.toJson();
+
+      expect(model.contactEmail, 'iletisim@example.com');
+      expect(model.instagramUrl, 'https://instagram.com/ornek');
+      expect(model.whatsappUrl, 'https://wa.me/905550000000');
+      expect(model.youtubeUrl, 'https://youtube.com/@ornek');
+      expect(model.linkedinUrl, 'https://linkedin.com/company/ornek');
+      expect(ClubInfoModel.fromJson(encoded), model);
+    });
+
+    test('copyWith clear* bayrakları ilgili alanı null yapar ve eşitlik '
+        'yeni alanları kapsar', () {
+      const base = ClubInfoModel(
+        logoPath: 'club/main/a.jpg',
+        contactEmail: 'iletisim@example.com',
+        instagramUrl: 'https://instagram.com/ornek',
+        whatsappUrl: 'https://wa.me/905550000000',
+        youtubeUrl: 'https://youtube.com/@ornek',
+        linkedinUrl: 'https://linkedin.com/company/ornek',
+      );
+
+      expect(base.copyWith(clearLogoPath: true).logoPath, isNull);
+      expect(base.copyWith(memberCount: 3).logoPath, 'club/main/a.jpg');
+      expect(base.copyWith(clearContactEmail: true).contactEmail, isNull);
+      expect(base.copyWith(clearInstagramUrl: true).instagramUrl, isNull);
+      expect(base.copyWith(clearWhatsappUrl: true).whatsappUrl, isNull);
+      expect(base.copyWith(clearYoutubeUrl: true).youtubeUrl, isNull);
+      expect(base.copyWith(clearLinkedinUrl: true).linkedinUrl, isNull);
+
+      expect(base, isNot(base.copyWith(contactEmail: 'baska@example.com')));
+      expect(base, isNot(base.copyWith(clearInstagramUrl: true)));
+      expect(base, isNot(base.copyWith(clearWhatsappUrl: true)));
+      expect(base, isNot(base.copyWith(clearYoutubeUrl: true)));
+      expect(base, isNot(base.copyWith(clearLinkedinUrl: true)));
+    });
+
+    test('assets/mock/club_info.json yeni alanlar olmadan okunur', () {
+      final json = readRepoJson('assets/mock/club_info.json');
+
+      final model = ClubInfoModel.fromJson(json);
+
+      expect(model.memberCount, greaterThan(0));
+      expect(model.contactEmail, isNull);
+      expect(model.instagramUrl, isNull);
+      expect(model.whatsappUrl, isNull);
+      expect(model.youtubeUrl, isNull);
+      expect(model.linkedinUrl, isNull);
     });
   });
 

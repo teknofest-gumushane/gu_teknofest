@@ -7,8 +7,9 @@ part 'club_info_model.g.dart';
 
 /// Kulüp bilgisi — `clubInfo/main` tek belgesi.
 ///
-/// Ana sayfadaki istatistik kartını ve başvuru durumunu besler. Sayılar
-/// hesaplanmaz; admin panelinden elle girilir.
+/// Ana sayfadaki istatistik kartını, başvuru durumunu ve iletişim/sosyal medya
+/// adreslerini (`D-38`) besler. Sayılar hesaplanmaz; admin panelinden elle
+/// girilir.
 @JsonSerializable()
 final class ClubInfoModel extends Equatable {
   /// Kulüp bilgisi oluşturur.
@@ -19,6 +20,11 @@ final class ClubInfoModel extends Equatable {
     this.projectCount = 0,
     this.isApplicationOpen = false,
     this.updatedAt,
+    this.contactEmail,
+    this.instagramUrl,
+    this.whatsappUrl,
+    this.youtubeUrl,
+    this.linkedinUrl,
   });
 
   /// Firestore belge verisinden üretir.
@@ -50,10 +56,31 @@ final class ClubInfoModel extends Equatable {
   @TimestampConverter()
   final DateTime? updatedAt;
 
+  /// Kulübün iletişim e-posta adresi; tanımlı değilse `null`.
+  @JsonKey(name: FirestoreFields.contactEmail)
+  final String? contactEmail;
+
+  /// Kulübün Instagram hesap adresi; tanımlı değilse `null`.
+  @JsonKey(name: FirestoreFields.instagramUrl)
+  final String? instagramUrl;
+
+  /// Kulübün WhatsApp bağlantı adresi; tanımlı değilse `null`.
+  @JsonKey(name: FirestoreFields.whatsappUrl)
+  final String? whatsappUrl;
+
+  /// Kulübün YouTube kanal adresi; tanımlı değilse `null`.
+  @JsonKey(name: FirestoreFields.youtubeUrl)
+  final String? youtubeUrl;
+
+  /// Kulübün LinkedIn sayfa adresi; tanımlı değilse `null`.
+  @JsonKey(name: FirestoreFields.linkedinUrl)
+  final String? linkedinUrl;
+
   /// Firestore'a yazılacak harita.
   Map<String, Object?> toJson() => _$ClubInfoModelToJson(this);
 
-  /// Verilen alanları değişmiş kopya; [clearLogoPath] logoyu kaldırır.
+  /// Verilen alanları değişmiş kopya; `clear*` bayrakları ilgili alanı `null`
+  /// yapar.
   ClubInfoModel copyWith({
     String? logoPath,
     bool clearLogoPath = false,
@@ -62,6 +89,16 @@ final class ClubInfoModel extends Equatable {
     int? projectCount,
     bool? isApplicationOpen,
     DateTime? updatedAt,
+    String? contactEmail,
+    bool clearContactEmail = false,
+    String? instagramUrl,
+    bool clearInstagramUrl = false,
+    String? whatsappUrl,
+    bool clearWhatsappUrl = false,
+    String? youtubeUrl,
+    bool clearYoutubeUrl = false,
+    String? linkedinUrl,
+    bool clearLinkedinUrl = false,
   }) => ClubInfoModel(
     logoPath: clearLogoPath ? null : (logoPath ?? this.logoPath),
     memberCount: memberCount ?? this.memberCount,
@@ -69,6 +106,15 @@ final class ClubInfoModel extends Equatable {
     projectCount: projectCount ?? this.projectCount,
     isApplicationOpen: isApplicationOpen ?? this.isApplicationOpen,
     updatedAt: updatedAt ?? this.updatedAt,
+    contactEmail: clearContactEmail
+        ? null
+        : (contactEmail ?? this.contactEmail),
+    instagramUrl: clearInstagramUrl
+        ? null
+        : (instagramUrl ?? this.instagramUrl),
+    whatsappUrl: clearWhatsappUrl ? null : (whatsappUrl ?? this.whatsappUrl),
+    youtubeUrl: clearYoutubeUrl ? null : (youtubeUrl ?? this.youtubeUrl),
+    linkedinUrl: clearLinkedinUrl ? null : (linkedinUrl ?? this.linkedinUrl),
   );
 
   @override
@@ -79,5 +125,10 @@ final class ClubInfoModel extends Equatable {
     projectCount,
     isApplicationOpen,
     updatedAt,
+    contactEmail,
+    instagramUrl,
+    whatsappUrl,
+    youtubeUrl,
+    linkedinUrl,
   ];
 }
