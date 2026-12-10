@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-gu-teknofest \"node --test test/\""
+    "test": "firebase emulators:exec --only firestore --project demo-gu-teknofest \"node --test test/*.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
