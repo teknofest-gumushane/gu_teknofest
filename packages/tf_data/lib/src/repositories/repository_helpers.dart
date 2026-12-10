@@ -1,6 +1,7 @@
 // Kaynak: gu_kulupler/packages/gu_data (MIT, aynı yazar). Yorumlardaki D-xx / CD-xx / T-xx / PLAN
 // ve ekran kimlikleri (AUT-01, DLG-02 …) o projeye aittir; bu projenin kararları docs/decisions.md içindedir.
 import 'package:tf_data/src/constants/firestore_fields.dart';
+import 'package:tf_data/src/core/base_fields.dart';
 import 'package:tf_data/src/core/firebase_result.dart';
 import 'package:tf_data/src/core/firestore_error.dart';
 import 'package:tf_data/src/core/page_result.dart';
@@ -198,6 +199,16 @@ abstract final class RepositoryHelpers {
           ),
         };
     }
+  }
+
+  /// Silinmişler sırası: `deletedAt` azalan, `null` en sonda.
+  static int compareDeletedAtDesc(BaseFields a, BaseFields b) {
+    final left = a.deletedAt;
+    final right = b.deletedAt;
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return right.compareTo(left);
   }
 
   static const String _pathSeparator = '/';
