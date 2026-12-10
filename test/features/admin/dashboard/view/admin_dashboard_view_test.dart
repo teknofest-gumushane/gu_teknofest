@@ -1,8 +1,11 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/session/session_state.dart';
+import 'package:gu_teknofest/features/admin/dashboard/provider/admin_dashboard_state.dart';
+import 'package:gu_teknofest/features/admin/dashboard/provider/admin_dashboard_view_model.dart';
 import 'package:gu_teknofest/features/admin/dashboard/view/admin_dashboard_view.dart';
 import 'package:gu_teknofest/features/admin/dashboard/view/widget/admin_stat_card.dart';
 import 'package:gu_teknofest/features/admin/events/view/admin_events_view.dart';
@@ -12,6 +15,7 @@ import 'package:gu_teknofest/product/navigation/routes/admin_routes.dart';
 import 'package:gu_teknofest/product/navigation/routes/app_routes.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
@@ -46,15 +50,48 @@ void main() {
       expect(find.text(l10n.adminDashboardApplicationStatus), findsOneWidget);
       expect(find.text(l10n.adminDashboardQuickActions), findsOneWidget);
 
-      final firstCard = tester.widget<AdminStatCard>(
-        find.byType(AdminStatCard).first,
+      // Her kart kendi alanının değerini göstermeli. Sahte verideki sayılar
+      // birbirine eşit olabildiği için state birbirinden farklı değerlerle
+      // değiştirilir; karışık bağlanan iki kart böylece yakalanır.
+      const state = AdminDashboardState(
+        upcomingEventCount: 1,
+        pastEventCount: 2,
+        activeMemberCount: 3,
+        memberCount: 4,
+        projectCount: 5,
+        applicationCount: 1234,
+        isApplicationOpen: true,
+        hasFetched: true,
       );
-      expect(
-        find.bySemanticsLabel(
-          l10n.adminStatSemantics(firstCard.label, firstCard.value),
+      ProviderScope.containerOf(
+        tester.element(find.byType(AdminDashboardView)),
+      ).read(adminDashboardViewModelProvider.notifier).state = state;
+      await tester.pump();
+
+      final format = NumberFormat.decimalPattern('tr');
+      final expected = <String, String>{
+        l10n.adminDashboardUpcomingEvents: format.format(
+          state.upcomingEventCount,
         ),
-        findsOneWidget,
+        l10n.adminDashboardPastEvents: format.format(state.pastEventCount),
+        l10n.adminDashboardActiveMembers: format.format(
+          state.activeMemberCount,
+        ),
+        l10n.adminDashboardMembers: format.format(state.memberCount),
+        l10n.adminDashboardProjects: format.format(state.projectCount),
+        l10n.adminDashboardApplications: format.format(state.applicationCount),
+        l10n.adminDashboardApplicationStatus: l10n.adminApplicationsOpen,
+      };
+      final cards = tester.widgetList<AdminStatCard>(
+        find.byType(AdminStatCard),
       );
+      expect({for (final card in cards) card.label: card.value}, expected);
+      for (final MapEntry(:key, :value) in expected.entries) {
+        expect(
+          find.bySemanticsLabel(l10n.adminStatSemantics(key, value)),
+          findsOneWidget,
+        );
+      }
     } finally {
       semantics.dispose();
     }

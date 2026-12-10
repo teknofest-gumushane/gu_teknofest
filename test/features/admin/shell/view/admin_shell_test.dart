@@ -27,6 +27,8 @@ const _adminSession = AdminSession(
   isAdmin: true,
 );
 
+const _longEmail = 'cok.uzun.yonetici.eposta.adresi@gumushane.teknofest.test';
+
 const _adminSessionState = SessionState(
   status: AuthStatus.signedIn,
   uid: 'admin-1',
@@ -317,7 +319,7 @@ void main() {
         await setUpWithAuth(
           initialSession: const AdminSession(
             uid: 'admin-long',
-            email: 'cok.uzun.yonetici.eposta.adresi@gumushane.teknofest.test',
+            email: _longEmail,
             isAdmin: true,
           ),
         );
@@ -332,7 +334,14 @@ void main() {
         });
 
         await tester.pumpRouter(router, size: size);
+        expect(tester.takeException(), isNull);
 
+        // 1024 px altında e-posta yalnızca çekmecede çizilir: çekmeceyi aç.
+        if (size.width < 1024) {
+          await tester.tap(find.byTooltip(l10n.navOpenMenu));
+          await tester.pumpAndSettle();
+        }
+        expect(find.text(_longEmail), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
