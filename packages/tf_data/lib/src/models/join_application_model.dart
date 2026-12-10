@@ -23,6 +23,8 @@ final class JoinApplicationModel extends Equatable with BaseFields {
     required this.phone,
     this.id = '',
     this.about,
+    this.kvkkAccepted = false,
+    this.kvkkVersion,
     this.createdAt,
     this.updatedAt,
     this.createdBy,
@@ -69,6 +71,14 @@ final class JoinApplicationModel extends Equatable with BaseFields {
   @JsonKey(name: FirestoreFields.about)
   final String? about;
 
+  /// Başvuran KVKK aydınlatma metnini ve açık rıza onayını verdi mi.
+  @JsonKey(name: FirestoreFields.kvkkAccepted)
+  final bool kvkkAccepted;
+
+  /// Onaylanan KVKK aydınlatma metninin sürümü; onay yoksa `null`.
+  @JsonKey(name: FirestoreFields.kvkkVersion)
+  final String? kvkkVersion;
+
   @override
   @JsonKey(name: FirestoreFields.createdAt)
   @TimestampConverter()
@@ -109,6 +119,9 @@ final class JoinApplicationModel extends Equatable with BaseFields {
     String? email,
     String? phone,
     String? about,
+    bool? kvkkAccepted,
+    String? kvkkVersion,
+    bool clearKvkkVersion = false,
     DateTime? createdAt,
     DateTime? updatedAt,
     String? createdBy,
@@ -125,6 +138,8 @@ final class JoinApplicationModel extends Equatable with BaseFields {
     email: email ?? this.email,
     phone: phone ?? this.phone,
     about: about ?? this.about,
+    kvkkAccepted: kvkkAccepted ?? this.kvkkAccepted,
+    kvkkVersion: clearKvkkVersion ? null : (kvkkVersion ?? this.kvkkVersion),
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     createdBy: createdBy ?? this.createdBy,
@@ -143,6 +158,8 @@ final class JoinApplicationModel extends Equatable with BaseFields {
     email,
     phone,
     about,
+    kvkkAccepted,
+    kvkkVersion,
     createdAt,
     updatedAt,
     createdBy,

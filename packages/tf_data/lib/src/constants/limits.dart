@@ -67,6 +67,9 @@ abstract final class Limits {
   /// "Kendinizden kısaca bahsedin" alanının en fazla karakter sayısı.
   static const int aboutMaxLength = 1000;
 
+  /// KVKK aydınlatma metni sürüm dizgisinin en fazla karakter sayısı.
+  static const int kvkkVersionMaxLength = 20;
+
   // ── Admin içerik formları (D-38) ─────────────────────────────────────
 
   /// Kısa metin alanlarının en fazla karakter sayısı (ad, başlık, ünvan,

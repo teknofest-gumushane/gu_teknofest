@@ -13,6 +13,8 @@ import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
+import 'package:gu_teknofest/product/widget/tf_checkbox.dart';
+import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
@@ -167,6 +169,26 @@ class _JoinFormDialogState extends ConsumerState<JoinFormDialog>
           phone,
           TfGap.h16,
           about,
+          TfGap.h16,
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TfButton(
+              variant: TfButtonVariant.secondary,
+              label: l10n.kvkkNoticeOpen,
+              expand: isMobile,
+              onPressed: enabled ? () => _openKvkkNotice(context) : null,
+            ),
+          ),
+          TfGap.h12,
+          TfCheckbox(
+            label: l10n.kvkkConsentLabel,
+            value: kvkkConsent,
+            onChanged: enabled ? onConsentChanged : null,
+            focusNode: focusNodeOf(JoinFormField.kvkkConsent),
+            errorText: state.errors.containsKey(JoinFormField.kvkkConsent)
+                ? l10n.kvkkConsentRequired
+                : null,
+          ),
           TfGap.h24,
           TfButton(
             label: l10n.joinFormSubmit,
@@ -175,6 +197,19 @@ class _JoinFormDialogState extends ConsumerState<JoinFormDialog>
             onPressed: () => unawaited(onSubmit()),
           ),
         ],
+      ),
+    );
+  }
+
+  void _openKvkkNotice(BuildContext context) {
+    final l10n = context.l10n;
+    unawaited(
+      showTfDialog<void>(
+        context: context,
+        title: l10n.kvkkNoticeTitle,
+        builder: (dialogContext) => _KvkkNoticeBody(
+          onClose: () => Navigator.of(dialogContext).pop(),
+        ),
       ),
     );
   }
@@ -244,6 +279,31 @@ class _JoinFormSuccess extends StatelessWidget {
           TfButton(label: l10n.commonClose, onPressed: onClose),
         ],
       ),
+    );
+  }
+}
+
+class _KvkkNoticeBody extends StatelessWidget {
+  const _KvkkNoticeBody({required this.onClose});
+
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final tf = context.tf;
+    final colors = tf.colors;
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          l10n.kvkkNoticeBody,
+          style: tf.text.body.copyWith(color: colors.text),
+        ),
+        TfGap.h24,
+        TfButton(label: l10n.commonClose, onPressed: onClose),
+      ],
     );
   }
 }
