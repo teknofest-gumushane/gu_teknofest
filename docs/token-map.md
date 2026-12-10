@@ -71,6 +71,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `tapTarget` | 44 | En küçük dokunma alanı, ikon butonlar |
 | `iconSm` / `iconMd` / `iconLg` / `iconXl` | 16 / 20 / 24 / 40 | İkon boyutları |
 | `drawerWidth` | 320 | Çekmece menü genişliği |
+| `adminSideNavWidth` | 256 | Masaüstü admin yan menü genişliği |
 | `borderThin` | 1 | Kenarlık kalınlığı |
 | `focusRing` | 2 | Odak çerçevesi kalınlığı |
 | `cardLift` | 4 | Tıklanabilir kartın üzerine gelince yükselmesi |
