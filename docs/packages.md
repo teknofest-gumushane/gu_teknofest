@@ -36,7 +36,7 @@ Kararlar: [`decisions.md`](decisions.md).
 | `cloud_firestore`, `firebase_auth`, `firebase_storage` | Servisler ve taşınan çekirdek tipler |
 | `equatable`, `json_annotation`, `meta`, `collection` | Modeller ve yardımcılar |
 
-Bu üç Firebase paketi arayüz fazında yalnızca derleme için bağımlılıktır; Firebase başlatılmaz (D-26).
+Bu üç Firebase paketi arayüz fazında yalnızca derleme için bağımlılıktır; Firebase yalnızca `ENV=prod`'da `firebase_core` ile başlatılır (D-37); bu servisler henüz kullanılmaz (D-26).
 
 ## Geliştirme paketleri
 

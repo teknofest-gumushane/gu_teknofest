@@ -1,12 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:gu_teknofest/core/bootstrap/firebase_bootstrap.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
+import 'package:gu_teknofest/core/env/app_environment.dart';
 import 'package:gu_teknofest/core/error/app_error_handler.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 /// Uygulamanın açılış sırası: hata kancaları → temiz adresler → tarih verisi →
-/// bağımlılıklar → `runApp`.
+/// Firebase (yalnızca `prod`) → bağımlılıklar → `runApp`.
 abstract final class AppBootstrap {
   /// Türkçe tarih biçimleri için yerel ayar.
   static const String dateLocale = 'tr_TR';
@@ -17,6 +19,7 @@ abstract final class AppBootstrap {
     AppErrorHandler.install();
     usePathUrlStrategy();
     await initializeDateFormatting(dateLocale);
+    await FirebaseBootstrap.initialize(AppEnvironment.current);
     await ProjectDependency.setup();
     runApp(ProviderScope(child: appBuilder()));
   }

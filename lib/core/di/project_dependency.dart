@@ -19,8 +19,8 @@ abstract final class ProjectDependency {
     final resolved = env ?? AppEnvironment.current;
     if (resolved != AppEnv.mock && !AppEnvironment.hasBackend(resolved)) {
       AppLogger.warn(
-        'ENV=${resolved.define}: Firebase bağlantısı henüz yok (backend fazı); '
-        'sahte veri kullanılıyor.',
+        "ENV=${resolved.define}: Firestore repository'leri henüz yok "
+        '(#64, #73); sahte veri kullanılıyor.',
       );
     }
     final source = MockDataSource(
