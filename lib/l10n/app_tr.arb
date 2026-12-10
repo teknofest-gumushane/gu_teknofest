@@ -233,6 +233,17 @@
   "joinFormClosedTitle": "Başvurular şu anda kapalı.",
   "@joinFormClosedTitle": { "description": "Başvurular kapalıyken pencere içinde gösterilen başlık." },
 
+  "kvkkNoticeOpen": "Aydınlatma metnini oku",
+  "@kvkkNoticeOpen": { "description": "Takıma Katıl formundaki bağlantı düğmesi." },
+  "kvkkNoticeTitle": "Kişisel verilerin korunması hakkında aydınlatma metni",
+  "@kvkkNoticeTitle": { "description": "Aydınlatma metni penceresinin başlığı." },
+  "kvkkNoticeBody": "Aydınlatma metni kulüp yönetimi tarafından hazırlanıyor.",
+  "@kvkkNoticeBody": { "description": "YER TUTUCU. Gerçek metin içerik formundaki kvkk.aydinlatma_metni alanından gelecek; değişince KvkkConstants.noticeVersion güncellenir." },
+  "kvkkConsentLabel": "Aydınlatma metnini okudum ve onaylıyorum.",
+  "@kvkkConsentLabel": { "description": "YER TUTUCU. Gerçek cümle içerik formundaki kvkk.onay_cumlesi alanından gelecek." },
+  "kvkkConsentRequired": "Başvuru için aydınlatma metnini onaylamanız gerekir.",
+  "@kvkkConsentRequired": { "description": "Onay kutusu işaretlenmeden gönderilince." },
+
   "commonRetry": "Tekrar dene",
   "@commonRetry": { "description": "Hata görünümündeki yeniden deneme düğmesi." },
   "commonLoading": "Yükleniyor",
