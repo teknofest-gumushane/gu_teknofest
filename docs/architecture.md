@@ -32,21 +32,21 @@ gu_teknofest/
 ├── .claude/                      settings.json, launch.json, skills/, agents/
 ├── .github/                      workflows/ci.yml, ISSUE_TEMPLATE/ (görev, hata, öneri), PULL_REQUEST_TEMPLATE.md
 ├── docs/                         ekip-rehberi, analiz, architecture, decisions, packages, token-map
-├── firebase/                     firebase.json, .firebaserc, firestore.rules, storage.rules, firestore.indexes.json (D-38)
+├── firebase/                     firebase.json, .firebaserc, firestore.rules, storage.rules, firestore.indexes.json (D-40)
 ├── tool/                         betikler (emulators.sh, dev.sh …; tool/README.md)
 ├── assets/
 │   ├── README.md                 logo ve yazı tipi notları
 │   ├── fonts/                    Inter (400, 500, 600)
 │   ├── images/                   logo.png
 │   ├── icons/                    SVG ikonlar (ilk SVG ikonla birlikte oluşturulur)
-│   └── mock/                     club_info.json, projects.json, events.json, members.json, gallery.json
+│   └── mock/                     club_info.json, projects.json, events.json, members.json, gallery.json, admin_accounts.json
 ├── packages/tf_data/
 │   └── lib/
 │       ├── tf_data.dart          dışa açılan tek dosya
 │       └── src/
 │           ├── constants/        koleksiyon, alan, depolama yolu, limit, önbellek
 │           ├── core/             FirebaseResult, hata sözlükleri, sayfalama, önbellek, saat, soft delete
-│           ├── models/           club_info, project, event, event_image, member, gallery_item, join_application
+│           ├── models/           admin_session, club_info, project, event, event_image, member, gallery_item, join_application
 │           ├── repositories/     <alan>_repository (arayüz), mock_<alan>_repository, firebase_<alan>_repository
 │           ├── services/         firestore, auth, storage, firebase_backend
 │           └── utils/            json_converters, retry_policy, login_throttle
@@ -68,14 +68,17 @@ gu_teknofest/
 │   │   ├── extension/            *_x.dart (güncel liste klasörde)
 │   │   ├── form/                 form_field_error.dart
 │   │   ├── mixin/                external_link_mixin, form_validation_mixin
-│   │   ├── navigation/           app_router.dart, not_found_view.dart, routes/app_routes.dart
+│   │   ├── navigation/           app_router.dart, admin_redirect.dart, deferred_route_view.dart, not_found_view.dart, routes/ (app_routes, admin_routes)
 │   │   └── widget/               tf_*.dart (ortak widget'lar; güncel liste klasörde)
 │   ├── features/
 │   │   ├── landing/
 │   │   │   ├── provider/         bölüm başına view_model + state (bölümler yazıldıkça)
 │   │   │   └── view/             landing_view.dart, landing_section_id.dart, mixin/, section/, widget/
-│   │   ├── auth/                 (sonraki tur)
-│   │   └── admin/                (sonraki tur; gecikmeli yüklenir)
+│   │   ├── auth/
+│   │   │   ├── provider/         admin_login_view_model.dart, admin_login_state.dart
+│   │   │   └── view/             admin_login_view.dart, mixin/admin_login_mixin.dart
+│   │   └── admin/
+│   │       └── dashboard/view/   admin_dashboard_view.dart (geçici, #65 değiştirir; gecikmeli yüklenir)
 │   └── l10n/                     app_tr.arb
 └── test/                         flutter_test_config.dart, helpers/, fakes/, core/, product/,
                                   features/, data/
@@ -136,8 +139,8 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 | Adres | Ekran | Durum |
 |---|---|---|
 | `/` | `LandingView` | var |
-| `/admin/login` | `AdminLoginView` | sonraki tur |
-| `/admin/…` | admin paneli (gecikmeli) | sonraki tur |
+| `/admin/login` | `AdminLoginView` (gecikmeli) | var |
+| `/admin` | `AdminDashboardView` (gecikmeli) | geçici ekran (#65) |
 | diğer | `NotFoundView` | var |
 
 ## 7. Arayüz fazından backend fazına
@@ -145,7 +148,7 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 1. `tf_data` içinde `firebase_<alan>_repository` uygulamaları yazılır.
 2. `firebase/` altında güvenlik kuralları, indeksler ve kural testleri eklenir.
 3. Köke `firebase_core` ve `firebase_app_check` eklenir; `app_bootstrap.dart` Firebase'i başlatır.
-   `firebase_core` ve `prod` başlatması yapıldı (D-37, #81); `firebase/` emülatör iskeleti ve `ENV=emulator` başlatması eklendi (D-38, #61); `firebase_app_check` #75'te.
+   `firebase_core` ve `prod` başlatması yapıldı (D-37, #81); `firebase/` emülatör iskeleti ve `ENV=emulator` başlatması eklendi (D-40, #61); `firebase_app_check` #75'te.
 4. `project_dependency.dart` `ENV=prod` için Firebase uygulamalarını kaydeder.
 
 Ekran, view model ve test kodu bu geçişte değişmez.

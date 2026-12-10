@@ -66,6 +66,10 @@ final class MockJoinApplicationRepository implements JoinApplicationRepository {
       });
 
   @override
+  Future<FirestoreResult<List<JoinApplicationModel>>>
+  fetchDeletedApplications() => _items.guard(_items.deleted);
+
+  @override
   Future<FirestoreResult<void>> softDeleteApplication(String id) =>
       _setDeleted(id, deleted: true);
 

@@ -44,7 +44,7 @@ bash tool/dev.sh --env emulator      # 2. terminal: uygulamayı emülatöre bağ
 ```
 
 Emülatör verisi `firebase/emulator-data/` altına kaydedilir ve git'e girmez; temiz başlangıç
-için `bash tool/emulators.sh --no-import` kullanılır. Gerçek Firebase hesabı gerekmez (D-38).
+için `bash tool/emulators.sh --no-import` kullanılır. Gerçek Firebase hesabı gerekmez (D-40).
 
 ## Akış: issue → dal → PR
 

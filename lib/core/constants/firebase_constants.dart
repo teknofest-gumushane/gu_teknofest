@@ -1,7 +1,7 @@
 /// Firebase emülatörü için sabit ayar değerleri.
 ///
 /// `demo-` önekli proje kimliği emülatörlerin hiçbir gerçek Firebase hizmetine
-/// bağlanmamasını garanti eder (D-38); buradaki anahtar ve kimlik değerleri
+/// bağlanmamasını garanti eder (D-40); buradaki anahtar ve kimlik değerleri
 /// yerel emülatör içindir, gizli değildir.
 abstract final class FirebaseConstants {
   /// Yerel emülatör proje kimliği (`firebase/.firebaserc` ile eşitlenir).

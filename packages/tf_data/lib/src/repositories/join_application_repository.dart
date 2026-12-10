@@ -11,6 +11,10 @@ abstract interface class JoinApplicationRepository {
   /// Silinmemiş başvurular, en yeni önce (yalnızca yöneticiler).
   Future<FirestoreResult<List<JoinApplicationModel>>> fetchApplications();
 
+  /// Silinmiş başvurular, en son silinen önce (yalnızca yöneticiler).
+  Future<FirestoreResult<List<JoinApplicationModel>>>
+  fetchDeletedApplications();
+
   /// Başvuruyu silinmiş olarak işaretler.
   Future<FirestoreResult<void>> softDeleteApplication(String id);
 

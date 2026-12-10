@@ -8,6 +8,12 @@ part 'app_routes.g.dart';
 abstract final class AppPaths {
   /// Genel sayfa.
   static const String landing = '/';
+
+  /// Yönetici paneli.
+  static const String admin = '/admin';
+
+  /// Yönetici giriş ekranı.
+  static const String adminLogin = '/admin/login';
 }
 
 /// Genel sayfa (`/`). Menü öğeleri rota değiştirmez; bölüme kaydırır.

@@ -54,6 +54,10 @@ final class MockGalleryRepository implements GalleryRepository {
       });
 
   @override
+  Future<FirestoreResult<List<GalleryItemModel>>> fetchDeletedGalleryItems() =>
+      _items.guard(_items.deleted);
+
+  @override
   Future<FirestoreResult<GalleryItemModel>> saveGalleryItem(
     GalleryItemModel item,
   ) async {

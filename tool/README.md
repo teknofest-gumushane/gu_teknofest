@@ -62,7 +62,7 @@ bash tool/emulators.sh --no-import  # temiz veriyle aç (kayıtlı veriyi yükle
 ```
 
 `firebase/` içinden `demo-gu-teknofest` proje kimliğiyle Firestore (`8080`), Auth (`9099`),
-Storage (`9199`) ve arayüz (`4000`, hub `4400`) emülatörlerini başlatır (D-38). Veri kapanışta
+Storage (`9199`) ve arayüz (`4000`, hub `4400`) emülatörlerini başlatır (D-40). Veri kapanışta
 `firebase/emulator-data/` altına yazılır (git'e girmez) ve sonraki açılışta geri yüklenir.
 `firebase` CLI ya da Java yoksa kurulum ipucuyla `2` çıkış koduyla durur (`CONTRIBUTING.md`).
 

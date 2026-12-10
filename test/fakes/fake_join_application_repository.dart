@@ -21,6 +21,13 @@ final class FakeJoinApplicationRepository implements JoinApplicationRepository {
   /// Gönderilen son başvuru modeli.
   JoinApplicationModel? lastSubmitted;
 
+  /// Bir sonraki [fetchDeletedApplications] çağrısının döneceği sonuç.
+  FirestoreResult<List<JoinApplicationModel>> deletedResult =
+      const FirebaseSuccess([]);
+
+  /// [fetchDeletedApplications] çağrı sayısı.
+  int fetchDeletedCount = 0;
+
   @override
   Future<FirestoreResult<JoinApplicationModel>> submitApplication(
     JoinApplicationModel application,
@@ -38,6 +45,13 @@ final class FakeJoinApplicationRepository implements JoinApplicationRepository {
   @override
   Future<FirestoreResult<List<JoinApplicationModel>>> fetchApplications() =>
       throw UnimplementedError();
+
+  @override
+  Future<FirestoreResult<List<JoinApplicationModel>>>
+  fetchDeletedApplications() async {
+    fetchDeletedCount++;
+    return deletedResult;
+  }
 
   @override
   Future<FirestoreResult<void>> softDeleteApplication(String id) =>

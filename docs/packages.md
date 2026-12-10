@@ -36,7 +36,7 @@ Kararlar: [`decisions.md`](decisions.md).
 | `cloud_firestore`, `firebase_auth`, `firebase_storage` | Servisler ve taşınan çekirdek tipler |
 | `equatable`, `json_annotation`, `meta`, `collection` | Modeller ve yardımcılar |
 
-Bu üç Firebase paketi arayüz fazında yalnızca derleme için bağımlılıktır; Firebase `ENV=prod` (D-37) ve `ENV=emulator` (D-38) ortamlarında `firebase_core` ile başlatılır, `ENV=emulator` ortamında üç SDK `FirebaseBackend.connect` ile yerel emülatöre bağlanır; repository'ler #64 / #73'e kadar sahte kalır (D-26).
+Bu üç Firebase paketi arayüz fazında yalnızca derleme için bağımlılıktır; Firebase `ENV=prod` (D-37) ve `ENV=emulator` (D-40) ortamlarında `firebase_core` ile başlatılır, `ENV=emulator` ortamında üç SDK `FirebaseBackend.connect` ile yerel emülatöre bağlanır; repository'ler #64 / #73'e kadar sahte kalır (D-26).
 
 ## Geliştirme paketleri
 

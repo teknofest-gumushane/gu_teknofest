@@ -54,6 +54,10 @@ final class MockEventRepository implements EventRepository {
       });
 
   @override
+  Future<FirestoreResult<List<EventModel>>> fetchDeletedEvents() =>
+      _items.guard(_items.deleted);
+
+  @override
   Future<FirestoreResult<EventModel>> saveEvent(EventModel item) async {
     final saved = await _items.save(item);
     return saved == null

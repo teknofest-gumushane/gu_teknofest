@@ -11,36 +11,50 @@ void main() {
   setUp(ProjectDependency.reset);
   tearDown(ProjectDependency.reset);
 
-  Future<String> loader(String name) async =>
-      name == MockClubInfoRepository.asset ? '{"memberCount": 7}' : '[]';
+  Future<String> loader(String name) async => switch (name) {
+    MockClubInfoRepository.asset => '{"memberCount": 7}',
+    MockAuthRepository.defaultAsset => '[{"uid":"a1","email":"yonetici@ornek.test","password":"test-only","isAdmin":true}]',
+    _ => '[]',
+  };
 
-  test('setup tüm repository arayüzlerini kaydeder', () async {
-    await ProjectDependency.setup(mockAssetLoader: loader);
+  test(
+    'setup tüm repository arayüzlerini ve oturum araçlarını kaydeder',
+    () async {
+      await ProjectDependency.setup(mockAssetLoader: loader);
 
-    expect(GetIt.I.isRegistered<AppClock>(), isTrue);
-    expect(GetIt.I.isRegistered<ClubInfoRepository>(), isTrue);
-    expect(GetIt.I.isRegistered<ProjectRepository>(), isTrue);
-    expect(GetIt.I.isRegistered<EventRepository>(), isTrue);
-    expect(GetIt.I.isRegistered<MemberRepository>(), isTrue);
-    expect(GetIt.I.isRegistered<GalleryRepository>(), isTrue);
-    expect(GetIt.I.isRegistered<JoinApplicationRepository>(), isTrue);
-    expect(GetIt.I.isRegistered<ImageUrlRepository>(), isTrue);
-  });
+      expect(GetIt.I.isRegistered<AppClock>(), isTrue);
+      expect(GetIt.I.isRegistered<LoginThrottle>(), isTrue);
+      expect(GetIt.I.isRegistered<AuthRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<ClubInfoRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<ProjectRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<EventRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<MemberRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<GalleryRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<JoinApplicationRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<ImageUrlRepository>(), isTrue);
+    },
+  );
 
-  test('mixin kayıtlı repository üzerinden veri okur', () async {
+  test('mixin kayıtlı repository ve kilit üzerinden çalışır', () async {
     await ProjectDependency.setup(mockAssetLoader: loader);
 
     final consumer = _Consumer();
     final info = await consumer.clubInfoRepository.fetchClubInfo();
     final imageUrl = await consumer.imageUrlRepository.resolveUrl('a/b.jpg');
+    final signIn = await consumer.authRepository.signIn(
+      email: 'yonetici@ornek.test',
+      password: 'test-only',
+    );
 
     expect(info.dataOrNull!.memberCount, 7);
     expect(imageUrl, isA<FirebaseSuccess<String?, StorageError>>());
     expect(imageUrl.dataOrNull, isNull);
+    expect(signIn, isA<FirebaseSuccess<AdminSession, AuthError>>());
+    expect(consumer.loginThrottle.check('yonetici@ornek.test'), isNull);
   });
 
   test(
-    'backend bağlanana dek diğer ortamlar da sahte veriyle açılır',
+    'backend bağlanana dek ENV=prod hesapsız MockAuthRepository kurar',
     () async {
       await ProjectDependency.setup(
         env: AppEnv.production,
@@ -48,6 +62,18 @@ void main() {
       );
 
       expect(GetIt.I<ProjectRepository>(), isA<MockProjectRepository>());
+      expect(GetIt.I<AuthRepository>(), isA<MockAuthRepository>());
+
+      final result = await GetIt.I<AuthRepository>().signIn(
+        email: 'yonetici@ornek.test',
+        password: 'test-only',
+      );
+      expect(
+        result,
+        const FirebaseFailure<AdminSession, AuthError>(
+          AuthError.invalidCredentials,
+        ),
+      );
     },
   );
 
@@ -56,5 +82,7 @@ void main() {
     await ProjectDependency.reset();
 
     expect(GetIt.I.isRegistered<ProjectRepository>(), isFalse);
+    expect(GetIt.I.isRegistered<AuthRepository>(), isFalse);
+    expect(GetIt.I.isRegistered<LoginThrottle>(), isFalse);
   });
 }

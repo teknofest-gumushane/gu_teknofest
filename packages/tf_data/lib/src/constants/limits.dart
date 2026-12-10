@@ -66,4 +66,25 @@ abstract final class Limits {
 
   /// "Kendinizden kısaca bahsedin" alanının en fazla karakter sayısı.
   static const int aboutMaxLength = 1000;
+
+  // ── Admin içerik formları (D-38) ─────────────────────────────────────
+
+  /// Kısa metin alanlarının en fazla karakter sayısı (ad, başlık, ünvan,
+  /// konum, mekân, web adresi).
+  static const int shortTextMaxLength = 120;
+
+  /// Uzun metin alanlarının (açıklamalar) en fazla karakter sayısı.
+  static const int longTextMaxLength = 2000;
+
+  /// Tek bir proje etiketinin en fazla karakter sayısı.
+  static const int tagMaxLength = 30;
+
+  /// Bir projeye eklenebilecek en fazla etiket sayısı.
+  static const int tagsMaxCount = 10;
+
+  /// Sıra (`displayOrder`) alanının üst sınırı (0 … 9999).
+  static const int displayOrderMax = 9999;
+
+  /// Kulüp istatistik sayılarının üst sınırı (0 … 100000).
+  static const int statMaxValue = 100000;
 }
