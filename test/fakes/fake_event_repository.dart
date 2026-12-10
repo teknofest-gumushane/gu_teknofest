@@ -17,6 +17,12 @@ final class FakeEventRepository implements EventRepository {
   /// [fetchEvents] çağrı sayısı.
   int fetchCount = 0;
 
+  /// Bir sonraki [fetchDeletedEvents] çağrısının döneceği sonuç.
+  FirestoreResult<List<EventModel>> deletedResult = const FirebaseSuccess([]);
+
+  /// [fetchDeletedEvents] çağrı sayısı.
+  int fetchDeletedCount = 0;
+
   @override
   Future<FirestoreResult<List<EventModel>>> fetchEvents() async {
     fetchCount++;
@@ -26,6 +32,12 @@ final class FakeEventRepository implements EventRepository {
       return completer.future;
     }
     return result;
+  }
+
+  @override
+  Future<FirestoreResult<List<EventModel>>> fetchDeletedEvents() async {
+    fetchDeletedCount++;
+    return deletedResult;
   }
 
   @override

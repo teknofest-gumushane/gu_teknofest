@@ -60,6 +60,21 @@ abstract final class FirestoreFields {
   /// Başvurular açık mı.
   static const String isApplicationOpen = 'isApplicationOpen';
 
+  /// Kulübün iletişim e-posta adresi (isteğe bağlı, D-38).
+  static const String contactEmail = 'contactEmail';
+
+  /// Kulübün Instagram adresi (isteğe bağlı, D-38).
+  static const String instagramUrl = 'instagramUrl';
+
+  /// Kulübün WhatsApp adresi (isteğe bağlı, D-38).
+  static const String whatsappUrl = 'whatsappUrl';
+
+  /// Kulübün YouTube adresi (isteğe bağlı, D-38).
+  static const String youtubeUrl = 'youtubeUrl';
+
+  /// Kulübün LinkedIn adresi (isteğe bağlı, D-38).
+  static const String linkedinUrl = 'linkedinUrl';
+
   // ── projects ─────────────────────────────────────────────────────────
 
   /// Proje etiketleri (metin listesi).

@@ -69,6 +69,21 @@ final class MockCollection<T extends BaseFields> {
       if (item.isLive) item,
   ];
 
+  /// Silinmiş kayıtlar (`deletedAt` azalan, `null` en sonda; kopya liste).
+  Future<List<T>> deleted() async => [
+    for (final item in await _load())
+      if (item.isDeleted) item,
+  ]..sort(_compareDeletedAtDesc);
+
+  static int _compareDeletedAtDesc(BaseFields a, BaseFields b) {
+    final left = a.deletedAt;
+    final right = b.deletedAt;
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return right.compareTo(left);
+  }
+
   /// Kaydı oluşturur ([T] kimliği boşsa) ya da günceller; kaydedileni döner.
   /// Güncellenecek kayıt yoksa `null`.
   Future<T?> save(T item) async {

@@ -6,6 +6,9 @@ abstract interface class GalleryRepository {
   /// Silinmemiş galeri kayıtları, sıra numarasına göre.
   Future<FirestoreResult<List<GalleryItemModel>>> fetchGallery();
 
+  /// Silinmiş galeri kayıtları, en son silinen önce.
+  Future<FirestoreResult<List<GalleryItemModel>>> fetchDeletedGalleryItems();
+
   /// Kimliği boşsa oluşturur, doluysa günceller; kaydedileni döner.
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<GalleryItemModel>> saveGalleryItem(

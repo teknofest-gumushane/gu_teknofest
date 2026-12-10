@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../fakes/fake_app_clock.dart';
+import '../helpers/repo_sources.dart';
 
 /// Dosya adı → JSON metni veren sahte yükleyiciyle kaynak kurar.
 MockDataSource _sourceOf(Map<String, Object?> files) => MockDataSource(
@@ -303,5 +304,255 @@ void main() {
         [older.id],
       );
     });
+  });
+
+  group('fetchDeleted* (D-10 · #59)', () {
+    test(
+      'MockProjectRepository: softDelete → fetchDeleted → restore, deletedAt '
+      'azalan ve null en sonda',
+      () async {
+        final repository = MockProjectRepository(
+          _sourceOf({
+            'projects': [
+              _project('p01', order: 1),
+              _project('p02', order: 2),
+              _project('p-null-date', order: 3, deleted: true),
+            ],
+          }),
+          clock: clock,
+        );
+
+        await repository.softDeleteProject('p01');
+        clock.advance(const Duration(minutes: 10));
+        await repository.softDeleteProject('p02');
+
+        expect((await repository.fetchProjects()).dataOrNull, isEmpty);
+
+        final deleted = (await repository.fetchDeletedProjects()).dataOrNull!;
+        expect(deleted.map((p) => p.id), ['p02', 'p01', 'p-null-date']);
+        expect(deleted.first.isDeleted, isTrue);
+        expect(deleted.first.deletedAt, now.add(const Duration(minutes: 10)));
+        expect(deleted.first.deletedBy, MockCollection.mockAdminId);
+
+        await repository.restoreProject('p02');
+        expect(
+          (await repository.fetchProjects()).dataOrNull!.map((p) => p.id),
+          ['p02'],
+        );
+        expect(
+          (await repository.fetchDeletedProjects()).dataOrNull!.map(
+            (p) => p.id,
+          ),
+          ['p01', 'p-null-date'],
+        );
+      },
+    );
+
+    test(
+      'MockProjectRepository: assets/mock/projects.json içindeki silinmiş '
+      'kayıt fetchDeletedProjects ile gelir',
+      () async {
+        final source = MockDataSource(
+          (name) async => readRepoFile('assets/mock/$name.json'),
+        );
+        final repository = MockProjectRepository(source, clock: clock);
+
+        final deleted = (await repository.fetchDeletedProjects()).dataOrNull!;
+
+        expect(deleted, isNotEmpty);
+        expect(deleted.every((p) => p.isDeleted), isTrue);
+      },
+    );
+
+    test(
+      'MockEventRepository: softDelete → fetchDeleted → restore ve deletedAt '
+      'azalan sıra',
+      () async {
+        final repository = MockEventRepository(
+          _sourceOf({
+            'events': [
+              {
+                'id': 'e01',
+                FirestoreFields.name: 'İlk',
+                FirestoreFields.eventTime: '2026-01-01T10:00:00Z',
+              },
+              {
+                'id': 'e02',
+                FirestoreFields.name: 'İkinci',
+                FirestoreFields.eventTime: '2026-02-01T10:00:00Z',
+              },
+            ],
+          }),
+          clock: clock,
+        );
+
+        await repository.softDeleteEvent('e01');
+        clock.advance(const Duration(minutes: 5));
+        await repository.softDeleteEvent('e02');
+
+        expect((await repository.fetchEvents()).dataOrNull, isEmpty);
+        final deleted = (await repository.fetchDeletedEvents()).dataOrNull!;
+        expect(deleted.map((e) => e.id), ['e02', 'e01']);
+        expect(deleted.first.isDeleted, isTrue);
+        expect(deleted.first.deletedAt, isNotNull);
+        expect(deleted.first.deletedBy, MockCollection.mockAdminId);
+
+        await repository.restoreEvent('e01');
+        expect(
+          (await repository.fetchEvents()).dataOrNull!.map((e) => e.id),
+          ['e01'],
+        );
+        expect(
+          (await repository.fetchDeletedEvents()).dataOrNull!.map((e) => e.id),
+          ['e02'],
+        );
+      },
+    );
+
+    test(
+      'MockMemberRepository: aktif ve pasif silinmiş üyeler birlikte, '
+      'deletedAt azalan gelir',
+      () async {
+        final repository = MockMemberRepository(
+          _sourceOf({
+            'members': [
+              {
+                'id': 'm-aktif',
+                FirestoreFields.name: 'Aktif Üye',
+                FirestoreFields.displayOrder: 1,
+                FirestoreFields.isActive: true,
+              },
+              {
+                'id': 'm-pasif',
+                FirestoreFields.name: 'Pasif Üye',
+                FirestoreFields.displayOrder: 2,
+                FirestoreFields.isActive: false,
+              },
+            ],
+          }),
+          clock: clock,
+        );
+
+        await repository.softDeleteMember('m-aktif');
+        clock.advance(const Duration(minutes: 5));
+        await repository.softDeleteMember('m-pasif');
+
+        expect(
+          (await repository.fetchMembers(includeInactive: true)).dataOrNull,
+          isEmpty,
+        );
+        final deleted = (await repository.fetchDeletedMembers()).dataOrNull!;
+        expect(deleted.map((m) => m.id), ['m-pasif', 'm-aktif']);
+        expect(deleted.first.isActive, isFalse);
+        expect(deleted.first.isDeleted, isTrue);
+        expect(deleted.first.deletedAt, isNotNull);
+        expect(deleted.first.deletedBy, MockCollection.mockAdminId);
+
+        await repository.restoreMember('m-pasif');
+        expect(
+          (await repository.fetchDeletedMembers()).dataOrNull!.map((m) => m.id),
+          ['m-aktif'],
+        );
+        expect(
+          (await repository.fetchMembers(
+            includeInactive: true,
+          )).dataOrNull!.map((m) => m.id),
+          ['m-pasif'],
+        );
+      },
+    );
+
+    test(
+      'MockGalleryRepository: softDelete → fetchDeleted → restore ve deletedAt '
+      'azalan sıra',
+      () async {
+        final repository = MockGalleryRepository(
+          _sourceOf({
+            'gallery': [
+              {
+                'id': 'g01',
+                FirestoreFields.imagePath: 'gallery/g01/a.jpg',
+                FirestoreFields.displayOrder: 1,
+              },
+              {
+                'id': 'g02',
+                FirestoreFields.imagePath: 'gallery/g02/b.jpg',
+                FirestoreFields.displayOrder: 2,
+              },
+            ],
+          }),
+          clock: clock,
+        );
+
+        await repository.softDeleteGalleryItem('g01');
+        clock.advance(const Duration(minutes: 5));
+        await repository.softDeleteGalleryItem('g02');
+
+        expect((await repository.fetchGallery()).dataOrNull, isEmpty);
+        final deleted =
+            (await repository.fetchDeletedGalleryItems()).dataOrNull!;
+        expect(deleted.map((g) => g.id), ['g02', 'g01']);
+        expect(deleted.first.isDeleted, isTrue);
+        expect(deleted.first.deletedAt, isNotNull);
+        expect(deleted.first.deletedBy, MockCollection.mockAdminId);
+
+        await repository.restoreGalleryItem('g01');
+        expect(
+          (await repository.fetchGallery()).dataOrNull!.map((g) => g.id),
+          ['g01'],
+        );
+        expect(
+          (await repository.fetchDeletedGalleryItems()).dataOrNull!.map(
+            (g) => g.id,
+          ),
+          ['g02'],
+        );
+      },
+    );
+
+    test(
+      'MockJoinApplicationRepository: softDelete → fetchDeleted → restore ve '
+      'deletedAt azalan sıra',
+      () async {
+        const sample = JoinApplicationModel(
+          firstName: 'Ad',
+          lastName: 'Soyad',
+          classYear: '2. sınıf',
+          department: 'Bilgisayar Mühendisliği',
+          email: 'ornek@example.com',
+          phone: '+905550000000',
+        );
+        final repository = MockJoinApplicationRepository(
+          _sourceOf({}),
+          clock: clock,
+        );
+        final first = (await repository.submitApplication(sample)).dataOrNull!;
+        final second = (await repository.submitApplication(sample)).dataOrNull!;
+
+        await repository.softDeleteApplication(first.id);
+        clock.advance(const Duration(minutes: 5));
+        await repository.softDeleteApplication(second.id);
+
+        expect((await repository.fetchApplications()).dataOrNull, isEmpty);
+        final deleted =
+            (await repository.fetchDeletedApplications()).dataOrNull!;
+        expect(deleted.map((a) => a.id), [second.id, first.id]);
+        expect(deleted.first.isDeleted, isTrue);
+        expect(deleted.first.deletedAt, isNotNull);
+        expect(deleted.first.deletedBy, MockCollection.mockAdminId);
+
+        await repository.restoreApplication(first.id);
+        expect(
+          (await repository.fetchApplications()).dataOrNull!.map((a) => a.id),
+          [first.id],
+        );
+        expect(
+          (await repository.fetchDeletedApplications()).dataOrNull!.map(
+            (a) => a.id,
+          ),
+          [second.id],
+        );
+      },
+    );
   });
 }

@@ -57,6 +57,10 @@ final class MockProjectRepository implements ProjectRepository {
       });
 
   @override
+  Future<FirestoreResult<List<ProjectModel>>> fetchDeletedProjects() =>
+      _items.guard(_items.deleted);
+
+  @override
   Future<FirestoreResult<ProjectModel>> saveProject(ProjectModel item) async {
     final saved = await _items.save(item);
     return saved == null

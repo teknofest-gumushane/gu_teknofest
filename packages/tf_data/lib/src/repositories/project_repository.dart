@@ -6,6 +6,9 @@ abstract interface class ProjectRepository {
   /// Silinmemiş projeler, sıra numarasına göre.
   Future<FirestoreResult<List<ProjectModel>>> fetchProjects();
 
+  /// Silinmiş projeler, en son silinen önce.
+  Future<FirestoreResult<List<ProjectModel>>> fetchDeletedProjects();
+
   /// Kimliği boşsa oluşturur, doluysa günceller; kaydedileni döner.
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<ProjectModel>> saveProject(ProjectModel item);

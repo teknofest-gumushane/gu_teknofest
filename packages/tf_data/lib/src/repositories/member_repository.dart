@@ -8,6 +8,9 @@ abstract interface class MemberRepository {
     bool includeInactive = false,
   });
 
+  /// Silinmiş üyeler (aktif / pasif ayrımı olmadan), en son silinen önce.
+  Future<FirestoreResult<List<MemberModel>>> fetchDeletedMembers();
+
   /// Kimliği boşsa oluşturur, doluysa günceller; kaydedileni döner.
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<MemberModel>> saveMember(MemberModel item);

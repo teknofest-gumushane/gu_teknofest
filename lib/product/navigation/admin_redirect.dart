@@ -4,7 +4,7 @@ import 'package:gu_teknofest/product/navigation/routes/app_routes.dart';
 /// `/admin` rotaları için yönlendirme kuralları (saf fonksiyon).
 ///
 /// Arayüz güvenlik için hiçbir şeyi gizlemez; gerçek erişim denetimi Firestore
-/// güvenlik kurallarındadır (D-38).
+/// güvenlik kurallarındadır (D-39).
 abstract final class AdminRedirect {
   /// [location] ve [session] durumuna göre yönlendirilecek adresi döner;
   /// yönlendirme gerekmiyorsa `null`.

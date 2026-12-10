@@ -58,6 +58,10 @@ final class MockMemberRepository implements MemberRepository {
   });
 
   @override
+  Future<FirestoreResult<List<MemberModel>>> fetchDeletedMembers() =>
+      _items.guard(_items.deleted);
+
+  @override
   Future<FirestoreResult<MemberModel>> saveMember(MemberModel item) async {
     final saved = await _items.save(item);
     return saved == null

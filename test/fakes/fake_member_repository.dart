@@ -20,6 +20,12 @@ final class FakeMemberRepository implements MemberRepository {
   /// Her [fetchMembers] çağrısında verilen `includeInactive` değerleri.
   final List<bool> includeInactiveCalls = [];
 
+  /// Bir sonraki [fetchDeletedMembers] çağrısının döneceği sonuç.
+  FirestoreResult<List<MemberModel>> deletedResult = const FirebaseSuccess([]);
+
+  /// [fetchDeletedMembers] çağrı sayısı.
+  int fetchDeletedCount = 0;
+
   @override
   Future<FirestoreResult<List<MemberModel>>> fetchMembers({
     bool includeInactive = false,
@@ -32,6 +38,12 @@ final class FakeMemberRepository implements MemberRepository {
       return completer.future;
     }
     return result;
+  }
+
+  @override
+  Future<FirestoreResult<List<MemberModel>>> fetchDeletedMembers() async {
+    fetchDeletedCount++;
+    return deletedResult;
   }
 
   @override
