@@ -92,6 +92,8 @@ app.*.map.json
 # Firebase
 # firebase.json, .firebaserc, firestore.rules and lib/firebase_options.dart
 # are meant to be committed. Service account keys are not.
+# Root firebase.json is FlutterFire CLI's local record; firebase/firebase.json is committed.
+/firebase.json
 .firebase/
 firebase-debug.log*
 firestore-debug.log*

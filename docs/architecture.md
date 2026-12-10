@@ -51,8 +51,9 @@ gu_teknofest/
 │           └── utils/            json_converters, retry_policy, login_throttle
 ├── lib/
 │   ├── main.dart
+│   ├── firebase_options.dart     flutterfire configure üretir, commit edilir (D-37)
 │   ├── core/
-│   │   ├── bootstrap/            app_bootstrap.dart, tf_app.dart
+│   │   ├── bootstrap/            app_bootstrap.dart, firebase_bootstrap.dart, tf_app.dart
 │   │   ├── constants/            app_constants.dart, app_durations.dart
 │   │   ├── di/                   project_dependency.dart, project_dependency_mixin.dart, app_provider_mixin.dart
 │   │   ├── env/                  app_environment.dart
@@ -143,6 +144,7 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 1. `tf_data` içinde `firebase_<alan>_repository` uygulamaları yazılır.
 2. `firebase/` altında güvenlik kuralları, indeksler ve kural testleri eklenir.
 3. Köke `firebase_core` ve `firebase_app_check` eklenir; `app_bootstrap.dart` Firebase'i başlatır.
+   `firebase_core` ve `prod` başlatması yapıldı (D-37, #81); `firebase_app_check` #75'te.
 4. `project_dependency.dart` `ENV=prod` için Firebase uygulamalarını kaydeder.
 
 Ekran, view model ve test kodu bu geçişte değişmez.
