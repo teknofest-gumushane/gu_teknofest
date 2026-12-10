@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gu_teknofest/core/constants/app_constants.dart';
+import 'package:get_it/get_it.dart';
+import 'package:gu_teknofest/core/di/project_dependency.dart';
+import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_footer.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/icon/tf_icon.dart';
@@ -9,8 +12,10 @@ import 'package:gu_teknofest/product/icon/tf_icons.dart';
 import 'package:gu_teknofest/product/widget/tf_external_link.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
 import '../../../fakes/fake_app_clock.dart';
+import '../../../fakes/fake_club_info_repository.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/tf_test_sizes.dart';
 
@@ -23,10 +28,30 @@ void main() {
 
   setUpAll(() async => l10n = await loadL10n());
 
+  Future<void> registerClubInfo(FirestoreResult<ClubInfoModel> result) async {
+    await ProjectDependency.reset();
+    GetIt.I.registerSingleton<ClubInfoRepository>(
+      FakeClubInfoRepository(result),
+    );
+    addTearDown(ProjectDependency.reset);
+  }
+
+  Future<void> fetchClubInfo(WidgetTester tester) async {
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(LandingFooter)),
+    );
+    await container.read(clubInfoViewModelProvider.notifier).fetch();
+    await tester.pumpAndSettle();
+  }
+
   group('LandingFooter', () {
     testWidgets(
-      'varsayılan durumda adres, e-posta, not, görseller ve telif görünür',
+      'varsayılan durumda adres, kulüp bilgisinden e-posta, not, görseller ve '
+      'telif görünür',
       (tester) async {
+        await registerClubInfo(
+          const FirebaseSuccess(ClubInfoModel(contactEmail: _sampleEmail)),
+        );
         final semantics = tester.ensureSemantics();
         try {
           await tester.pumpApp(
@@ -34,6 +59,7 @@ void main() {
               body: SingleChildScrollView(child: LandingFooter(year: 2026)),
             ),
           );
+          await fetchClubInfo(tester);
 
           expect(find.byType(TfLogo), findsOneWidget);
           expect(
@@ -41,7 +67,7 @@ void main() {
             findsOneWidget,
           );
           expect(find.text(l10n.footerAddress), findsOneWidget);
-          expect(find.text(AppConstants.contactEmail), findsOneWidget);
+          expect(find.text(_sampleEmail), findsOneWidget);
           expect(find.text(l10n.footerNote), findsOneWidget);
           expect(find.text(l10n.footerCopyright('2026')), findsOneWidget);
           expect(find.byType(TfExternalLink), findsOneWidget);
@@ -58,6 +84,84 @@ void main() {
         } finally {
           semantics.dispose();
         }
+      },
+    );
+
+    testWidgets(
+      'kulüp bilgisinde contactEmail null/boş veya okuma hatasında bağlantı '
+      'görünmez ve yer kaplamaz',
+      (tester) async {
+        // null / boş.
+        await registerClubInfo(
+          const FirebaseSuccess(ClubInfoModel(contactEmail: '   ')),
+        );
+        await tester.pumpApp(
+          const Scaffold(
+            body: SingleChildScrollView(
+              child: LandingFooter(
+                year: 2026,
+                address: '',
+                note: '',
+                universityLogo: null,
+                campusImage: null,
+              ),
+            ),
+          ),
+        );
+        final heightBefore = tester.getSize(find.byType(LandingFooter)).height;
+        await fetchClubInfo(tester);
+        expect(find.byType(TfExternalLink), findsNothing);
+        expect(tester.getSize(find.byType(LandingFooter)).height, heightBefore);
+
+        // Okuma hatası.
+        await registerClubInfo(
+          const FirebaseFailure(FirestoreError.unavailable),
+        );
+        await tester.pumpApp(
+          const Scaffold(
+            body: SingleChildScrollView(
+              child: LandingFooter(
+                year: 2026,
+                address: '',
+                note: '',
+                universityLogo: null,
+                campusImage: null,
+              ),
+            ),
+          ),
+        );
+        await fetchClubInfo(tester);
+        expect(find.byType(TfExternalLink), findsNothing);
+        expect(tester.getSize(find.byType(LandingFooter)).height, heightBefore);
+      },
+    );
+
+    testWidgets(
+      'contactEmail parametresi verildiğinde kulüp bilgisinin yerine kullanılır',
+      (tester) async {
+        await registerClubInfo(
+          const FirebaseSuccess(
+            ClubInfoModel(contactEmail: 'kulup@example.com'),
+          ),
+        );
+        await tester.pumpApp(
+          const Scaffold(
+            body: SingleChildScrollView(
+              child: LandingFooter(
+                year: 2026,
+                address: '',
+                contactEmail: _sampleEmail,
+                note: '',
+                universityLogo: null,
+                campusImage: null,
+              ),
+            ),
+          ),
+        );
+        await fetchClubInfo(tester);
+
+        expect(find.text(_sampleEmail), findsOneWidget);
+        expect(find.text('kulup@example.com'), findsNothing);
       },
     );
 
