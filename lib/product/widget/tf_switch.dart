@@ -46,12 +46,15 @@ class _TfSwitchState extends State<TfSwitch> {
     final enabled = widget.onChanged != null;
     final textColor = enabled ? colors.text : colors.textSubtle;
     return Semantics(
+      container: true,
       toggled: widget.value,
       enabled: enabled,
       label: widget.label,
       child: FocusableActionDetector(
         key: const ValueKey('tfSwitchFocus'),
         focusNode: _focusNode,
+        enabled: enabled,
+        mouseCursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onShowFocusHighlight: (value) => setState(() => _focused = value),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(
@@ -68,7 +71,7 @@ class _TfSwitchState extends State<TfSwitch> {
           ),
         },
         child: MouseRegion(
-          onEnter: (_) => setState(() => _hovered = true),
+          onEnter: (_) => setState(() => _hovered = enabled),
           onExit: (_) => setState(() => _hovered = false),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -77,7 +80,7 @@ class _TfSwitchState extends State<TfSwitch> {
               duration: tf.duration(TfMotion.fast),
               padding: const EdgeInsets.all(TfSpacing.s8),
               decoration: BoxDecoration(
-                color: _hovered ? colors.surface : null,
+                color: _hovered && enabled ? colors.surface : null,
                 borderRadius: TfRadius.mdAll,
                 border: _focused
                     ? Border.all(color: colors.deep, width: TfSizes.focusRing)
@@ -89,9 +92,13 @@ class _TfSwitchState extends State<TfSwitch> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          widget.label,
-                          style: tf.text.body.copyWith(color: textColor),
+                        // Etiket dıştaki Semantics'te; ekran okuyucu iki kez
+                        // okumasın.
+                        ExcludeSemantics(
+                          child: Text(
+                            widget.label,
+                            style: tf.text.body.copyWith(color: textColor),
+                          ),
                         ),
                         if (widget.description case final value?) ...[
                           TfGap.h4,
@@ -112,6 +119,11 @@ class _TfSwitchState extends State<TfSwitch> {
                         child: Switch(
                           value: widget.value,
                           onChanged: widget.onChanged,
+                          activeTrackColor: colors.primary,
+                          inactiveTrackColor: colors.border,
+                          trackOutlineColor: WidgetStatePropertyAll(
+                            colors.border,
+                          ),
                         ),
                       ),
                     ),

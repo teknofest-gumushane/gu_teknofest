@@ -31,7 +31,7 @@ class TfListRow extends StatelessWidget {
     final colors = tf.colors;
     final textColor = isMuted ? colors.textSubtle : colors.deep;
     final subtitleColor = isMuted ? colors.textSubtle : colors.textMuted;
-    final text = Flexible(
+    final text = Expanded(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,10 +88,7 @@ class TfListRow extends StatelessWidget {
             children: [
               if (leading != null) ...[leading!, TfGap.w12],
               text,
-              if (actions.isNotEmpty) ...[
-                TfGap.w16,
-                Flexible(child: actionsWrap),
-              ],
+              if (actions.isNotEmpty) ...[TfGap.w16, actionsWrap],
             ],
           );
 

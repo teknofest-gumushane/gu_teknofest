@@ -37,6 +37,7 @@ class TfButton extends StatelessWidget {
     this.isLoading = false,
     this.icon,
     this.expand = false,
+    this.autofocus = false,
     super.key,
   });
 
@@ -61,6 +62,9 @@ class TfButton extends StatelessWidget {
   /// Bulunduğu alanın tüm genişliğini kaplasın mı.
   final bool expand;
 
+  /// Ekran açılınca odağı bu butona verir (ör. onay penceresinde Vazgeç).
+  final bool autofocus;
+
   @override
   Widget build(BuildContext context) {
     final tf = context.tf;
@@ -72,6 +76,7 @@ class TfButton extends StatelessWidget {
 
     final button = FilledButton(
       onPressed: effectiveOnPressed,
+      autofocus: autofocus,
       style: ButtonStyle(
         animationDuration: tf.duration(TfMotion.fast),
         padding: const WidgetStatePropertyAll(TfInsets.button),

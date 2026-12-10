@@ -18,13 +18,12 @@ Future<bool> showTfConfirmDialog({
     context: context,
     title: title,
     builder: (dialogContext) {
-      final cancel = Focus(
+      // Yanlışlıkla onaylamaya karşı açılışta odak Vazgeç'tedir.
+      final cancel = TfButton(
+        label: dialogContext.l10n.commonCancel,
+        variant: TfButtonVariant.secondary,
         autofocus: true,
-        child: TfButton(
-          label: dialogContext.l10n.commonCancel,
-          variant: TfButtonVariant.secondary,
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-        ),
+        onPressed: () => Navigator.of(dialogContext).pop(false),
       );
       final confirm = TfButton(
         label: confirmLabel,
