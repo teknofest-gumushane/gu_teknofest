@@ -1,0 +1,14 @@
+[
+    {
+        "uid":  "mock-admin-1",
+        "email":  "yonetici@ornek.test",
+        "password":  "NoEPaMjanm6pYyc9",
+        "isAdmin":  true
+    },
+    {
+        "uid":  "mock-member-1",
+        "email":  "uye@ornek.test",
+        "password":  "3aTviG1HeZonT0f2",
+        "isAdmin":  false
+    }
+]

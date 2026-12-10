@@ -39,7 +39,10 @@ Sosyal medya marka ikonları tek renkli (`24×24`) SVG olarak tutulur ve `TfIcon
 
 Karar: `docs/decisions.md` D-30.
 
+## `mock/admin_accounts.json`
+
+Yalnızca `ENV=mock` test hesapları; gerçek şifre içermez (`#58`). `ENV=emulator` ve `ENV=prod` ortamlarında kullanılmaz.
+
 ## `mock/club_info.json` (iletişim ve sosyal medya adresleri)
 
 İletişim e-postası ve sosyal medya adresleri kodda sabit olarak tutulmaz; kulüp bilgisinde (`ClubInfoModel`, admin panelindeki **Ayarlar** ekranı; sahte kipte `assets/mock/club_info.json`) durur. Geçici `#21` değerleri bu dosyaya taşınmıştır; gerçek kulüp adresleri geldiğinde canlıda Ayarlar ekranından, sahte kipte bu dosyadan güncellenir.
-
