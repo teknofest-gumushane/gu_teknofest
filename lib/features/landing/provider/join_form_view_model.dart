@@ -1,3 +1,4 @@
+import 'package:gu_teknofest/core/constants/kvkk_constants.dart';
 import 'package:gu_teknofest/core/di/project_dependency_mixin.dart';
 import 'package:gu_teknofest/features/landing/provider/join_form_state.dart';
 import 'package:gu_teknofest/product/form/form_field_error.dart';
@@ -23,6 +24,7 @@ final class JoinFormViewModel extends _$JoinFormViewModel
     required String email,
     required String phone,
     required String about,
+    required bool kvkkAccepted,
   }) async {
     if (state.isSubmitting) return;
 
@@ -50,6 +52,8 @@ final class JoinFormViewModel extends _$JoinFormViewModel
       JoinFormField.phone: () => phoneError(phone),
       JoinFormField.about: () =>
           lengthError(about, min: 0, max: Limits.aboutMaxLength),
+      JoinFormField.kvkkConsent: () =>
+          kvkkAccepted ? null : FormFieldError.required,
     });
 
     if (errors.isNotEmpty) {
@@ -84,6 +88,8 @@ final class JoinFormViewModel extends _$JoinFormViewModel
       email: email.trim(),
       phone: normalizedPhone,
       about: trimmedAbout.isEmpty ? null : trimmedAbout,
+      kvkkAccepted: true,
+      kvkkVersion: KvkkConstants.noticeVersion,
     );
 
     final result = await joinApplicationRepository.submitApplication(

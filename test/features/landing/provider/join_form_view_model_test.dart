@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gu_teknofest/core/constants/kvkk_constants.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/landing/provider/join_form_state.dart';
 import 'package:gu_teknofest/features/landing/provider/join_form_view_model.dart';
@@ -35,6 +36,7 @@ void main() {
     String email = 'ayse@example.com',
     String phone = '0 (555) 000-00 00',
     String about = '',
+    bool kvkkAccepted = true,
   }) => container
       .read(joinFormViewModelProvider.notifier)
       .submit(
@@ -45,6 +47,7 @@ void main() {
         email: email,
         phone: phone,
         about: about,
+        kvkkAccepted: kvkkAccepted,
       );
 
   group('JoinFormViewModel', () {
@@ -56,7 +59,7 @@ void main() {
       expect(fake.submitCount, 0);
     });
 
-    test('boş form altı zorunlu alanda required verir, about hatasızdır ve '
+    test('boş form yedi zorunlu alanda required verir, about hatasızdır ve '
         'repository çağrılmaz', () async {
       await submitForm(
         firstName: '',
@@ -65,6 +68,7 @@ void main() {
         department: '',
         email: '',
         phone: '',
+        kvkkAccepted: false,
       );
 
       final state = container.read(joinFormViewModelProvider);
@@ -75,11 +79,29 @@ void main() {
         JoinFormField.department: FormFieldError.required,
         JoinFormField.email: FormFieldError.required,
         JoinFormField.phone: FormFieldError.required,
+        JoinFormField.kvkkConsent: FormFieldError.required,
       });
       expect(state.errors.containsKey(JoinFormField.about), isFalse);
       expect(state.isSubmitted, isFalse);
       expect(state.isSubmitting, isFalse);
       expect(fake.submitCount, 0);
+    });
+
+    test('KVKK kutusu işaretsiz ama diğer alanlar geçerliyken yalnızca '
+        'kvkkConsent hatası verir ve göndermez', () async {
+      await submitForm(kvkkAccepted: false);
+
+      final state = container.read(joinFormViewModelProvider);
+      expect(state.errors, const {
+        JoinFormField.kvkkConsent: FormFieldError.required,
+      });
+      expect(state.isSubmitted, isFalse);
+      expect(fake.submitCount, 0);
+
+      container
+          .read(joinFormViewModelProvider.notifier)
+          .clearError(JoinFormField.kvkkConsent);
+      expect(container.read(joinFormViewModelProvider).errors, isEmpty);
     });
 
     test('alan bazlı uzunluk ve biçim kurallarını uygular', () async {
@@ -146,6 +168,8 @@ void main() {
         expect(saved.email, 'ayse@example.com');
         expect(saved.phone, '+905550000000');
         expect(saved.about, isNull);
+        expect(saved.kvkkAccepted, isTrue);
+        expect(saved.kvkkVersion, KvkkConstants.noticeVersion);
       },
     );
 

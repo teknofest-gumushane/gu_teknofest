@@ -14,7 +14,13 @@ void main() {
     final result = await MockClubInfoRepository(source()).fetchClubInfo();
 
     expect(result.isSuccess, isTrue, reason: '${result.errorOrNull}');
-    expect(result.dataOrNull!.memberCount, greaterThan(0));
+    final info = result.dataOrNull!;
+    expect(info.memberCount, greaterThan(0));
+    expect(info.contactEmail, isNotEmpty);
+    expect(info.instagramUrl, isNotEmpty);
+    expect(info.whatsappUrl, isNotEmpty);
+    expect(info.youtubeUrl, isNotEmpty);
+    expect(info.linkedinUrl, isNotEmpty);
   });
 
   test('projects.json okunur; silinmiş kayıt listede yoktur', () async {

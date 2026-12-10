@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
+import 'package:gu_teknofest/core/constants/kvkk_constants.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/landing/view/widget/join_form_dialog.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
+import 'package:gu_teknofest/product/widget/tf_checkbox.dart';
 import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
@@ -87,7 +89,10 @@ void main() {
     }
   }
 
-  Future<void> fillValidForm(WidgetTester tester) async {
+  Future<void> fillValidForm(
+    WidgetTester tester, {
+    bool acceptKvkk = true,
+  }) async {
     await tester.enterText(_fieldByLabel(l10n.joinFormFirstName), 'Ayşe');
     await tester.enterText(_fieldByLabel(l10n.joinFormLastName), 'Yılmaz');
     await tester.enterText(_fieldByLabel(l10n.joinFormClassYear), '2. sınıf');
@@ -107,26 +112,36 @@ void main() {
       _fieldByLabel(l10n.joinFormAbout),
       'Otonom araçlara ilgim var.',
     );
+    if (acceptKvkk) {
+      await tester.ensureVisible(find.byType(TfCheckbox));
+      await tester.tap(find.byType(TfCheckbox));
+      await tester.pump();
+    }
   }
 
   group('JoinFormDialog · kulüp bilgisi durumları', () {
-    testWidgets('başvurular açıkken yedi alan ve gönder butonu görünür', (
-      tester,
-    ) async {
-      await openDialog(tester);
+    testWidgets(
+      'başvurular açıkken yedi alan, KVKK düğmesi, onay kutusu ve gönder '
+      'butonu görünür',
+      (tester) async {
+        await openDialog(tester);
 
-      expect(find.byType(TfDialog), findsOneWidget);
-      expect(find.byType(TfTextField), findsNWidgets(7));
-      expect(find.text(l10n.joinFormFirstName), findsOneWidget);
-      expect(find.text(l10n.joinFormLastName), findsOneWidget);
-      expect(find.text(l10n.joinFormClassYear), findsOneWidget);
-      expect(find.text(l10n.joinFormDepartment), findsOneWidget);
-      expect(find.text(l10n.joinFormEmail), findsOneWidget);
-      expect(find.text(l10n.joinFormPhone), findsOneWidget);
-      expect(find.text(l10n.joinFormAbout), findsOneWidget);
-      expect(find.text(l10n.joinFormSubmit), findsOneWidget);
-      expect(clubInfoRepo.fetchCount, 1);
-    });
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.byType(TfTextField), findsNWidgets(7));
+        expect(find.text(l10n.joinFormFirstName), findsOneWidget);
+        expect(find.text(l10n.joinFormLastName), findsOneWidget);
+        expect(find.text(l10n.joinFormClassYear), findsOneWidget);
+        expect(find.text(l10n.joinFormDepartment), findsOneWidget);
+        expect(find.text(l10n.joinFormEmail), findsOneWidget);
+        expect(find.text(l10n.joinFormPhone), findsOneWidget);
+        expect(find.text(l10n.joinFormAbout), findsOneWidget);
+        expect(find.text(l10n.kvkkNoticeOpen), findsOneWidget);
+        expect(find.byType(TfCheckbox), findsOneWidget);
+        expect(find.text(l10n.kvkkConsentLabel), findsOneWidget);
+        expect(find.text(l10n.joinFormSubmit), findsOneWidget);
+        expect(clubInfoRepo.fetchCount, 1);
+      },
+    );
 
     testWidgets('başvuru durumu henüz okunurken TfLoadingState görünür', (
       tester,
@@ -143,17 +158,20 @@ void main() {
       expect(find.byType(TfTextField), findsNWidgets(7));
     });
 
-    testWidgets('başvurular kapalıysa bilgi görünür, form alanları yoktur', (
-      tester,
-    ) async {
-      clubInfoRepo.result = const FirebaseSuccess(_closedClubInfo);
+    testWidgets(
+      'başvurular kapalıysa bilgi görünür, form alanları ve KVKK yoktur',
+      (tester) async {
+        clubInfoRepo.result = const FirebaseSuccess(_closedClubInfo);
 
-      await openDialog(tester);
+        await openDialog(tester);
 
-      expect(find.byType(TfEmptyState), findsOneWidget);
-      expect(find.text(l10n.joinFormClosedTitle), findsOneWidget);
-      expect(find.byType(TfTextField), findsNothing);
-    });
+        expect(find.byType(TfEmptyState), findsOneWidget);
+        expect(find.text(l10n.joinFormClosedTitle), findsOneWidget);
+        expect(find.byType(TfTextField), findsNothing);
+        expect(find.byType(TfCheckbox), findsNothing);
+        expect(find.text(l10n.kvkkNoticeOpen), findsNothing);
+      },
+    );
 
     testWidgets(
       'kulüp bilgisi okunamazsa TfErrorState görünür; Tekrar dene yeniden okur',
@@ -188,6 +206,7 @@ void main() {
         await tester.pump();
 
         expect(find.text(l10n.formErrorRequired), findsNWidgets(6));
+        expect(find.text(l10n.kvkkConsentRequired), findsOneWidget);
         expect(applicationRepo.submitCount, 0);
 
         final firstNameField = tester.widget<TfTextField>(
@@ -234,10 +253,19 @@ void main() {
         // Gönderim sürerken tüm alanlar devre dışı ve buton yükleniyor.
         final fields = tester.widgetList<TfTextField>(find.byType(TfTextField));
         expect(fields.every((f) => !f.enabled), isTrue);
+        expect(
+          tester.widget<TfCheckbox>(find.byType(TfCheckbox)).onChanged,
+          isNull,
+        );
+        final noticeButton = tester.widget<TfButton>(
+          find.byWidgetPredicate(
+            (w) => w is TfButton && w.label == l10n.kvkkNoticeOpen,
+          ),
+        );
+        expect(noticeButton.onPressed, isNull);
         final submitButton = tester.widget<TfButton>(
-          find.descendant(
-            of: find.byType(JoinFormDialog),
-            matching: find.byType(TfButton),
+          find.byWidgetPredicate(
+            (w) => w is TfButton && w.label == l10n.joinFormSubmit,
           ),
         );
         expect(submitButton.isLoading, isTrue);
@@ -265,6 +293,11 @@ void main() {
         expect(find.text(l10n.joinFormSuccessBody), findsOneWidget);
         expect(find.byType(TfTextField), findsNothing);
         expect(applicationRepo.lastSubmitted?.phone, '+905550000000');
+        expect(applicationRepo.lastSubmitted?.kvkkAccepted, isTrue);
+        expect(
+          applicationRepo.lastSubmitted?.kvkkVersion,
+          KvkkConstants.noticeVersion,
+        );
 
         await tester.tap(
           find.descendant(
@@ -359,6 +392,79 @@ void main() {
 
       expect(find.byType(TfDialog), findsNothing);
     });
+  });
+
+  group('JoinFormDialog · KVKK aydınlatma ve onay', () {
+    testWidgets(
+      'kutu işaretsiz gönderimde özel hata görünür, odak kutuya gider, '
+      'gönderim yapılmaz; işaretlenince hata kalkar',
+      (tester) async {
+        await openDialog(tester);
+        await fillValidForm(tester, acceptKvkk: false);
+
+        await tester.ensureVisible(find.text(l10n.joinFormSubmit));
+        await tester.tap(find.text(l10n.joinFormSubmit));
+        await tester.pump();
+
+        expect(find.text(l10n.kvkkConsentRequired), findsOneWidget);
+        expect(find.text(l10n.formErrorRequired), findsNothing);
+        expect(applicationRepo.submitCount, 0);
+
+        final checkbox = tester.widget<TfCheckbox>(find.byType(TfCheckbox));
+        expect(checkbox.focusNode?.hasFocus, isTrue);
+
+        await tester.ensureVisible(find.byType(TfCheckbox));
+        await tester.tap(find.byType(TfCheckbox));
+        await tester.pump();
+
+        expect(find.text(l10n.kvkkConsentRequired), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'Aydınlatma metnini oku pencereyi açar; kapatınca değerler korunur ve '
+      'onay kutusu işaretsiz kalır',
+      (tester) async {
+        await openDialog(tester);
+        await tester.enterText(_fieldByLabel(l10n.joinFormFirstName), 'Ayşe');
+        await tester.enterText(
+          _fieldByLabel(l10n.joinFormEmail),
+          'ayse@example.com',
+        );
+
+        await tester.ensureVisible(find.text(l10n.kvkkNoticeOpen));
+        await tester.tap(find.text(l10n.kvkkNoticeOpen));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TfDialog), findsNWidgets(2));
+        expect(find.text(l10n.kvkkNoticeTitle), findsOneWidget);
+        expect(find.text(l10n.kvkkNoticeBody), findsOneWidget);
+
+        await tester.tap(find.text(l10n.commonClose));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.text(l10n.kvkkNoticeTitle), findsNothing);
+        expect(
+          tester
+              .widget<TextField>(_fieldByLabel(l10n.joinFormFirstName))
+              .controller
+              ?.text,
+          'Ayşe',
+        );
+        expect(
+          tester
+              .widget<TextField>(_fieldByLabel(l10n.joinFormEmail))
+              .controller
+              ?.text,
+          'ayse@example.com',
+        );
+        expect(
+          tester.widget<TfCheckbox>(find.byType(TfCheckbox)).value,
+          isFalse,
+        );
+      },
+    );
   });
 
   group('JoinFormDialog · genişlikler ve düzen', () {
