@@ -7,6 +7,7 @@ import 'package:gu_teknofest/product/theme/tf_colors.dart';
 import 'package:gu_teknofest/product/theme/tf_radius.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -341,6 +342,70 @@ void main() {
         expect(find.byTooltip(l10n.commonClear), findsNothing);
       },
     );
+  });
+
+  group('TfTextField, şifre gizleme ve suffixAction', () {
+    testWidgets('obscureText: true metni gizler, varsayılan false olur', (
+      tester,
+    ) async {
+      await tester.pumpApp(_wrap(TfTextField(label: l10n.adminLoginPassword)));
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        isFalse,
+      );
+
+      await tester.pumpApp(
+        _wrap(TfTextField(label: l10n.adminLoginPassword, obscureText: true)),
+      );
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        isTrue,
+      );
+    });
+
+    test('obscureText: true iken maxLines > 1 assertion hatası verir', () {
+      expect(
+        () => TfTextField(
+          label: l10n.adminLoginPassword,
+          obscureText: true,
+          maxLines: 2,
+        ),
+        throwsAssertionError,
+      );
+    });
+
+    testWidgets('suffixAction sağda çizilir ve tıklanabilir', (tester) async {
+      var tapped = false;
+      await tester.pumpApp(
+        _wrap(
+          TfTextField(
+            label: l10n.adminLoginPassword,
+            obscureText: true,
+            suffixAction: TfIconButton(
+              icon: TfIcons.visibility,
+              label: l10n.adminLoginShowPassword,
+              onPressed: () => tapped = true,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.byTooltip(l10n.adminLoginShowPassword), findsOneWidget);
+      await tester.tap(find.byTooltip(l10n.adminLoginShowPassword));
+      await tester.pump();
+      expect(tapped, isTrue);
+    });
+
+    test('onClear ve suffixAction birlikte assertion hatası verir', () {
+      expect(
+        () => TfTextField(
+          label: l10n.adminLoginPassword,
+          onClear: () {},
+          suffixAction: const SizedBox.shrink(),
+        ),
+        throwsAssertionError,
+      );
+    });
   });
 
   group('TfTextField, genişlikler ve sarma', () {

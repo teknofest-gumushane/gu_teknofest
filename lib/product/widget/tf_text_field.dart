@@ -32,8 +32,17 @@ class TfTextField extends StatefulWidget {
     this.enabled = true,
     this.prefixIcon,
     this.onClear,
+    this.obscureText = false,
+    this.suffixAction,
     super.key,
-  });
+  }) : assert(
+         !obscureText || maxLines == 1,
+         'obscureText açıkken maxLines 1 olmalı.',
+       ),
+       assert(
+         onClear == null || suffixAction == null,
+         'onClear ve suffixAction birlikte verilemez.',
+       );
 
   /// Alanın etiketi; hem üstte hem ekran okuyucuda kullanılır.
   final String label;
@@ -82,6 +91,12 @@ class TfTextField extends StatefulWidget {
 
   /// [controller] ile birlikte verilirse temizle butonunu etkinleştirir.
   final VoidCallback? onClear;
+
+  /// Metni gizler (şifre alanları için). `true` iken [maxLines] 1 olmalıdır.
+  final bool obscureText;
+
+  /// Alanın sağında gösterilen özel düğme; [onClear] ile birlikte verilemez.
+  final Widget? suffixAction;
 
   @override
   State<TfTextField> createState() => _TfTextFieldState();
@@ -181,13 +196,15 @@ class _TfTextFieldState extends State<TfTextField> {
             ),
           );
 
-    final suffix = showClear
-        ? TfIconButton(
-            icon: TfIcons.close,
-            label: l10n.commonClear,
-            onPressed: widget.enabled ? _handleClear : null,
-          )
-        : null;
+    final suffix =
+        widget.suffixAction ??
+        (showClear
+            ? TfIconButton(
+                icon: TfIcons.close,
+                label: l10n.commonClear,
+                onPressed: widget.enabled ? _handleClear : null,
+              )
+            : null);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -210,6 +227,7 @@ class _TfTextFieldState extends State<TfTextField> {
             controller: widget.controller,
             focusNode: widget.focusNode,
             enabled: widget.enabled,
+            obscureText: widget.obscureText,
             maxLines: widget.maxLines,
             maxLength: widget.maxLength,
             buildCounter: _noCounter,
