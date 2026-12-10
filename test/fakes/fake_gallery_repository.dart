@@ -17,6 +17,14 @@ final class FakeGalleryRepository implements GalleryRepository {
   /// [fetchGallery] çağrı sayısı.
   int fetchCount = 0;
 
+  /// Bir sonraki [fetchDeletedGalleryItems] çağrısının döneceği sonuç.
+  FirestoreResult<List<GalleryItemModel>> deletedResult = const FirebaseSuccess(
+    [],
+  );
+
+  /// [fetchDeletedGalleryItems] çağrı sayısı.
+  int fetchDeletedCount = 0;
+
   @override
   Future<FirestoreResult<List<GalleryItemModel>>> fetchGallery() async {
     fetchCount++;
@@ -26,6 +34,13 @@ final class FakeGalleryRepository implements GalleryRepository {
       return completer.future;
     }
     return result;
+  }
+
+  @override
+  Future<FirestoreResult<List<GalleryItemModel>>>
+  fetchDeletedGalleryItems() async {
+    fetchDeletedCount++;
+    return deletedResult;
   }
 
   @override

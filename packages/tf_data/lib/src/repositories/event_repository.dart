@@ -6,6 +6,9 @@ abstract interface class EventRepository {
   /// Silinmemiş etkinlikler, en yeni önce.
   Future<FirestoreResult<List<EventModel>>> fetchEvents();
 
+  /// Silinmiş etkinlikler, en son silinen önce.
+  Future<FirestoreResult<List<EventModel>>> fetchDeletedEvents();
+
   /// Kimliği boşsa oluşturur, doluysa günceller; kaydedileni döner.
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<EventModel>> saveEvent(EventModel item);

@@ -17,6 +17,12 @@ final class FakeProjectRepository implements ProjectRepository {
   /// [fetchProjects] çağrı sayısı.
   int fetchCount = 0;
 
+  /// Bir sonraki [fetchDeletedProjects] çağrısının döneceği sonuç.
+  FirestoreResult<List<ProjectModel>> deletedResult = const FirebaseSuccess([]);
+
+  /// [fetchDeletedProjects] çağrı sayısı.
+  int fetchDeletedCount = 0;
+
   @override
   Future<FirestoreResult<List<ProjectModel>>> fetchProjects() async {
     fetchCount++;
@@ -26,6 +32,12 @@ final class FakeProjectRepository implements ProjectRepository {
       return completer.future;
     }
     return result;
+  }
+
+  @override
+  Future<FirestoreResult<List<ProjectModel>>> fetchDeletedProjects() async {
+    fetchDeletedCount++;
+    return deletedResult;
   }
 
   @override
