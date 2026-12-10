@@ -7,9 +7,13 @@ mixin AppProviderMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Oturum (izlenir).
   SessionState get session => ref.watch(sessionViewModelProvider);
 
-  /// Yönetici girişi var mı (izlenir).
+  /// Oturum açık mı (izlenir).
   bool get isSignedIn =>
       ref.watch(sessionViewModelProvider.select((s) => s.isSignedIn));
+
+  /// Yönetici girişi var mı (izlenir).
+  bool get isAdminSignedIn =>
+      ref.watch(sessionViewModelProvider.select((s) => s.isAdminSignedIn));
 
   /// Oturum view model'i (izlenmez; çağrı için).
   SessionViewModel get sessionNotifier =>

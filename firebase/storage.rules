@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// Yer tutucu kural (#61): görsel depolama kararı #62'de, kurallar #66'da.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -14,7 +14,13 @@ void main() {
     final result = await MockClubInfoRepository(source()).fetchClubInfo();
 
     expect(result.isSuccess, isTrue, reason: '${result.errorOrNull}');
-    expect(result.dataOrNull!.memberCount, greaterThan(0));
+    final info = result.dataOrNull!;
+    expect(info.memberCount, greaterThan(0));
+    expect(info.contactEmail, isNotEmpty);
+    expect(info.instagramUrl, isNotEmpty);
+    expect(info.whatsappUrl, isNotEmpty);
+    expect(info.youtubeUrl, isNotEmpty);
+    expect(info.linkedinUrl, isNotEmpty);
   });
 
   test('projects.json okunur; silinmiş kayıt listede yoktur', () async {
@@ -73,6 +79,39 @@ void main() {
           reason: item.imagePath,
         );
       }
+    },
+  );
+
+  test(
+    'admin_accounts.json okunur; yönetici ve yönetici olmayan hesap var',
+    () async {
+      final records = await source().readList(MockAuthRepository.defaultAsset);
+
+      expect(records, isNotEmpty);
+      final admin = records.firstWhere(
+        (record) => record['isAdmin'] == true,
+        orElse: () => fail('admin_accounts.json içinde yönetici hesabı yok'),
+      );
+      final nonAdmin = records.firstWhere(
+        (record) => record['isAdmin'] == false,
+        orElse: () =>
+            fail('admin_accounts.json içinde yönetici olmayan hesap yok'),
+      );
+
+      final repo = MockAuthRepository(source());
+      final adminResult = await repo.signIn(
+        email: admin['email']! as String,
+        password: admin['password']! as String,
+      );
+      final nonAdminResult = await repo.signIn(
+        email: nonAdmin['email']! as String,
+        password: nonAdmin['password']! as String,
+      );
+
+      expect(adminResult.isSuccess, isTrue);
+      expect(adminResult.dataOrNull!.isAdmin, isTrue);
+      expect(nonAdminResult.isSuccess, isTrue);
+      expect(nonAdminResult.dataOrNull!.isAdmin, isFalse);
     },
   );
 

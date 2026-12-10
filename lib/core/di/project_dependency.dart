@@ -49,7 +49,16 @@ abstract final class ProjectDependency {
       ..registerSingleton<JoinApplicationRepository>(
         MockJoinApplicationRepository(source, clock: clock),
       )
-      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
+      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository())
+      ..registerSingleton<LoginThrottle>(LoginThrottle(clock))
+      ..registerSingleton<AuthRepository>(
+        MockAuthRepository(
+          source,
+          asset: resolved == AppEnv.mock
+              ? MockAuthRepository.defaultAsset
+              : null,
+        ),
+      );
   }
 
   /// Tüm kayıtları siler (testler arasında).

@@ -1,72 +1,135 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
 import 'package:gu_teknofest/features/landing/view/widget/social_account.dart';
+import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/mixin/external_link_mixin.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
+import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
+import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sosyal medya bölümü: kulübün Instagram, WhatsApp, YouTube ve LinkedIn
 /// hesaplarına giden yuvarlak ikon butonları.
 ///
-/// Adresi boş ya da geçersiz olan hesaplar gizlenir; hiç geçerli adres yoksa
-/// bölüm boş durum mesajıyla görünür kalır.
-class SocialsSection extends ConsumerWidget with ExternalLinkMixin {
+/// [urls] verilmezse adresler `clubInfoViewModelProvider`'dan okunur. Adresi
+/// boş ya da geçersiz olan hesaplar gizlenir; hiç geçerli adres yoksa bölüm
+/// boş durum mesajıyla görünür kalır.
+class SocialsSection extends ConsumerStatefulWidget {
   /// Sosyal medya bölümünü oluşturur.
   const SocialsSection({this.urls, this.onOpen, super.key});
 
-  /// Hesap → adres. `null` ise her hesabın [SocialAccount.defaultUrl] değeri
-  /// kullanılır.
+  /// Hesap → adres. `null` ise kulüp bilgisinden (`ClubInfoModel`) okunur.
   final Map<SocialAccount, String>? urls;
 
-  /// Test için; `null` ise [openExternalLink] kullanılır.
+  /// Test için; `null` ise [ExternalLinkMixin.openExternalLink] kullanılır.
   final Future<bool> Function(Uri uri)? onOpen;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = context.l10n;
-    final provided = urls;
-    final entries = <({SocialAccount account, Uri uri})>[];
+  ConsumerState<SocialsSection> createState() => _SocialsSectionState();
+}
 
+class _SocialsSectionState extends ConsumerState<SocialsSection>
+    with ExternalLinkMixin {
+  @override
+  void initState() {
+    super.initState();
+    _fetchIfNeeded();
+  }
+
+  @override
+  void didUpdateWidget(SocialsSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.urls != null && widget.urls == null) {
+      _fetchIfNeeded();
+    }
+  }
+
+  void _fetchIfNeeded() {
+    if (widget.urls != null) return;
+    unawaited(
+      Future<void>.microtask(() async {
+        if (!mounted) return;
+        await ref.read(clubInfoViewModelProvider.notifier).fetch();
+      }),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return TfSectionFrame(
+      eyebrow: l10n.socialsEyebrow,
+      title: l10n.socialsTitle,
+      alternate: true,
+      child: _buildBody(context, l10n),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, AppLocalizations l10n) {
+    final provided = widget.urls;
+    if (provided != null) {
+      return _buildLinks(
+        context,
+        l10n,
+        (account) => provided[account],
+      );
+    }
+
+    final clubState = ref.watch(clubInfoViewModelProvider);
+    if (clubState.isError && clubState.info == null) {
+      return TfErrorState(
+        message: l10n.socialsErrorMessage,
+        onRetry: () =>
+            unawaited(ref.read(clubInfoViewModelProvider.notifier).retry()),
+      );
+    }
+    final info = clubState.info;
+    if (info == null) {
+      return const TfLoadingState();
+    }
+    return _buildLinks(context, l10n, (account) => account.urlIn(info));
+  }
+
+  Widget _buildLinks(
+    BuildContext context,
+    AppLocalizations l10n,
+    String? Function(SocialAccount account) resolveUrl,
+  ) {
+    final entries = <({SocialAccount account, Uri uri})>[];
     for (final account in SocialAccount.values) {
-      final raw = provided == null
-          ? account.defaultUrl
-          : (provided[account] ?? '');
+      final raw = resolveUrl(account) ?? '';
       final uri = ExternalLinks.web(raw);
       if (uri != null) {
         entries.add((account: account, uri: uri));
       }
     }
 
-    return TfSectionFrame(
-      eyebrow: l10n.socialsEyebrow,
-      title: l10n.socialsTitle,
-      alternate: true,
-      child: entries.isEmpty
-          ? TfEmptyState(title: l10n.socialsEmptyTitle)
-          : Wrap(
-              spacing: TfSpacing.s16,
-              runSpacing: TfSpacing.s16,
-              children: [
-                for (final entry in entries)
-                  TfIconButton(
-                    icon: entry.account.icon,
-                    label: entry.account.label(l10n),
-                    filled: true,
-                    onPressed: () =>
-                        unawaited(_handlePressed(context, entry.uri)),
-                  ),
-              ],
-            ),
+    if (entries.isEmpty) {
+      return TfEmptyState(title: l10n.socialsEmptyTitle);
+    }
+    return Wrap(
+      spacing: TfSpacing.s16,
+      runSpacing: TfSpacing.s16,
+      children: [
+        for (final entry in entries)
+          TfIconButton(
+            icon: entry.account.icon,
+            label: entry.account.label(l10n),
+            filled: true,
+            onPressed: () => unawaited(_handlePressed(context, entry.uri)),
+          ),
+      ],
     );
   }
 
   Future<void> _handlePressed(BuildContext context, Uri uri) async {
-    final opener = onOpen ?? openExternalLink;
+    final opener = widget.onOpen ?? openExternalLink;
     final opened = await opener(uri);
     if (opened || !context.mounted) return;
     ScaffoldMessenger.maybeOf(

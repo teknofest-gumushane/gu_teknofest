@@ -1,39 +1,12 @@
 /// Uygulama genelindeki sabitler. Arayüz metinleri burada değil ARB'dedir.
+/// İletişim e-postası ve sosyal medya adresleri kulüp bilgisinde
+/// (`ClubInfoModel`, sahte kipte `assets/mock/club_info.json`) tutulur.
 abstract final class AppConstants {
   /// Sahte veri dosyalarının klasörü (`ENV=mock`).
   static const String mockAssetDir = 'assets/mock';
 
   /// Sahte veri dosyalarının uzantısı.
   static const String mockAssetExtension = '.json';
-
-  /// Kulübün iletişim e-posta adresi.
-  ///
-  /// GEÇİCİ İÇERİK (#21): Gerçek kulüp e-posta adresi geldiğinde güncellenecek.
-  static const String contactEmail = 'iletisim@example.com';
-
-  /// Kulübün Instagram hesap adresi.
-  ///
-  /// GEÇİCİ İÇERİK (#21): Gerçek Instagram bağlantısı geldiğinde güncellenecek
-  /// (hesap yoksa boş bırakılır).
-  static const String instagramUrl = 'https://example.com/instagram';
-
-  /// Kulübün WhatsApp davet / iletişim bağlantısı.
-  ///
-  /// GEÇİCİ İÇERİK (#21): Gerçek WhatsApp bağlantısı geldiğinde güncellenecek
-  /// (hesap yoksa boş bırakılır).
-  static const String whatsappUrl = 'https://example.com/whatsapp';
-
-  /// Kulübün YouTube kanal adresi.
-  ///
-  /// GEÇİCİ İÇERİK (#21): Gerçek YouTube bağlantısı geldiğinde güncellenecek
-  /// (hesap yoksa boş bırakılır).
-  static const String youtubeUrl = 'https://example.com/youtube';
-
-  /// Kulübün LinkedIn sayfa adresi.
-  ///
-  /// GEÇİCİ İÇERİK (#21): Gerçek LinkedIn bağlantısı geldiğinde güncellenecek
-  /// (hesap yoksa boş bırakılır).
-  static const String linkedinUrl = 'https://example.com/linkedin';
 }
 
 /// Görsel dosya yolları.

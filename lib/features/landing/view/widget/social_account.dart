@@ -1,6 +1,6 @@
-import 'package:gu_teknofest/core/constants/app_constants.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
+import 'package:tf_data/tf_data.dart';
 
 /// Sosyal medya bölümünde sabit sırada gösterilen kulüp hesapları.
 enum SocialAccount {
@@ -24,12 +24,12 @@ enum SocialAccount {
     SocialAccount.linkedin => TfIcons.linkedin,
   };
 
-  /// `AppConstants` içindeki varsayılan adres.
-  String get defaultUrl => switch (this) {
-    SocialAccount.instagram => AppConstants.instagramUrl,
-    SocialAccount.whatsapp => AppConstants.whatsappUrl,
-    SocialAccount.youtube => AppConstants.youtubeUrl,
-    SocialAccount.linkedin => AppConstants.linkedinUrl,
+  /// [info] içindeki bu hesaba karşılık gelen adres; tanımlı değilse `null`.
+  String? urlIn(ClubInfoModel info) => switch (this) {
+    SocialAccount.instagram => info.instagramUrl,
+    SocialAccount.whatsapp => info.whatsappUrl,
+    SocialAccount.youtube => info.youtubeUrl,
+    SocialAccount.linkedin => info.linkedinUrl,
   };
 
   /// İpucu ve ekran okuyucu etiketi (yeni sekme bilgisiyle).

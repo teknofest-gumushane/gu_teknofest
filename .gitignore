@@ -105,6 +105,7 @@ ui-debug.log*
 *service-account*.json
 *-firebase-adminsdk-*.json
 /emulator-data/
+firebase/emulator-data/
 
 # Cloud Functions (if added later)
 node_modules/

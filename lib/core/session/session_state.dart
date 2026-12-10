@@ -2,10 +2,13 @@ import 'package:equatable/equatable.dart';
 
 /// Oturum durumu.
 enum AuthStatus {
+  /// İlk oturum akışı henüz gelmedi.
+  unknown,
+
   /// Giriş yapılmamış (ziyaretçi).
   signedOut,
 
-  /// Yönetici girişi yapılmış.
+  /// Oturum açık (yönetici olup olmadığı [SessionState.isAdmin] alanındadır).
   signedIn,
 }
 
@@ -13,27 +16,47 @@ enum AuthStatus {
 /// ekranları bunu izler.
 final class SessionState extends Equatable {
   /// Oturum durumu oluşturur.
-  const SessionState({this.status = AuthStatus.signedOut, this.uid});
+  const SessionState({
+    this.status = AuthStatus.signedOut,
+    this.uid,
+    this.email,
+    this.isAdmin = false,
+  });
 
   /// Giriş durumu.
   final AuthStatus status;
 
-  /// Giriş yapan yöneticinin kimliği; giriş yoksa `null`.
+  /// Giriş yapan kullanıcının kimliği; giriş yoksa `null`.
   final String? uid;
 
-  /// Yönetici girişi var mı.
+  /// Giriş yapan kullanıcının e-posta adresi; giriş yoksa `null`.
+  final String? email;
+
+  /// Yönetici izin listesinde yer alıyor mu.
+  final bool isAdmin;
+
+  /// Oturum açık mı.
   bool get isSignedIn => status == AuthStatus.signedIn;
 
-  /// Verilen alanları değişmiş kopya; [clearUid] kimliği kaldırır.
+  /// Yönetici olarak oturum açık mı.
+  bool get isAdminSignedIn => isSignedIn && isAdmin;
+
+  /// Verilen alanları değişmiş kopya; [clearUid] / [clearEmail] ilgili alanı
+  /// `null` yapar.
   SessionState copyWith({
     AuthStatus? status,
     String? uid,
+    String? email,
+    bool? isAdmin,
     bool clearUid = false,
+    bool clearEmail = false,
   }) => SessionState(
     status: status ?? this.status,
     uid: clearUid ? null : (uid ?? this.uid),
+    email: clearEmail ? null : (email ?? this.email),
+    isAdmin: isAdmin ?? this.isAdmin,
   );
 
   @override
-  List<Object?> get props => [status, uid];
+  List<Object?> get props => [status, uid, email, isAdmin];
 }

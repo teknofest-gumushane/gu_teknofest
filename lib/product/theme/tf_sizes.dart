@@ -74,6 +74,9 @@ abstract final class TfSizes {
   /// Ekibimiz üye kartındaki avatar çapı.
   static const double memberAvatar = 96;
 
+  /// Yönetici giriş kartının en fazla genişliği.
+  static const double authCardMaxWidth = 440;
+
   /// Beyaz daire zeminli logoda görselin daireye oranı: kare görsel dairenin
   /// içine kırpılmadan sığar.
   static const double logoPlateContentFactor = 0.72;
