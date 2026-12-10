@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:gu_teknofest/core/constants/app_constants.dart';
+import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
 import 'package:gu_teknofest/features/landing/provider/team_state.dart';
 import 'package:gu_teknofest/features/landing/provider/team_view_model.dart';
 import 'package:gu_teknofest/features/landing/view/widget/member_card.dart';
@@ -24,15 +24,16 @@ class TeamSection extends ConsumerStatefulWidget {
   /// Ekibimiz bölümünü oluşturur.
   const TeamSection({
     required this.onJoin,
-    this.contactEmail = AppConstants.contactEmail,
+    this.contactEmail,
     super.key,
   });
 
   /// "Ekibe Katıl" butonu (başvuru formunu açar).
   final VoidCallback onJoin;
 
-  /// İletişim e-posta adresi; boşsa e-posta bağlantısı gizlenir.
-  final String contactEmail;
+  /// İletişim e-posta adresi; `null` ise kulüp bilgisinden okunur, boşsa
+  /// e-posta bağlantısı gizlenir.
+  final String? contactEmail;
 
   @override
   ConsumerState<TeamSection> createState() => _TeamSectionState();
@@ -53,7 +54,11 @@ class _TeamSectionState extends ConsumerState<TeamSection> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final state = ref.watch(teamViewModelProvider);
-    final trimmedEmail = widget.contactEmail.trim();
+    final rawEmail =
+        widget.contactEmail ??
+        ref.watch(clubInfoViewModelProvider).info?.contactEmail ??
+        '';
+    final trimmedEmail = rawEmail.trim();
     final mailUri = ExternalLinks.mail(trimmedEmail);
 
     return TfSectionFrame(

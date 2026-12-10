@@ -1,9 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:gu_teknofest/core/constants/app_constants.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
+import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/member_card.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
@@ -17,6 +18,7 @@ import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
+import '../../../fakes/fake_club_info_repository.dart';
 import '../../../fakes/fake_member_repository.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/tf_test_sizes.dart';
@@ -49,21 +51,38 @@ const FirestoreResult<List<MemberModel>> _failure = FirebaseFailure(
   FirestoreError.unavailable,
 );
 
+const _clubEmail = 'iletisim@example.com';
+const _clubInfoWithEmail = ClubInfoModel(contactEmail: _clubEmail);
+
 void main() {
   late AppLocalizations l10n;
   late FakeMemberRepository fake;
+  late FakeClubInfoRepository clubInfoFake;
 
   setUpAll(() async => l10n = await loadL10n());
 
   Future<void> registerDependencies(
-    FirestoreResult<List<MemberModel>> result,
-  ) async {
+    FirestoreResult<List<MemberModel>> result, {
+    FirestoreResult<ClubInfoModel> clubInfoResult = const FirebaseSuccess(
+      _clubInfoWithEmail,
+    ),
+  }) async {
     await ProjectDependency.reset();
     fake = FakeMemberRepository(result);
+    clubInfoFake = FakeClubInfoRepository(clubInfoResult);
     GetIt.I
       ..registerSingleton<MemberRepository>(fake)
+      ..registerSingleton<ClubInfoRepository>(clubInfoFake)
       ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
     addTearDown(ProjectDependency.reset);
+  }
+
+  Future<void> fetchClubInfo(WidgetTester tester) async {
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(TeamSection)),
+    );
+    await container.read(clubInfoViewModelProvider.notifier).fetch();
+    await tester.pumpAndSettle();
   }
 
   group('TeamSection', () {
@@ -124,15 +143,59 @@ void main() {
             );
           }
 
-          // Varsayılanla iletişim e-posta bağlantısı görünür.
+          // Kulüp bilgisinden iletişim e-posta bağlantısı görünür.
+          await fetchClubInfo(tester);
           final link = tester.widget<TfExternalLink>(
             find.byType(TfExternalLink),
           );
-          expect(link.label, AppConstants.contactEmail);
-          expect(find.text(AppConstants.contactEmail), findsOneWidget);
+          expect(link.label, _clubEmail);
+          expect(find.text(_clubEmail), findsOneWidget);
         } finally {
           semantics.dispose();
         }
+      },
+    );
+
+    testWidgets(
+      'kulüp bilgisinde contactEmail null veya boşsa e-posta bağlantısı '
+      'görünmez',
+      (tester) async {
+        await registerDependencies(
+          const FirebaseSuccess(_threeMembers),
+          clubInfoResult: const FirebaseSuccess(ClubInfoModel()),
+        );
+
+        await tester.pumpApp(
+          Scaffold(
+            body: SingleChildScrollView(child: TeamSection(onJoin: () {})),
+          ),
+        );
+        await fetchClubInfo(tester);
+
+        expect(find.byType(TfExternalLink), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'kulüp bilgisi okuma hatasında e-posta bağlantısı görünmez ve '
+      'yer kaplamaz',
+      (tester) async {
+        await registerDependencies(
+          const FirebaseSuccess(_threeMembers),
+          clubInfoResult: const FirebaseFailure(FirestoreError.unavailable),
+        );
+
+        await tester.pumpApp(
+          Scaffold(
+            body: SingleChildScrollView(child: TeamSection(onJoin: () {})),
+          ),
+        );
+        final heightBefore = tester.getSize(find.byType(TeamSection)).height;
+        await fetchClubInfo(tester);
+
+        expect(find.byType(TfExternalLink), findsNothing);
+        expect(find.byType(TfErrorState), findsNothing);
+        expect(tester.getSize(find.byType(TeamSection)).height, heightBefore);
       },
     );
 
@@ -172,24 +235,27 @@ void main() {
       expect(taps, 1);
     });
 
-    testWidgets('contactEmail verildiğinde e-posta bağlantısı görünür', (
-      tester,
-    ) async {
-      await registerDependencies(const FirebaseSuccess(_threeMembers));
-      const email = 'ornek@example.com';
+    testWidgets(
+      'contactEmail parametresi verildiğinde kulüp bilgisinin yerine kullanılır',
+      (tester) async {
+        await registerDependencies(const FirebaseSuccess(_threeMembers));
+        const email = 'ornek@example.com';
 
-      await tester.pumpApp(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: TeamSection(onJoin: () {}, contactEmail: email),
+        await tester.pumpApp(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: TeamSection(onJoin: () {}, contactEmail: email),
+            ),
           ),
-        ),
-      );
+        );
+        await fetchClubInfo(tester);
 
-      final link = tester.widget<TfExternalLink>(find.byType(TfExternalLink));
-      expect(link.label, email);
-      expect(find.text(email), findsOneWidget);
-    });
+        final link = tester.widget<TfExternalLink>(find.byType(TfExternalLink));
+        expect(link.label, email);
+        expect(find.text(email), findsOneWidget);
+        expect(find.text(_clubEmail), findsNothing);
+      },
+    );
 
     testWidgets(
       'hata durumunda teamErrorMessage, Tekrar dene ve Ekibe Katıl görünür',

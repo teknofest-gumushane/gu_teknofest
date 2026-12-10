@@ -194,6 +194,8 @@
   "@socialsOpenLinkedin": { "description": "Sosyal medya bölümündeki LinkedIn butonunun ipucu ve ekran okuyucu etiketi." },
   "socialsEmptyTitle": "Hesaplarımız yakında burada.",
   "@socialsEmptyTitle": { "description": "Sosyal medya bölümünde hiç geçerli adres yokken gösterilen boş durum başlığı." },
+  "socialsErrorMessage": "Sosyal medya hesapları yüklenemedi.",
+  "@socialsErrorMessage": { "description": "Sosyal medya bölümünde kulüp bilgisi okunamadığında gösterilen hata mesajı." },
 
   "comingSoonTitle": "Bu bölüm yakında gelecek",
   "comingSoonBody": "Ekibimiz bu bölüm üzerinde çalışıyor.",

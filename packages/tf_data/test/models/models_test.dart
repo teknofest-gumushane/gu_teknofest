@@ -75,18 +75,21 @@ void main() {
       expect(base, isNot(base.copyWith(clearLinkedinUrl: true)));
     });
 
-    test('assets/mock/club_info.json yeni alanlar olmadan okunur', () {
-      final json = readRepoJson('assets/mock/club_info.json');
+    test(
+      'assets/mock/club_info.json iletişim ve sosyal medya alanlarıyla okunur',
+      () {
+        final json = readRepoJson('assets/mock/club_info.json');
 
-      final model = ClubInfoModel.fromJson(json);
+        final model = ClubInfoModel.fromJson(json);
 
-      expect(model.memberCount, greaterThan(0));
-      expect(model.contactEmail, isNull);
-      expect(model.instagramUrl, isNull);
-      expect(model.whatsappUrl, isNull);
-      expect(model.youtubeUrl, isNull);
-      expect(model.linkedinUrl, isNull);
-    });
+        expect(model.memberCount, greaterThan(0));
+        expect(model.contactEmail, isNotEmpty);
+        expect(model.instagramUrl, isNotEmpty);
+        expect(model.whatsappUrl, isNotEmpty);
+        expect(model.youtubeUrl, isNotEmpty);
+        expect(model.linkedinUrl, isNotEmpty);
+      },
+    );
   });
 
   group('ProjectModel', () {
