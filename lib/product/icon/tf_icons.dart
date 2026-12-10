@@ -68,4 +68,10 @@ abstract final class TfIcons {
   static const TfIconData location = TfMaterialIconData(
     Icons.location_on_outlined,
   );
+  static const TfIconData visibility = TfMaterialIconData(
+    Icons.visibility_outlined,
+  );
+  static const TfIconData visibilityOff = TfMaterialIconData(
+    Icons.visibility_off_outlined,
+  );
 }

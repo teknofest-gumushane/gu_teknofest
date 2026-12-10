@@ -38,14 +38,14 @@ gu_teknofest/
 │   ├── fonts/                    Inter (400, 500, 600)
 │   ├── images/                   logo.png
 │   ├── icons/                    SVG ikonlar (ilk SVG ikonla birlikte oluşturulur)
-│   └── mock/                     club_info.json, projects.json, events.json, members.json, gallery.json
+│   └── mock/                     club_info.json, projects.json, events.json, members.json, gallery.json, admin_accounts.json
 ├── packages/tf_data/
 │   └── lib/
 │       ├── tf_data.dart          dışa açılan tek dosya
 │       └── src/
 │           ├── constants/        koleksiyon, alan, depolama yolu, limit, önbellek
 │           ├── core/             FirebaseResult, hata sözlükleri, sayfalama, önbellek, saat, soft delete
-│           ├── models/           club_info, project, event, event_image, member, gallery_item, join_application
+│           ├── models/           admin_session, club_info, project, event, event_image, member, gallery_item, join_application
 │           ├── repositories/     <alan>_repository (arayüz), mock_<alan>_repository, firebase_<alan>_repository
 │           ├── services/         firestore, auth, storage
 │           └── utils/            json_converters, retry_policy, login_throttle
@@ -67,14 +67,17 @@ gu_teknofest/
 │   │   ├── extension/            *_x.dart (güncel liste klasörde)
 │   │   ├── form/                 form_field_error.dart
 │   │   ├── mixin/                external_link_mixin, form_validation_mixin
-│   │   ├── navigation/           app_router.dart, not_found_view.dart, routes/app_routes.dart
+│   │   ├── navigation/           app_router.dart, admin_redirect.dart, deferred_route_view.dart, not_found_view.dart, routes/ (app_routes, admin_routes)
 │   │   └── widget/               tf_*.dart (ortak widget'lar; güncel liste klasörde)
 │   ├── features/
 │   │   ├── landing/
 │   │   │   ├── provider/         bölüm başına view_model + state (bölümler yazıldıkça)
 │   │   │   └── view/             landing_view.dart, landing_section_id.dart, mixin/, section/, widget/
-│   │   ├── auth/                 (sonraki tur)
-│   │   └── admin/                (sonraki tur; gecikmeli yüklenir)
+│   │   ├── auth/
+│   │   │   ├── provider/         admin_login_view_model.dart, admin_login_state.dart
+│   │   │   └── view/             admin_login_view.dart, mixin/admin_login_mixin.dart
+│   │   └── admin/
+│   │       └── dashboard/view/   admin_dashboard_view.dart (geçici, #65 değiştirir; gecikmeli yüklenir)
 │   └── l10n/                     app_tr.arb
 └── test/                         flutter_test_config.dart, helpers/, fakes/, core/, product/,
                                   features/, data/
@@ -135,8 +138,8 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 | Adres | Ekran | Durum |
 |---|---|---|
 | `/` | `LandingView` | var |
-| `/admin/login` | `AdminLoginView` | sonraki tur |
-| `/admin/…` | admin paneli (gecikmeli) | sonraki tur |
+| `/admin/login` | `AdminLoginView` (gecikmeli) | var |
+| `/admin` | `AdminDashboardView` (gecikmeli) | geçici ekran (#65) |
 | diğer | `NotFoundView` | var |
 
 ## 7. Arayüz fazından backend fazına

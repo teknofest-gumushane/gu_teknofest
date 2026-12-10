@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:gu_teknofest/core/session/session_state.dart';
+import 'package:gu_teknofest/core/session/session_view_model.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/navigation/app_router.dart';
@@ -27,11 +29,28 @@ class TfApp extends ConsumerStatefulWidget {
 }
 
 class _TfAppState extends ConsumerState<TfApp> {
-  late final GoRouter _router = AppRouter.create();
+  final ValueNotifier<SessionState> _session = ValueNotifier(
+    const SessionState(status: AuthStatus.unknown),
+  );
+  late final GoRouter _router;
+  ProviderSubscription<SessionState>? _sessionSub;
+
+  @override
+  void initState() {
+    super.initState();
+    _sessionSub = ref.listenManual<SessionState>(
+      sessionViewModelProvider,
+      (_, next) => _session.value = next,
+      fireImmediately: true,
+    );
+    _router = AppRouter.create(session: _session);
+  }
 
   @override
   void dispose() {
+    _sessionSub?.close();
     _router.dispose();
+    _session.dispose();
     super.dispose();
   }
 

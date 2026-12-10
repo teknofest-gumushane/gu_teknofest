@@ -38,3 +38,7 @@ Sosyal medya marka ikonları tek renkli (`24×24`) SVG olarak tutulur ve `TfIcon
 | `icons/linkedin.svg` | Simple Icons 13 ve önceki sürümlerindeki LinkedIn çizimi (sayılar iki haneye yuvarlanmış), proje sahibi onayıyla (#10, PR #44, #45). Marka kuralları: [LinkedIn Brand Guidelines](https://brand.linkedin.com/policies) | 2026-12 | LinkedIn marka kuralları: yalnızca LinkedIn Mavisi (`#0A66C2`), siyah (`#000000`) veya beyaz (`#FFFFFF`) olarak kullanılır; özel renklendirme yapılmaz. Sosyal medya ikon satırlarında beyaz `[in]` kullanımı izinlidir (`TfIconButton(filled: true)` ile `colors.onBrand` olarak çizilir). |
 
 Karar: `docs/decisions.md` D-30.
+
+## `mock/admin_accounts.json`
+
+Yalnızca `ENV=mock` test hesapları; gerçek şifre içermez (`#58`). `ENV=emulator` ve `ENV=prod` ortamlarında kullanılmaz.

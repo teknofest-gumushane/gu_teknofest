@@ -76,6 +76,39 @@ void main() {
     },
   );
 
+  test(
+    'admin_accounts.json okunur; yönetici ve yönetici olmayan hesap var',
+    () async {
+      final records = await source().readList(MockAuthRepository.defaultAsset);
+
+      expect(records, isNotEmpty);
+      final admin = records.firstWhere(
+        (record) => record['isAdmin'] == true,
+        orElse: () => fail('admin_accounts.json içinde yönetici hesabı yok'),
+      );
+      final nonAdmin = records.firstWhere(
+        (record) => record['isAdmin'] == false,
+        orElse: () =>
+            fail('admin_accounts.json içinde yönetici olmayan hesap yok'),
+      );
+
+      final repo = MockAuthRepository(source());
+      final adminResult = await repo.signIn(
+        email: admin['email']! as String,
+        password: admin['password']! as String,
+      );
+      final nonAdminResult = await repo.signIn(
+        email: nonAdmin['email']! as String,
+        password: nonAdmin['password']! as String,
+      );
+
+      expect(adminResult.isSuccess, isTrue);
+      expect(adminResult.dataOrNull!.isAdmin, isTrue);
+      expect(nonAdminResult.isSuccess, isTrue);
+      expect(nonAdminResult.dataOrNull!.isAdmin, isFalse);
+    },
+  );
+
   test('sahte veri referans siteden içerik taşımaz', () {
     for (final file in Directory('assets/mock').listSync().whereType<File>()) {
       final text = file.readAsStringSync().toLowerCase();

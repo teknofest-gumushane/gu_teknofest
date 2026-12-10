@@ -30,4 +30,10 @@ mixin ProjectDependencyMixin {
 
   /// Depolama yolu → indirilebilir görsel adresi çözücüsü (`D-29`).
   ImageUrlRepository get imageUrlRepository => GetIt.I<ImageUrlRepository>();
+
+  /// Yönetici oturum ve kimlik doğrulama repository'si.
+  AuthRepository get authRepository => GetIt.I<AuthRepository>();
+
+  /// Hatalı giriş denemesi kilidi.
+  LoginThrottle get loginThrottle => GetIt.I<LoginThrottle>();
 }
