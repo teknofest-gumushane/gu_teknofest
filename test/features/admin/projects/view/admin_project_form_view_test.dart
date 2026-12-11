@@ -186,7 +186,6 @@ void main() {
         expect(find.text('Otonom'), findsOneWidget);
         expect(find.byType(TfImageUploadField), findsOneWidget);
         expect(find.text(l10n.adminProjectFormImage), findsOneWidget);
-        expect(find.text(l10n.formImageUploadLater), findsNothing);
 
         final field = tester.widget<TfImageUploadField>(
           find.byType(TfImageUploadField),

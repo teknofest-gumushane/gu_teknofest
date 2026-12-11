@@ -1,11 +1,11 @@
 [
   {
     "id": "e01",
-    "name": "Örnek Etkinlik: Tanışma Toplantısı",
-    "description": "Sahte veridir. Yeni dönem planlarının ve proje fikirlerinin konuşulacağı tanışma buluşması.",
+    "name": "Yeni Dönem Tanışma Toplantısı",
+    "description": "Yeni üyelerle tanıştığımız, bu dönemin TEKNOFEST takımlarını ve proje fikirlerini konuştuğumuz açılış buluşması. Katılmak için ön kayıt gerekmez.",
     "eventTime": "2027-02-18T13:00:00Z",
-    "location": "Gümüşhane Üniversitesi",
-    "place": "Örnek Toplantı Salonu",
+    "location": "Gümüşhane Üniversitesi Bağlarbaşı Yerleşkesi",
+    "place": "Mühendislik Fakültesi Toplantı Salonu",
     "images": [],
     "isDeleted": false,
     "createdAt": "2026-11-01T09:00:00Z",
@@ -13,14 +13,15 @@
   },
   {
     "id": "e02",
-    "name": "Örnek Etkinlik: Proje Yazma Atölyesi",
-    "description": "Sahte veridir. Başvuru süreçleri ve proje metni yazımı üzerine uygulamalı atölye.",
+    "name": "Proje Yazma Atölyesi",
+    "description": "Yarışma başvurularında istenen proje özet ve ön tasarım raporlarının nasıl hazırlanacağını örneklerle çalıştığımız uygulamalı atölye.",
     "eventTime": "2026-10-22T11:00:00Z",
-    "location": "Gümüşhane Üniversitesi",
-    "place": "Örnek Konferans Salonu",
+    "location": "Gümüşhane Üniversitesi Bağlarbaşı Yerleşkesi",
+    "place": "Kütüphane Konferans Salonu",
     "images": [
-      { "path": "events/e02/20261022T120000Z_00000000000000a1.jpg", "title": "Örnek Görsel 1" },
-      { "path": "events/e02/20261022T120500Z_00000000000000a2.jpg", "title": "Örnek Görsel 2" }
+      { "path": "events/e02/20261022T120000Z_00000000000000a1.jpg", "title": "Takımlar rapor taslağı üzerinde çalışıyor" },
+      { "path": "events/e02/20261022T120500Z_00000000000000a2.jpg", "title": "Fikirler yapışkan notlarla planlandı" },
+      { "path": "events/e02/20261022T121000Z_00000000000000a3.jpg", "title": "Ön tasarım raporu yazımı" }
     ],
     "isDeleted": false,
     "createdAt": "2026-10-10T09:00:00Z",
@@ -28,24 +29,32 @@
   },
   {
     "id": "e03",
-    "name": "Örnek Etkinlik: Teknik Gezi",
-    "description": "Sahte veridir. Girişimcilik ekosistemini tanımak için yapılan saha ziyareti.",
+    "name": "Teknopark Teknik Gezisi",
+    "description": "Teknoparktaki Ar-Ge firmalarının üretim hatlarını ve laboratuvarlarını yerinde gördüğümüz, mühendislerle sohbet ettiğimiz teknik gezi.",
     "eventTime": "2026-09-30T07:00:00Z",
-    "location": "Örnek Teknopark",
+    "location": "Teknopark Yerleşkesi",
     "place": "",
-    "images": [],
+    "images": [
+      { "path": "events/e03/20260930T080000Z_00000000000000a4.jpg", "title": "Üretim hattındaki endüstriyel robot kol" },
+      { "path": "events/e03/20260930T080500Z_00000000000000a5.jpg", "title": "Ar-Ge laboratuvarı ziyareti" },
+      { "path": "events/e03/20260930T081000Z_00000000000000a6.jpg", "title": "CNC tezgâhında parça işleme" }
+    ],
     "isDeleted": false,
     "createdAt": "2026-09-15T09:00:00Z",
     "updatedAt": "2026-10-01T09:00:00Z"
   },
   {
     "id": "e04",
-    "name": "Örnek Etkinlik: Yarışma Bilgilendirme Sunumu",
-    "description": "Sahte veridir. Yarışma kategorilerinin ve takvimin anlatıldığı çevrim içi sunum.",
+    "name": "TEKNOFEST Yarışma Bilgilendirme Sunumu",
+    "description": "Bu yılın yarışma kategorilerini, başvuru takvimini ve takım kurma sürecini anlattığımız çevrim içi sunum. Kayıt bağlantısı kulüp duyurularında paylaşıldı.",
     "eventTime": "2026-09-12T17:00:00Z",
     "location": "Çevrim içi",
     "place": "",
-    "images": [],
+    "images": [
+      { "path": "events/e04/20260912T180000Z_00000000000000a7.jpg", "title": "Yarışma kategorilerinin anlatımı" },
+      { "path": "events/e04/20260912T180500Z_00000000000000a8.jpg", "title": "Roket yarışmasından bir fırlatma" },
+      { "path": "events/e04/20260912T181000Z_00000000000000a9.jpg", "title": "İnsansız hava aracı uçuş görevi" }
+    ],
     "isDeleted": false,
     "createdAt": "2026-09-01T09:00:00Z",
     "updatedAt": "2026-09-13T09:00:00Z"

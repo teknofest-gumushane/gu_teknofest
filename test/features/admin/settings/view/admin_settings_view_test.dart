@@ -160,7 +160,6 @@ void main() {
           expect(logoField.path, isNull);
           expect(logoField.label, l10n.adminSettingsLogo);
           expect(find.text(l10n.adminSettingsLogoHint), findsOneWidget);
-          expect(find.text(l10n.formImageUploadLater), findsNothing);
           expect(
             find.text(
               l10n.adminSettingsLastUpdated(

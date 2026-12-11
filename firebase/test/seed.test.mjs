@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, beforeEach, describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -8,8 +9,10 @@ import {
   ACCOUNTS_FILE,
   ADMINS_COLLECTION,
   CLUB_INFO_DOC_ID,
+  IMAGE_CONTENT_TYPES,
   SEED_FILES,
   seed,
+  storageBucketFor,
   TIMESTAMP_FIELDS,
   toFirestoreValue,
 } from '../seed/seed.mjs';
@@ -30,6 +33,25 @@ const PROJECT_ID = FIREBASERC.projects.default;
 const HOST = FIREBASE_JSON.emulators.firestore?.host ?? '127.0.0.1';
 const FIRESTORE_PORT = FIREBASE_JSON.emulators.firestore.port;
 const AUTH_PORT = FIREBASE_JSON.emulators.auth.port;
+const STORAGE_PORT = FIREBASE_JSON.emulators.storage.port;
+const STORAGE_BUCKET = storageBucketFor(PROJECT_ID);
+
+/** Geçici bir görsel klasörü kurar: iki görsel ve atlanması gereken bir nokta dosyası. */
+function makeImagesDir() {
+  const dir = mkdtempSync(path.join(tmpdir(), 'tf-seed-images-'));
+  mkdirSync(path.join(dir, 'projects', 'p01'), { recursive: true });
+  mkdirSync(path.join(dir, 'gallery', 'g01'), { recursive: true });
+  writeFileSync(
+    path.join(dir, 'projects', 'p01', '20261001T090001Z_00000000000000b1.jpg'),
+    Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]),
+  );
+  writeFileSync(
+    path.join(dir, 'gallery', 'g01', '20261001T100001Z_0000000000000001.png'),
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]),
+  );
+  writeFileSync(path.join(dir, '.DS_Store'), 'x');
+  return dir;
+}
 
 const OWNER_HEADERS = { Authorization: 'Bearer owner' };
 
@@ -201,6 +223,9 @@ describe('seed() güvenlik kilidi ve hata yolları', () => {
       { projectId: PROJECT_ID, host: HOST, firestorePort: 70000, authPort: AUTH_PORT, mockDir: MOCK_DIR },
       { projectId: PROJECT_ID, host: HOST, firestorePort: FIRESTORE_PORT, authPort: undefined, mockDir: MOCK_DIR },
       { projectId: PROJECT_ID, host: HOST, firestorePort: FIRESTORE_PORT, authPort: AUTH_PORT, mockDir: '' },
+      { projectId: PROJECT_ID, host: HOST, firestorePort: FIRESTORE_PORT, authPort: AUTH_PORT, mockDir: MOCK_DIR, imagesDir: '/tmp', storagePort: undefined, storageBucket: STORAGE_BUCKET },
+      { projectId: PROJECT_ID, host: HOST, firestorePort: FIRESTORE_PORT, authPort: AUTH_PORT, mockDir: MOCK_DIR, imagesDir: '/tmp', storagePort: STORAGE_PORT, storageBucket: 'gu-teknofest.appspot.com' },
+      { projectId: PROJECT_ID, host: HOST, firestorePort: FIRESTORE_PORT, authPort: AUTH_PORT, mockDir: MOCK_DIR, imagesDir: '', storagePort: STORAGE_PORT, storageBucket: STORAGE_BUCKET },
     ];
 
     for (const cfg of invalidConfigs) {
@@ -261,6 +286,76 @@ describe('seed() güvenlik kilidi ve hata yolları', () => {
         return err.message.includes('HTTP 500');
       },
     );
+  });
+
+  it('görselleri yerel Storage adresine multipart ve doğru içerik türüyle yükler; klasör yoksa notla geçer', async () => {
+    const imagesDir = makeImagesDir();
+    try {
+      const uploads = [];
+      const logs = [];
+      const fakeFetch = async (url, init) => {
+        if (String(url).includes(`:${STORAGE_PORT}/`)) {
+          uploads.push({ url: String(url), init });
+        }
+        return new Response('{}', { status: 200 });
+      };
+      const config = {
+        projectId: PROJECT_ID,
+        host: HOST,
+        firestorePort: FIRESTORE_PORT,
+        authPort: AUTH_PORT,
+        mockDir: MOCK_DIR,
+        storagePort: STORAGE_PORT,
+        storageBucket: STORAGE_BUCKET,
+        fetchImpl: fakeFetch,
+      };
+
+      const result = await seed({ ...config, imagesDir, log: (line) => logs.push(line) });
+
+      assert.equal(result.images, 2);
+      assert.equal(logs.includes('  görseller: 2 dosya'), true, logs.join('\n'));
+      const names = uploads.map(({ url }) => new URL(url).searchParams.get('name'));
+      assert.deepEqual(names, [
+        'gallery/g01/20261001T100001Z_0000000000000001.png',
+        'projects/p01/20261001T090001Z_00000000000000b1.jpg',
+      ]);
+      for (const { url, init } of uploads) {
+        assert.equal(
+          url.startsWith(`http://${HOST}:${STORAGE_PORT}/v0/b/${STORAGE_BUCKET}/o?`),
+          true,
+          url,
+        );
+        assert.equal(init.method, 'POST');
+        assert.equal(init.headers.Authorization, 'Bearer owner');
+        assert.match(init.headers['Content-Type'], /^multipart\/related; boundary=/);
+        const name = new URL(url).searchParams.get('name');
+        const contentType = IMAGE_CONTENT_TYPES[path.extname(name)];
+        assert.equal(
+          init.body.toString('latin1').includes(`"contentType":"${contentType}"`),
+          true,
+        );
+      }
+
+      const missingLogs = [];
+      const missing = await seed({
+        ...config,
+        imagesDir: path.join(imagesDir, 'yok'),
+        log: (line) => missingLogs.push(line),
+      });
+      assert.equal(missing.images, 0);
+      assert.equal(
+        missingLogs.some((line) => line.startsWith('  görseller: klasör yok')),
+        true,
+      );
+
+      writeFileSync(path.join(imagesDir, 'projects', 'p01', 'not.gif'), 'x');
+      await assert.rejects(
+        () => seed({ ...config, imagesDir, log: () => {} }),
+        (err) => err instanceof TypeError && err.message.includes('not.gif'),
+      );
+    } finally {
+      rmSync(imagesDir, { recursive: true, force: true });
+    }
   });
 });
 
@@ -342,7 +437,13 @@ describe('seed() emülatör bütünleşme testleri', () => {
     assert.equal(eventRes.status, 200);
     const eventDoc = await eventRes.json();
     assert.equal(typeof eventDoc.fields.eventTime?.timestampValue, 'string');
-    assert.equal(eventDoc.fields.images?.arrayValue?.values?.length, 2);
+    const expectedEvents = JSON.parse(
+      readFileSync(path.join(MOCK_DIR, 'events.json'), 'utf8'),
+    );
+    assert.equal(
+      eventDoc.fields.images?.arrayValue?.values?.length,
+      expectedEvents.find((event) => event.id === 'e02').images.length,
+    );
 
     // Başvuru tohumlanmaz
     const applications = await listCollectionDocs('applications');
@@ -470,7 +571,48 @@ describe('seed() emülatör bütünleşme testleri', () => {
   });
 });
 
-// ── 4. Dart FirestoreCollections iki yönlü parite ──────────────────────
+// ── 4. Storage emülatörüne görsel yükleme ──────────────────────────────
+
+describe('seed() Storage emülatörü', () => {
+  it('görselleri yollarıyla ve içerik türüyle yazar; ikinci çağrı üzerine yazar', async () => {
+    const imagesDir = makeImagesDir();
+    try {
+      const runSeed = () =>
+        seed({
+          projectId: PROJECT_ID,
+          host: HOST,
+          firestorePort: FIRESTORE_PORT,
+          authPort: AUTH_PORT,
+          mockDir: MOCK_DIR,
+          imagesDir,
+          storagePort: STORAGE_PORT,
+          storageBucket: STORAGE_BUCKET,
+          log: () => {},
+        });
+      assert.equal((await runSeed()).images, 2);
+      assert.equal((await runSeed()).images, 2);
+
+      for (const [name, contentType] of [
+        ['projects/p01/20261001T090001Z_00000000000000b1.jpg', 'image/jpeg'],
+        ['gallery/g01/20261001T100001Z_0000000000000001.png', 'image/png'],
+      ]) {
+        const res = await fetch(
+          `http://${HOST}:${STORAGE_PORT}/v0/b/${STORAGE_BUCKET}/o/${encodeURIComponent(name)}`,
+          { headers: OWNER_HEADERS },
+        );
+        assert.equal(res.status, 200, name);
+        const meta = await res.json();
+        assert.equal(meta.contentType, contentType, name);
+        assert.equal(Number(meta.size), 7, name);
+      }
+    } finally {
+      rmSync(imagesDir, { recursive: true, force: true });
+      await clearEmulators();
+    }
+  });
+});
+
+// ── 5. Dart FirestoreCollections iki yönlü parite ──────────────────────
 
 describe('SEED_FILES ↔ FirestoreCollections paritesi', () => {
   it('SEED_FILES ve CLUB_INFO_DOC_ID, firestore_collections.dart sabitleriyle iki yönlü aynıdır', () => {
@@ -511,5 +653,17 @@ describe('SEED_FILES ↔ FirestoreCollections paritesi', () => {
     assert.equal(SEED_FILES.events, constants.events);
     assert.equal(SEED_FILES.members, constants.members);
     assert.equal(SEED_FILES.gallery, constants.gallery);
+  });
+
+  it('storageBucketFor(), FirebaseConstants.emulatorStorageBucket ile aynıdır', () => {
+    const dartSource = readFileSync(
+      path.join(REPO_ROOT, 'lib', 'core', 'constants', 'firebase_constants.dart'),
+      'utf8',
+    );
+    const match = dartSource.match(
+      /static const String\s+emulatorStorageBucket\s*=\s*'([^']+)'\s*;/,
+    );
+    assert.notEqual(match, null);
+    assert.equal(STORAGE_BUCKET, match[1]);
   });
 });

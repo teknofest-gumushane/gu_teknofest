@@ -1,8 +1,8 @@
 [
   {
     "id": "g01",
-    "title": "Örnek Görsel 1",
-    "description": "Sahte veridir. Kulüp çalışmalarından bir kare için yer tutucu.",
+    "title": "Robot kontrol kartı",
+    "description": "Çizgi izleyen robot için mikrodenetleyici kartı ve sensör bağlantıları.",
     "imagePath": "gallery/g01/20261001T100001Z_0000000000000001.jpg",
     "displayOrder": 1,
     "isDeleted": false,
@@ -11,8 +11,8 @@
   },
   {
     "id": "g02",
-    "title": "Örnek Görsel 2",
-    "description": "Sahte veridir. Kulüp çalışmalarından bir kare için yer tutucu.",
+    "title": "Devre kartı lehimleme",
+    "description": "Elektronik atölyesinde motor sürücü kartının lehimlenmesi.",
     "imagePath": "gallery/g02/20261001T100002Z_0000000000000002.jpg",
     "displayOrder": 2,
     "isDeleted": false,
@@ -21,8 +21,8 @@
   },
   {
     "id": "g03",
-    "title": "Örnek Görsel 3",
-    "description": "Sahte veridir. Kulüp çalışmalarından bir kare için yer tutucu.",
+    "title": "3B yazıcıda parça üretimi",
+    "description": "Otonom aracın sensör tutucusu 3B yazıcıda basılıyor.",
     "imagePath": "gallery/g03/20261001T100003Z_0000000000000003.jpg",
     "displayOrder": 3,
     "isDeleted": false,
@@ -31,8 +31,8 @@
   },
   {
     "id": "g04",
-    "title": "Örnek Görsel 4",
-    "description": "Sahte veridir. Kulüp çalışmalarından bir kare için yer tutucu.",
+    "title": "İnsansız hava aracı",
+    "description": "Uçuş testine hazırlanan dört rotorlu İHA.",
     "imagePath": "gallery/g04/20261001T100004Z_0000000000000004.jpg",
     "displayOrder": 4,
     "isDeleted": false,
@@ -41,8 +41,8 @@
   },
   {
     "id": "g05",
-    "title": "Örnek Görsel 5",
-    "description": "Sahte veridir. Kulüp çalışmalarından bir kare için yer tutucu.",
+    "title": "Robot yarışması",
+    "description": "Bir robotik yarışmasında sahaya çıkan mobil robot.",
     "imagePath": "gallery/g05/20261001T100005Z_0000000000000005.jpg",
     "displayOrder": 5,
     "isDeleted": false,
@@ -51,8 +51,8 @@
   },
   {
     "id": "g06",
-    "title": "Örnek Görsel 6",
-    "description": "Sahte veridir. Kulüp çalışmalarından bir kare için yer tutucu.",
+    "title": "Elektronik test tezgâhı",
+    "description": "Osiloskop ve multimetre ile devre ölçümleri.",
     "imagePath": "gallery/g06/20261001T100006Z_0000000000000006.jpg",
     "displayOrder": 6,
     "isDeleted": false,

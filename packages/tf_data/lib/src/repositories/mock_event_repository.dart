@@ -5,6 +5,7 @@ import 'package:tf_data/src/models/event_model.dart';
 import 'package:tf_data/src/repositories/event_repository.dart';
 import 'package:tf_data/src/repositories/mock_collection.dart';
 import 'package:tf_data/src/repositories/mock_data_source.dart';
+import 'package:tf_data/src/repositories/repository_helpers.dart';
 
 /// [EventRepository]'nin sahte uygulaması: `events.json` okur, yazmalar bellekte
 /// kalır.
@@ -67,6 +68,21 @@ final class MockEventRepository implements EventRepository {
     return saved == null
         ? const FirebaseFailure(FirestoreError.notFound)
         : FirebaseSuccess(saved);
+  }
+
+  @override
+  String newEventId() => _items.newId();
+
+  @override
+  Future<FirestoreResult<EventModel>> createEvent(EventModel item) async {
+    if (RepositoryHelpers.rejectInvalidIds<EventModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final created = await _items.create(item);
+    return created == null
+        ? const FirebaseFailure(FirestoreError.alreadyExists)
+        : FirebaseSuccess(created);
   }
 
   @override
