@@ -88,6 +88,19 @@ devam eder). `mock` ve `emulator` kiplerinde bu dosya okunmaz.
   Firebase konsolundan eklenir; KVKK aydınlatma metni yer tutucu olduğu sürece canlıda
   `clubInfo/main.isApplicationOpen` `false` tutulur (D-41).
 
+### Üye fotoğrafı silme talebi (KVKK)
+
+Admin panelinde üye fotoğrafı yalnızca "üyenin açık rızası alındı" kutusu işaretliyken seçilir; onay
+saklanmaz. "Görseli kaldır" fotoğrafı sitede gizler (`imagePath: null`), dosya Storage'da kalır.
+Uygulama kodunda dosya silme yoktur (D-10, D-47); bu yüzden üye fotoğraf dosyasının da silinmesini
+isterse tek yol elle silmedir:
+
+1. Talep proje sahibine iletilir (üyenin adı ve üye kimliği; kimlik admin panelindeki düzenleme
+   adresinde, `/admin/members/<üye kimliği>/edit`).
+2. Önce admin panelinde üyenin fotoğrafı kaldırılıp kaydedilir; böylece sitede kırık görsel kalmaz.
+3. Proje sahibi Firebase konsolu → Storage → `members/<üye kimliği>/` altındaki dosyaları siler.
+4. Silmeyi kimin yaptığı ve tarih kulüp kaydına geçer.
+
 ## Akış: issue → dal → PR
 
 Her iş bir issue ile başlar, kendi dalında yürür ve bir PR ile `main`'e girer.

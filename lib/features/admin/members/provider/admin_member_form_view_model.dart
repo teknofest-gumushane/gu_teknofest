@@ -15,12 +15,20 @@ final class AdminMemberFormViewModel extends _$AdminMemberFormViewModel
   @override
   AdminMemberFormState build() => const AdminMemberFormState();
 
+  /// `fetchMembers(includeInactive: true)` okur; [id] doluysa canlı listeden
+  /// kaydı bulur (yoksa `isNotFound`) ve `draftId` / `imagePath` alanlarını
+  /// kayıttan kurar; boşsa `suggestedOrder` değerini hesaplar.
+  ///
+  /// Eklemede `draftId` boşsa okumadan önce `newMemberId()` ile ayrılır;
+  /// yeniden denemede değişmez (D-46).
   Future<void> load({String? id}) async {
     if (state.isLoading) return;
+    final allocateDraft = id == null && state.draftId.isEmpty;
     state = state.copyWith(
       isLoading: true,
       isLoadError: false,
       isNotFound: false,
+      draftId: allocateDraft ? memberRepository.newMemberId() : null,
     );
     final result = await memberRepository.fetchMembers(includeInactive: true);
     if (!ref.mounted) return;
@@ -43,8 +51,27 @@ final class AdminMemberFormViewModel extends _$AdminMemberFormViewModel
           state = state.copyWith(isLoading: false, isNotFound: true);
           return;
         }
-        state = state.copyWith(isLoading: false, original: match);
+        state = state.copyWith(
+          isLoading: false,
+          original: match,
+          draftId: match.id,
+          imagePath: match.imagePath,
+          clearImagePath: match.imagePath == null,
+        );
     }
+  }
+
+  /// Formdaki profil fotoğrafını değiştirir; `null` kaldırır (dosya
+  /// Storage'da kalır, D-10).
+  void setImagePath(String? path) {
+    if (state.imagePath == path) return;
+    state = state.copyWith(imagePath: path, clearImagePath: path == null);
+  }
+
+  /// "Üyenin açık rızası alındı" kutusunu değiştirir; değer kayda yazılmaz.
+  void setPhotoConsent(bool value) {
+    if (state.photoConsent == value) return;
+    state = state.copyWith(photoConsent: value);
   }
 
   Future<void> save({
@@ -94,23 +121,33 @@ final class AdminMemberFormViewModel extends _$AdminMemberFormViewModel
     state = state.copyWith(errors: const {}, isSaving: true, isError: false);
     final trimmedDescription = description.trim();
     final original = state.original;
-    final item = original == null
-        ? MemberModel(
-            name: name.trim(),
-            title: title.trim(),
-            description: trimmedDescription.isEmpty ? null : trimmedDescription,
-            displayOrder: parsedOrder,
-            isActive: isActive,
+    final imagePath = state.imagePath;
+    final result = original == null
+        ? await memberRepository.createMember(
+            MemberModel(
+              id: state.draftId,
+              name: name.trim(),
+              title: title.trim(),
+              description: trimmedDescription.isEmpty
+                  ? null
+                  : trimmedDescription,
+              imagePath: imagePath,
+              displayOrder: parsedOrder,
+              isActive: isActive,
+            ),
           )
-        : original.copyWith(
-            name: name.trim(),
-            title: title.trim(),
-            description: trimmedDescription,
-            clearDescription: trimmedDescription.isEmpty,
-            displayOrder: parsedOrder,
-            isActive: isActive,
+        : await memberRepository.saveMember(
+            original.copyWith(
+              name: name.trim(),
+              title: title.trim(),
+              description: trimmedDescription,
+              clearDescription: trimmedDescription.isEmpty,
+              imagePath: imagePath,
+              clearImagePath: imagePath == null,
+              displayOrder: parsedOrder,
+              isActive: isActive,
+            ),
           );
-    final result = await memberRepository.saveMember(item);
     if (!ref.mounted) return;
     state = switch (result) {
       FirebaseSuccess(:final data) => state.copyWith(

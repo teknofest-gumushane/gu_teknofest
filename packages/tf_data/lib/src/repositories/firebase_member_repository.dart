@@ -103,6 +103,31 @@ final class FirebaseMemberRepository implements MemberRepository {
   }
 
   @override
+  String newMemberId() => _firestore.newId(FirestoreCollections.members);
+
+  @override
+  Future<FirestoreResult<MemberModel>> createMember(MemberModel item) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      return const FirebaseFailure(FirestoreError.unauthenticated);
+    }
+    if (RepositoryHelpers.rejectInvalidIds<MemberModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final ref = _firestore.doc(FirestoreCollections.members, item.id);
+    final result = await _firestore.set(
+      ref,
+      FirestorePayloads.create(item.toJson(), createdBy: uid),
+    );
+    return switch (result) {
+      FirebaseSuccess() => FirebaseSuccess(item.copyWith(createdBy: uid)),
+      FirebaseFailure(:final error, :final message, :final detail) =>
+        FirebaseFailure(error, message: message, detail: detail),
+    };
+  }
+
+  @override
   Future<FirestoreResult<void>> softDeleteMember(String id) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) {

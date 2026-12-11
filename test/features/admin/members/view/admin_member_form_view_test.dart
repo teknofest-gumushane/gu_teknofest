@@ -11,9 +11,12 @@ import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/navigation/app_router.dart';
 import 'package:gu_teknofest/product/navigation/routes/admin_routes.dart';
 import 'package:gu_teknofest/product/navigation/routes/app_routes.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
+import 'package:gu_teknofest/product/widget/tf_checkbox.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_switch.dart';
@@ -21,6 +24,8 @@ import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
+import '../../../../fakes/fake_image_file_picker.dart';
+import '../../../../fakes/fake_image_upload_repository.dart';
 import '../../../../fakes/fake_member_repository.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/tf_test_sizes.dart';
@@ -45,6 +50,8 @@ Finder _fieldByLabel(String label) => find.descendant(
 void main() {
   late AppLocalizations l10n;
   late FakeMemberRepository fake;
+  late FakeImageFilePicker picker;
+  late FakeImageUploadRepository upload;
 
   setUpAll(() async {
     await preloadAdminRoutes();
@@ -56,7 +63,25 @@ void main() {
     fake = FakeMemberRepository(const FirebaseSuccess(_members));
     await GetIt.I.unregister<MemberRepository>();
     GetIt.I.registerSingleton<MemberRepository>(fake);
+    picker = FakeImageFilePicker(image: samplePng());
+    await registerFakeImageFilePicker(picker);
+    upload = FakeImageUploadRepository();
+    await GetIt.I.unregister<ImageUploadRepository>();
+    GetIt.I.registerSingleton<ImageUploadRepository>(upload);
   });
+
+  TfButton buttonOf(WidgetTester tester, String label) =>
+      tester.widget<TfButton>(find.widgetWithText(TfButton, label));
+
+  bool consentValue(WidgetTester tester) =>
+      tester.widget<TfCheckbox>(find.byType(TfCheckbox)).value;
+
+  Future<void> checkConsent(WidgetTester tester) async {
+    final label = find.text(l10n.adminMemberFormPhotoConsent);
+    await tester.ensureVisible(label);
+    await tester.tap(label);
+    await tester.pump();
+  }
 
   String fieldText(WidgetTester tester, String label) =>
       tester.widget<TextField>(_fieldByLabel(label)).controller!.text;
@@ -171,6 +196,13 @@ void main() {
       );
       expect(preview.path, 'members/m1/foto.jpg');
       expect(preview.aspectRatio, 1);
+      final field = tester.widget<TfImageUploadField>(
+        find.byType(TfImageUploadField),
+      );
+      expect(field.owner, const ImageOwner.member('m1'));
+      expect(field.circular, isTrue);
+      expect(field.allowRemove, isTrue);
+      expect(consentValue(tester), isFalse);
     });
 
     testWidgets('pasif üyede anahtar kapalı başlar, önizleme yok', (
@@ -194,6 +226,7 @@ void main() {
 
       expect(find.text(l10n.formErrorRequired), findsOneWidget);
       expect(fake.savedItems, isEmpty);
+      expect(fake.createdItems, isEmpty);
       final nameField = tester.widget<TfTextField>(
         find.byWidgetPredicate(
           (w) => w is TfTextField && w.label == l10n.adminMemberFormName,
@@ -208,8 +241,8 @@ void main() {
     });
 
     testWidgets(
-      'geçerli kaydet savedItems yazar, listeye döner, listeyi yeniden okur '
-      've Kaydedildi gösterir',
+      'geçerli kaydet createMember ile draftId kimliğinde yazar, listeye '
+      'döner, listeyi yeniden okur ve Kaydedildi gösterir',
       (tester) async {
         final router = await pumpRoute(
           tester,
@@ -228,7 +261,9 @@ void main() {
         await tapButton(tester, l10n.commonSave);
         await tester.pumpAndSettle();
 
-        final sent = fake.savedItems.single;
+        final sent = fake.createdItems.single;
+        expect(sent.id, fake.nextId);
+        expect(fake.savedItems, isEmpty);
         expect(sent.name, 'Yeni Üye');
         expect(sent.title, 'Yazılım ekibi');
         expect(sent.displayOrder, 4);
@@ -243,7 +278,7 @@ void main() {
     testWidgets('kayıt hatasında sayfada kalınır ve değerler korunur', (
       tester,
     ) async {
-      fake.saveResult = const FirebaseFailure(FirestoreError.unavailable);
+      fake.createResult = const FirebaseFailure(FirestoreError.unavailable);
       final router = await pumpRoute(tester, '${AppPaths.admin}/members/new');
 
       await tester.enterText(
@@ -268,8 +303,195 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(fake.savedItems, isEmpty);
+      expect(fake.createdItems, isEmpty);
       expect(currentPath(router), '${AppPaths.admin}/members');
       expect(find.byType(AdminMembersView), findsOneWidget);
+    });
+  });
+
+  group('AdminMemberFormView · profil fotoğrafı', () {
+    testWidgets('kutu boşken seçme butonu devre dışı ve ipucu görünür', (
+      tester,
+    ) async {
+      await tester.pumpApp(const Scaffold(body: AdminMemberFormView()));
+
+      expect(consentValue(tester), isFalse);
+      expect(buttonOf(tester, l10n.imageUploadPick).onPressed, isNull);
+      expect(find.text(l10n.adminMemberFormPhotoConsentHint), findsOneWidget);
+      expect(find.text(l10n.adminMemberFormPhoto), findsOneWidget);
+    });
+
+    testWidgets('kutu işaretlenince seçme butonu etkin, ipucu kalkar', (
+      tester,
+    ) async {
+      await tester.pumpApp(const Scaffold(body: AdminMemberFormView()));
+
+      await checkConsent(tester);
+
+      expect(consentValue(tester), isTrue);
+      expect(buttonOf(tester, l10n.imageUploadPick).onPressed, isNotNull);
+      expect(find.text(l10n.adminMemberFormPhotoConsentHint), findsNothing);
+    });
+
+    testWidgets('seçilen fotoğraf draftId klasörüne yüklenir, önizleme daire', (
+      tester,
+    ) async {
+      await tester.pumpApp(const Scaffold(body: AdminMemberFormView()));
+      expect(find.byType(TfNetworkImage), findsNothing);
+
+      await checkConsent(tester);
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pumpAndSettle();
+
+      final owner = ImageOwner.member(fake.nextId);
+      expect(picker.pickCount, 1);
+      expect(upload.calls.single.owner, owner);
+      final preview = tester.widget<TfNetworkImage>(
+        find.byType(TfNetworkImage),
+      );
+      expect(
+        preview.path,
+        owner.pathFor(FakeImageUploadRepository.defaultFileName),
+      );
+      expect(
+        tester.getSize(find.byType(TfNetworkImage)),
+        const Size.square(TfSizes.memberAvatar),
+      );
+    });
+
+    testWidgets('yeni üye fotoğrafla kaydedilince kayıt aynı kimlikte', (
+      tester,
+    ) async {
+      await pumpRoute(tester, '${AppPaths.admin}/members/new');
+
+      await checkConsent(tester);
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        _fieldByLabel(l10n.adminMemberFormName),
+        'Yeni Üye',
+      );
+      await tapButton(tester, l10n.commonSave);
+      await tester.pumpAndSettle();
+
+      final sent = fake.createdItems.single;
+      expect(sent.id, fake.nextId);
+      expect(
+        sent.imagePath,
+        ImageOwner.member(
+          fake.nextId,
+        ).pathFor(FakeImageUploadRepository.defaultFileName),
+      );
+    });
+
+    testWidgets(
+      'kaldır onaysız da çalışır, bildirim gösterir; kayıtta yol null',
+      (tester) async {
+        await pumpRoute(tester, '${AppPaths.admin}/members/m1/edit');
+        expect(consentValue(tester), isFalse);
+        expect(buttonOf(tester, l10n.imageUploadChange).onPressed, isNull);
+        expect(buttonOf(tester, l10n.imageUploadRemove).onPressed, isNotNull);
+
+        await tester.ensureVisible(find.text(l10n.imageUploadRemove));
+        await tester.tap(find.text(l10n.imageUploadRemove));
+        await tester.pump();
+
+        expect(
+          find.text(l10n.adminMemberFormPhotoRemovedNote),
+          findsOneWidget,
+        );
+        expect(find.byType(TfNetworkImage), findsNothing);
+        expect(find.text(l10n.imageUploadEmpty), findsOneWidget);
+        expect(upload.calls, isEmpty);
+
+        // Bildirim Kaydet'in üstünü örtmesin.
+        ScaffoldMessenger.of(
+          tester.element(find.byType(AdminMemberFormView)),
+        ).hideCurrentSnackBar();
+        await tester.pumpAndSettle();
+        await tapButton(tester, l10n.commonSave);
+        await tester.pumpAndSettle();
+
+        final sent = fake.savedItems.single;
+        expect(sent.id, 'm1');
+        expect(sent.imagePath, isNull);
+      },
+    );
+
+    testWidgets('yükleme sürerken Kaydet devre dışı', (tester) async {
+      final completer = Completer<StorageResult<String>>();
+      upload.pending = completer;
+      await tester.pumpApp(const Scaffold(body: AdminMemberFormView()));
+      expect(buttonOf(tester, l10n.commonSave).onPressed, isNotNull);
+
+      await checkConsent(tester);
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pump();
+      expect(buttonOf(tester, l10n.commonSave).onPressed, isNull);
+
+      completer.complete(
+        FirebaseSuccess(
+          ImageOwner.member(
+            fake.nextId,
+          ).pathFor(FakeImageUploadRepository.defaultFileName),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(buttonOf(tester, l10n.commonSave).onPressed, isNotNull);
+    });
+
+    testWidgets('onay kutusu Tab ile odaklanır, Space ile işaretlenir; '
+        'ardından seçme butonu gelir', (tester) async {
+      await tester.pumpApp(const Scaffold(body: AdminMemberFormView()));
+
+      bool isFocusedWithin(Finder finder) {
+        final focused = primaryFocus?.context;
+        if (focused == null) return false;
+        final target = tester.element(finder);
+        if (focused == target) return true;
+        var found = false;
+        focused.visitAncestorElements((ancestor) {
+          if (ancestor == target) {
+            found = true;
+            return false;
+          }
+          return true;
+        });
+        return found;
+      }
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(isFocusedWithin(find.byType(TfCheckbox)), isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(consentValue(tester), isTrue);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(
+        isFocusedWithin(find.widgetWithText(TfButton, l10n.imageUploadPick)),
+        isTrue,
+      );
+    });
+
+    testWidgets('form yeniden açılınca onay kutusu boş başlar', (
+      tester,
+    ) async {
+      final router = await pumpRoute(
+        tester,
+        '${AppPaths.admin}/members/m1/edit',
+      );
+      await checkConsent(tester);
+      expect(consentValue(tester), isTrue);
+
+      await tapButton(tester, l10n.commonCancel);
+      await tester.pumpAndSettle();
+      router.go('${AppPaths.admin}/members/m1/edit');
+      await tester.pumpAndSettle();
+
+      expect(consentValue(tester), isFalse);
     });
   });
 

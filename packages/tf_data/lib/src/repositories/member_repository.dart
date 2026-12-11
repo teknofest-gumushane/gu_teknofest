@@ -15,6 +15,14 @@ abstract interface class MemberRepository {
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<MemberModel>> saveMember(MemberModel item);
 
+  /// Yeni üye için belge kimliği ayırır; hiçbir şey yazılmaz. Profil
+  /// fotoğrafı kayıt oluşturulmadan önce bu kimliğin klasörüne yüklenir (D-46).
+  String newMemberId();
+
+  /// [item]'ı kendi kimliğiyle oluşturur (kimlik [newMemberId]'den gelir).
+  /// Boş ya da geçersiz kimlik → `FirestoreError.invalidArgument`.
+  Future<FirestoreResult<MemberModel>> createMember(MemberModel item);
+
   /// Kaydı silinmiş olarak işaretler.
   Future<FirestoreResult<void>> softDeleteMember(String id);
 

@@ -33,6 +33,7 @@ class TfImageUploadField extends ConsumerStatefulWidget {
     this.circular = false,
     this.allowRemove = false,
     this.enabled = true,
+    this.pickEnabled = true,
     super.key,
   });
 
@@ -62,6 +63,11 @@ class TfImageUploadField extends ConsumerStatefulWidget {
 
   /// `false` ise düğmeler devre dışıdır.
   final bool enabled;
+
+  /// `false` ise yalnız "Görsel seç / değiştir" devre dışıdır; "Görseli
+  /// kaldır" [enabled]'a bağlı kalır (üye fotoğrafında açık rıza onayı,
+  /// D-47).
+  final bool pickEnabled;
 
   @override
   ConsumerState<TfImageUploadField> createState() => _TfImageUploadFieldState();
@@ -115,7 +121,7 @@ class _TfImageUploadFieldState extends ConsumerState<TfImageUploadField> {
                 variant: TfButtonVariant.secondary,
                 icon: TfIcons.addPhoto,
                 isLoading: state.isUploading,
-                onPressed: canAct ? _pickAndUpload : null,
+                onPressed: canAct && widget.pickEnabled ? _pickAndUpload : null,
               ),
               if (widget.allowRemove && hasImage)
                 TfButton(

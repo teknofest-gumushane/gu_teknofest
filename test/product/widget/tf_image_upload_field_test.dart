@@ -48,6 +48,7 @@ void main() {
     ValueChanged<String?>? onChanged,
     bool allowRemove = false,
     bool enabled = true,
+    bool pickEnabled = true,
     bool circular = false,
   }) => TfImageUploadField(
     owner: _owner,
@@ -57,6 +58,7 @@ void main() {
     onChanged: onChanged ?? (_) {},
     allowRemove: allowRemove,
     enabled: enabled,
+    pickEnabled: pickEnabled,
     circular: circular,
   );
 
@@ -160,6 +162,31 @@ void main() {
 
     expect(_button(tester, l10n.imageUploadChange).onPressed, isNull);
     expect(_button(tester, l10n.imageUploadRemove).onPressed, isNull);
+  });
+
+  testWidgets('pickEnabled: false → yalnız seçme devre dışı, kaldırma açık', (
+    tester,
+  ) async {
+    final changes = <String?>[];
+    await tester.pumpApp(
+      _wrap(
+        field(
+          path: _path,
+          allowRemove: true,
+          pickEnabled: false,
+          onChanged: changes.add,
+        ),
+      ),
+    );
+
+    expect(_button(tester, l10n.imageUploadChange).onPressed, isNull);
+    expect(_button(tester, l10n.imageUploadRemove).onPressed, isNotNull);
+
+    await tester.tap(find.text(l10n.imageUploadRemove));
+    await tester.pumpAndSettle();
+
+    expect(changes, [null]);
+    expect(picker.pickCount, 0);
   });
 
   testWidgets('Tab ile iki butona sırayla odaklanılır', (tester) async {

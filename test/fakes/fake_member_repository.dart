@@ -33,6 +33,19 @@ final class FakeMemberRepository implements MemberRepository {
   /// [saveMember] ile kaydedilmek istenen öğeler (çağrı sırasıyla).
   final List<MemberModel> savedItems = [];
 
+  /// [newMemberId] çağrılarının döneceği kimlik.
+  String nextId = 'uye-taslak';
+
+  /// [newMemberId] çağrı sayısı.
+  int newIdCount = 0;
+
+  /// Bir sonraki [createMember] çağrısının döneceği sonuç; `null` ise gelen
+  /// öğeyi başarıyla döner.
+  FirestoreResult<MemberModel>? createResult;
+
+  /// [createMember] ile gönderilen tüm kayıtlar.
+  final List<MemberModel> createdItems = [];
+
   /// [softDeleteMember] çağrılarının döneceği sonuç.
   FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
 
@@ -70,6 +83,18 @@ final class FakeMemberRepository implements MemberRepository {
     savedItems.add(item);
     return saveResult ??
         FirebaseSuccess(item.id.isEmpty ? item.copyWith(id: 'uye-test') : item);
+  }
+
+  @override
+  String newMemberId() {
+    newIdCount++;
+    return nextId;
+  }
+
+  @override
+  Future<FirestoreResult<MemberModel>> createMember(MemberModel item) async {
+    createdItems.add(item);
+    return createResult ?? FirebaseSuccess(item);
   }
 
   @override
