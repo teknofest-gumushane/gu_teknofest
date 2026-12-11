@@ -7,7 +7,7 @@
   },
   "scripts": {
     "seed": "node seed/seed.mjs",
-    "test": "firebase emulators:exec --only firestore,auth --project demo-gu-teknofest \"node --test --test-concurrency=1 test/*.test.mjs\""
+    "test": "firebase emulators:exec --only firestore,auth,storage --project demo-gu-teknofest \"node --test --test-concurrency=1 test/*.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^5.0.2",
