@@ -6,4 +6,7 @@ abstract final class AppDurations {
 
   /// Kısa işlem bildirimlerinin ekranda kalma süresi.
   static const Duration snackBar = Duration(seconds: 4);
+
+  /// Etkinlik tarih seçicisinin bugünden geriye/ileri izin verilen aralığı.
+  static const Duration eventPickerRange = Duration(days: 3650);
 }

@@ -5,7 +5,20 @@ import 'package:tf_data/tf_data.dart';
 ///
 /// Cihazın saat diliminden bağımsız çalışır: önce UTC'ye çevirir, sonra
 /// [Limits.istanbulUtcOffset] ekler.
-extension TfDateTimeX on DateTime {
+abstract final class TfDateTimeX {
+  /// İstanbul duvar saatini UTC anına çevirir.
+  static DateTime istanbulToUtc(
+    int year,
+    int month,
+    int day, [
+    int hour = 0,
+    int minute = 0,
+  ]) => DateTime.utc(year, month, day, hour, minute).subtract(
+    Limits.istanbulUtcOffset,
+  );
+}
+
+extension TfDateTimeFormattingX on DateTime {
   /// Türkiye saatindeki (UTC+3) duvar saati alanlarını taşıyan [DateTime].
   ///
   /// Yalnızca takvim ve saat biçimlendirmesi ([trLongDate], [trTime]) içindir;

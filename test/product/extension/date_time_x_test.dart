@@ -37,5 +37,12 @@ void main() {
       expect(local.trLongDate, '18 Şubat 2027');
       expect(local.trTime, '16:00');
     });
+
+    test('İstanbul duvar saatini UTC anına çevirir', () {
+      final value = TfDateTimeX.istanbulToUtc(2026, 12, 1, 18, 30);
+      expect(value, DateTime.utc(2026, 12, 1, 15, 30));
+      expect(value.inIstanbul.hour, 18);
+      expect(value.inIstanbul.minute, 30);
+    });
   });
 }

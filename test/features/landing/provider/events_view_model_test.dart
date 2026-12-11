@@ -184,10 +184,13 @@ void main() {
   });
 
   group('FakeEventRepository', () {
-    test('yazma ve silme metotları desteklenmez', () {
-      expect(() => fake.saveEvent(upcomingNear), throwsUnimplementedError);
-      expect(() => fake.softDeleteEvent('u1'), throwsUnimplementedError);
-      expect(() => fake.restoreEvent('u1'), throwsUnimplementedError);
+    test('yazma ve soft delete metotları sonuç ve kayıt tutar', () async {
+      final saved = await fake.saveEvent(upcomingNear);
+      expect(saved.isSuccess, isTrue);
+      await fake.softDeleteEvent('u1');
+      await fake.restoreEvent('u1');
+      expect(fake.softDeletedIds, ['u1']);
+      expect(fake.restoredIds, ['u1']);
     });
   });
 }
