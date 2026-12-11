@@ -70,6 +70,20 @@ mixin AdminMemberFormMixin on ConsumerState<AdminMemberFormView> {
   void onFieldChanged(AdminMemberField field) =>
       ref.read(adminMemberFormViewModelProvider.notifier).clearError(field);
 
+  /// "Üyenin açık rızası alındı" kutusunu değiştirir (kayda yazılmaz).
+  void onPhotoConsentChanged(bool value) => ref
+      .read(adminMemberFormViewModelProvider.notifier)
+      .setPhotoConsent(value);
+
+  /// Profil fotoğrafının yolunu günceller; `null` kaldırır ve dosyanın
+  /// Storage'da kaldığını bildirir (D-47).
+  void onImagePathChanged(String? path) {
+    ref.read(adminMemberFormViewModelProvider.notifier).setImagePath(path);
+    if (path == null) {
+      showTfSnackBar(context, context.l10n.adminMemberFormPhotoRemovedNote);
+    }
+  }
+
   void onCancel() => const AdminMembersRoute().go(context);
 
   Future<void> onSave() async {

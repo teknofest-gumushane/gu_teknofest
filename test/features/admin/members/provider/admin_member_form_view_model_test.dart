@@ -86,6 +86,28 @@ void main() {
       expect(fake.includeInactiveCalls, [true]);
     });
 
+    test('eklemede draftId ayrılır; yeniden load değiştirmez', () async {
+      await notifier().load();
+      expect(read().draftId, 'uye-taslak');
+      expect(fake.newIdCount, 1);
+
+      fake.nextId = 'baska-taslak';
+      await notifier().load();
+      expect(read().draftId, 'uye-taslak');
+      expect(fake.newIdCount, 1);
+    });
+
+    test('düzenlemede draftId kaydın kimliği, imagePath kaydınki', () async {
+      await notifier().load(id: 'm2');
+      expect(read().draftId, 'm2');
+      expect(read().imagePath, 'members/m2/foto.jpg');
+      expect(fake.newIdCount, 0);
+
+      await notifier().load(id: 'm1');
+      expect(read().draftId, 'm1');
+      expect(read().imagePath, isNull);
+    });
+
     test('bilinmeyen kimlikte isNotFound true olur', () async {
       await notifier().load(id: 'yok');
       expect(read().isNotFound, isTrue);
@@ -101,6 +123,26 @@ void main() {
     });
   });
 
+  group('AdminMemberFormViewModel · fotoğraf', () {
+    test('setPhotoConsent değeri değiştirir; varsayılan false', () {
+      expect(read().photoConsent, isFalse);
+
+      notifier().setPhotoConsent(true);
+      expect(read().photoConsent, isTrue);
+
+      notifier().setPhotoConsent(false);
+      expect(read().photoConsent, isFalse);
+    });
+
+    test('setImagePath yolu yazar, null kaldırır', () {
+      notifier().setImagePath('members/uye-taslak/a.png');
+      expect(read().imagePath, 'members/uye-taslak/a.png');
+
+      notifier().setImagePath(null);
+      expect(read().imagePath, isNull);
+    });
+  });
+
   group('AdminMemberFormViewModel · doğrulama', () {
     test('boş ad required, tek harf tooShort; repository çağrılmaz', () async {
       await save(name: '  ');
@@ -109,6 +151,7 @@ void main() {
       await save(name: 'A');
       expect(read().errors[AdminMemberField.name], FormFieldError.tooShort);
       expect(fake.savedItems, isEmpty);
+      expect(fake.createdItems, isEmpty);
     });
 
     test('121 karakter ünvan tooLong', () async {
@@ -160,9 +203,11 @@ void main() {
 
   group('AdminMemberFormViewModel · save', () {
     test(
-      'yeni kayıt: kimlik boş, değerler kırpılmış, boş açıklama null',
+      'yeni kayıt createMember ile draftId kimliğinde; değerler kırpılmış, '
+      'boş açıklama null',
       () async {
         await notifier().load();
+        notifier().setImagePath('members/uye-taslak/a.png');
         await save(
           name: '  Yeni Üye  ',
           title: '  Lider  ',
@@ -171,18 +216,54 @@ void main() {
           isActive: false,
         );
 
-        final sent = fake.savedItems.single;
-        expect(sent.id, isEmpty);
+        final sent = fake.createdItems.single;
+        expect(sent.id, read().draftId);
+        expect(sent.id, 'uye-taslak');
         expect(sent.name, 'Yeni Üye');
         expect(sent.title, 'Lider');
         expect(sent.description, isNull);
+        expect(sent.imagePath, 'members/uye-taslak/a.png');
         expect(sent.displayOrder, 5);
         expect(sent.isActive, isFalse);
-        expect(read().saved?.id, 'uye-test');
+        expect(fake.savedItems, isEmpty);
+        expect(read().saved, sent);
         expect(read().isSaving, isFalse);
         expect(read().isError, isFalse);
       },
     );
+
+    test('fotoğraf onayı kaydedilen modele yazılmaz', () async {
+      await notifier().load();
+      notifier().setPhotoConsent(true);
+      await save();
+
+      final sent = fake.createdItems.single;
+      expect(sent, const MemberModel(id: 'uye-taslak', name: 'Geçerli Ad'));
+      expect(
+        sent.toJson().keys.any((key) => key.toLowerCase().contains('consent')),
+        isFalse,
+      );
+      expect(read().photoConsent, isTrue);
+    });
+
+    test('düzenlemede fotoğraf kaldırılınca imagePath null yazılır', () async {
+      await notifier().load(id: 'm2');
+      notifier().setImagePath(null);
+      await save(name: 'İkinci Üye', displayOrder: '3');
+
+      final sent = fake.savedItems.single;
+      expect(sent.id, 'm2');
+      expect(sent.imagePath, isNull);
+      expect(fake.createdItems, isEmpty);
+    });
+
+    test('düzenlemede fotoğraf değişince yeni yol yazılır', () async {
+      await notifier().load(id: 'm2');
+      notifier().setImagePath('members/m2/yeni.png');
+      await save(name: 'İkinci Üye', displayOrder: '3');
+
+      expect(fake.savedItems.single.imagePath, 'members/m2/yeni.png');
+    });
 
     test('düzenleme: id, imagePath, createdAt korunur; pasife alma yalnızca '
         'isActive yazar', () async {
@@ -206,7 +287,8 @@ void main() {
     });
 
     test('kayıt hatasında isError true olur ve saved null kalır', () async {
-      fake.saveResult = const FirebaseFailure(FirestoreError.unavailable);
+      fake.createResult = const FirebaseFailure(FirestoreError.unavailable);
+      await notifier().load();
       await save();
       expect(read().isError, isTrue);
       expect(read().isSaving, isFalse);
@@ -218,7 +300,7 @@ void main() {
       expect(read().isSaving, isTrue);
       final second = save();
       await Future.wait([first, second]);
-      expect(fake.savedItems, hasLength(1));
+      expect(fake.createdItems, hasLength(1));
     });
   });
 }

@@ -6,14 +6,16 @@ import 'package:gu_teknofest/features/admin/members/provider/admin_member_form_v
 import 'package:gu_teknofest/features/admin/members/view/mixin/admin_member_form_mixin.dart';
 import 'package:gu_teknofest/features/admin/shell/view/admin_page_frame.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
-import 'package:gu_teknofest/product/theme/tf_radius.dart';
-import 'package:gu_teknofest/product/theme/tf_sizes.dart';
+import 'package:gu_teknofest/product/image/image_upload_view_model.dart';
+import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_checkbox.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
-import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_switch.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -65,31 +67,56 @@ class _AdminMemberFormViewState extends ConsumerState<AdminMemberFormView>
     if (state.isLoading || !isInitialized) {
       return const TfLoadingState();
     }
+    final tf = context.tf;
     final enabled = !state.isSaving;
+    final owner = ImageOwner.member(state.draftId);
+    final isImageBusy = ref.watch(
+      imageUploadViewModelProvider(owner).select((s) => s.isBusy),
+    );
     return TfFormScaffold(
       isSubmitting: state.isSaving,
       errorMessage: state.isError ? l10n.commonSaveFailed : null,
-      onSubmit: enabled ? () => unawaited(onSave()) : null,
+      onSubmit: enabled && !isImageBusy ? () => unawaited(onSave()) : null,
       onCancel: onCancel,
       children: [
-        if (state.original
-            case MemberModel(
-              :final name,
-              imagePath: final path?,
-            )
-            when path.isNotEmpty)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SizedBox.square(
-              dimension: TfSizes.memberAvatar,
-              child: TfNetworkImage(
-                path: path,
-                placeholderLabel: name,
-                aspectRatio: 1,
-                borderRadius: TfRadius.pillAll,
-              ),
+        TfCheckbox(
+          label: l10n.adminMemberFormPhotoConsent,
+          value: state.photoConsent,
+          onChanged: enabled ? onPhotoConsentChanged : null,
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: controllerOf(AdminMemberField.name),
+              builder: (context, name, _) {
+                final trimmedName = name.text.trim();
+                return TfImageUploadField(
+                  owner: owner,
+                  path: state.imagePath,
+                  label: l10n.adminMemberFormPhoto,
+                  placeholderLabel: trimmedName.isEmpty
+                      ? l10n.adminMemberFormPhoto
+                      : trimmedName,
+                  aspectRatio: 1,
+                  circular: true,
+                  allowRemove: true,
+                  enabled: enabled,
+                  pickEnabled: state.photoConsent,
+                  onChanged: onImagePathChanged,
+                );
+              },
             ),
-          ),
+            if (!state.photoConsent) ...[
+              TfGap.h8,
+              Text(
+                l10n.adminMemberFormPhotoConsentHint,
+                style: tf.text.caption.copyWith(color: tf.colors.textMuted),
+              ),
+            ],
+          ],
+        ),
         TfTextField(
           label: l10n.adminMemberFormName,
           controller: controllerOf(AdminMemberField.name),

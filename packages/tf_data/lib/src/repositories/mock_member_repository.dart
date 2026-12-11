@@ -5,6 +5,7 @@ import 'package:tf_data/src/models/member_model.dart';
 import 'package:tf_data/src/repositories/member_repository.dart';
 import 'package:tf_data/src/repositories/mock_collection.dart';
 import 'package:tf_data/src/repositories/mock_data_source.dart';
+import 'package:tf_data/src/repositories/repository_helpers.dart';
 
 /// [MemberRepository]'nin sahte uygulaması: `members.json` okur, yazmalar bellekte
 /// kalır.
@@ -71,6 +72,21 @@ final class MockMemberRepository implements MemberRepository {
     return saved == null
         ? const FirebaseFailure(FirestoreError.notFound)
         : FirebaseSuccess(saved);
+  }
+
+  @override
+  String newMemberId() => _items.newId();
+
+  @override
+  Future<FirestoreResult<MemberModel>> createMember(MemberModel item) async {
+    if (RepositoryHelpers.rejectInvalidIds<MemberModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final created = await _items.create(item);
+    return created == null
+        ? const FirebaseFailure(FirestoreError.alreadyExists)
+        : FirebaseSuccess(created);
   }
 
   @override
