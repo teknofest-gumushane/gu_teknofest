@@ -80,4 +80,19 @@ abstract final class TfIcons {
   static const TfIconData visibilityOff = TfMaterialIconData(
     Icons.visibility_off_outlined,
   );
+  static const TfIconData dashboard = TfMaterialIconData(
+    Icons.dashboard_outlined,
+  );
+  static const TfIconData event = TfMaterialIconData(Icons.event_outlined);
+  static const TfIconData photoLibrary = TfMaterialIconData(
+    Icons.photo_library_outlined,
+  );
+  static const TfIconData assignment = TfMaterialIconData(
+    Icons.assignment_outlined,
+  );
+  static const TfIconData settings = TfMaterialIconData(
+    Icons.settings_outlined,
+  );
+  static const TfIconData logout = TfMaterialIconData(Icons.logout_rounded);
+  static const TfIconData public = TfMaterialIconData(Icons.public_rounded);
 }

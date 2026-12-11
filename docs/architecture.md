@@ -77,12 +77,22 @@ gu_teknofest/
 │   │   ├── auth/
 │   │   │   ├── provider/         admin_login_view_model.dart, admin_login_state.dart
 │   │   │   └── view/             admin_login_view.dart, mixin/admin_login_mixin.dart
-│   │   └── admin/
-│   │       └── dashboard/view/   admin_dashboard_view.dart (geçici, #65 değiştirir; gecikmeli yüklenir)
+│   │   └── admin/                (gecikmeli tek kütüphane: `admin_views.dart`)
+│   │       ├── admin_views.dart  yalnızca export; router bu tek kütüphaneyi gecikmeli yükler (D-04)
+│   │       ├── shell/            admin_destination.dart, view/ (admin_shell, admin_page_frame, widget/)
+│   │       ├── dashboard/        provider/ admin_dashboard_{view_model,state}.dart, view/
+│   │       ├── events/           view/ admin_events_view.dart, admin_event_form_view.dart (#67)
+│   │       ├── members/          view/ admin_members_view.dart, admin_member_form_view.dart (#68)
+│   │       ├── projects/         view/ admin_projects_view.dart, admin_project_form_view.dart (#69)
+│   │       ├── gallery/          view/ admin_gallery_view.dart, admin_gallery_item_form_view.dart (#70)
+│   │       ├── applications/     view/ admin_applications_view.dart, admin_application_detail_view.dart (#72)
+│   │       └── settings/         view/ admin_settings_view.dart (#71)
 │   └── l10n/                     app_tr.arb
 └── test/                         flutter_test_config.dart, helpers/, fakes/, core/, product/,
                                   features/, data/
 ```
+
+Admin klasörü kuralı: `lib/features/admin/` tek bir feature'dır (D-03), ancak bir ekran alt klasörü (`events`, `members`, …) başka bir ekran alt klasörünü import etmez; yalnızca `shell/` klasörünü import edebilir. İki ekranın ortak ihtiyacı `lib/product/` katmanına çıkar.
 
 Görselleri `TfNetworkImage` kendi `product/image/` view model'iyle çözer (`D-29`); sahte veri kipinde gerçek görsel dosyası bulunmadığından yoldan türetilen renkte, üstünde başlığı yazan bir kutu çizilir (`D-28`).
 
@@ -139,8 +149,22 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 | Adres | Ekran | Durum |
 |---|---|---|
 | `/` | `LandingView` | var |
-| `/admin/login` | `AdminLoginView` (gecikmeli) | var |
-| `/admin` | `AdminDashboardView` (gecikmeli) | geçici ekran (#65) |
+| `/admin/login` | `AdminLoginView` (gecikmeli, kabuksuz) | var |
+| `/admin` | `AdminDashboardView` (gecikmeli, `AdminShell`) | var |
+| `/admin/events` | `AdminEventsView` | yer tutucu (#67) |
+| `/admin/events/new` | `AdminEventFormView()` | yer tutucu (#67) |
+| `/admin/events/:id/edit` | `AdminEventFormView(id:)` | yer tutucu (#67) |
+| `/admin/members` | `AdminMembersView` | yer tutucu (#68) |
+| `/admin/members/new` | `AdminMemberFormView()` | yer tutucu (#68) |
+| `/admin/members/:id/edit` | `AdminMemberFormView(id:)` | yer tutucu (#68) |
+| `/admin/projects` | `AdminProjectsView` | yer tutucu (#69) |
+| `/admin/projects/new` | `AdminProjectFormView()` | yer tutucu (#69) |
+| `/admin/projects/:id/edit` | `AdminProjectFormView(id:)` | yer tutucu (#69) |
+| `/admin/gallery` | `AdminGalleryView` | yer tutucu (#70) |
+| `/admin/gallery/:id/edit` | `AdminGalleryItemFormView(id:)` | yer tutucu (#70) |
+| `/admin/applications` | `AdminApplicationsView` | yer tutucu (#72) |
+| `/admin/applications/:id` | `AdminApplicationDetailView(id:)` | yer tutucu (#72) |
+| `/admin/settings` | `AdminSettingsView` | yer tutucu (#71) |
 | diğer | `NotFoundView` | var |
 
 ## 7. Arayüz fazından backend fazına
