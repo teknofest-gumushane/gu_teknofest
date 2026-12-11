@@ -26,6 +26,13 @@ final class FakeMemberRepository implements MemberRepository {
   /// [fetchDeletedMembers] çağrı sayısı.
   int fetchDeletedCount = 0;
 
+  FirestoreResult<MemberModel>? saveResult;
+  final List<MemberModel> savedItems = [];
+  FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
+  FirestoreResult<void> restoreResult = const FirebaseSuccess(null);
+  final List<String> softDeletedIds = [];
+  final List<String> restoredIds = [];
+
   @override
   Future<FirestoreResult<List<MemberModel>>> fetchMembers({
     bool includeInactive = false,
@@ -47,14 +54,21 @@ final class FakeMemberRepository implements MemberRepository {
   }
 
   @override
-  Future<FirestoreResult<MemberModel>> saveMember(MemberModel item) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<MemberModel>> saveMember(MemberModel item) async {
+    savedItems.add(item);
+    return saveResult ??
+        FirebaseSuccess(item.id.isEmpty ? item.copyWith(id: 'uye-test') : item);
+  }
 
   @override
-  Future<FirestoreResult<void>> softDeleteMember(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> softDeleteMember(String id) async {
+    softDeletedIds.add(id);
+    return softDeleteResult;
+  }
 
   @override
-  Future<FirestoreResult<void>> restoreMember(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> restoreMember(String id) async {
+    restoredIds.add(id);
+    return restoreResult;
+  }
 }
