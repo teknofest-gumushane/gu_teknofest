@@ -27,9 +27,10 @@ void main() {
       expect(state.isSaving, isFalse);
       expect(state.isError, isFalse);
       expect(state.saved, isNull);
+      expect(state.imagePath, isNull);
     });
 
-    test('copyWith sekiz alanın her birini günceller', () {
+    test('copyWith dokuz alanın her birini günceller', () {
       const initial = AdminGalleryFormState();
 
       final s1 = initial.copyWith(original: original);
@@ -60,9 +61,13 @@ void main() {
 
       final s8 = s7.copyWith(saved: saved);
       expect(s8.saved, saved);
+
+      final s9 = s8.copyWith(imagePath: 'gallery/g1/2.png');
+      expect(s9.imagePath, 'gallery/g1/2.png');
+      expect(s9.saved, saved);
     });
 
-    test('eşitlik sekiz alanın tamamını karşılaştırır', () {
+    test('eşitlik dokuz alanın tamamını karşılaştırır', () {
       const a = AdminGalleryFormState(
         original: original,
         isLoading: true,
@@ -72,6 +77,7 @@ void main() {
         isSaving: true,
         isError: true,
         saved: saved,
+        imagePath: 'gallery/g1/1.jpg',
       );
       const b = AdminGalleryFormState(
         original: original,
@@ -82,6 +88,7 @@ void main() {
         isSaving: true,
         isError: true,
         saved: saved,
+        imagePath: 'gallery/g1/1.jpg',
       );
 
       expect(a, equals(b));
@@ -104,6 +111,7 @@ void main() {
       expect(a, isNot(equals(a.copyWith(errors: const {}))));
       expect(a, isNot(equals(a.copyWith(isSaving: false))));
       expect(a, isNot(equals(a.copyWith(isError: false))));
+      expect(a, isNot(equals(a.copyWith(imagePath: 'gallery/g1/2.png'))));
       expect(
         a,
         isNot(

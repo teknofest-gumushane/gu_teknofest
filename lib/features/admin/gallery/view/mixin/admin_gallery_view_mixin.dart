@@ -9,8 +9,8 @@ import 'package:gu_teknofest/product/widget/tf_confirm_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_snack_bar.dart';
 import 'package:tf_data/tf_data.dart';
 
-/// [AdminGalleryView]'in yaşam döngüsü, gezinme, silme onayı ve geri alma
-/// akışları.
+/// [AdminGalleryView]'in yaşam döngüsü, gezinme, toplu görsel ekleme, silme
+/// onayı ve geri alma akışları.
 mixin AdminGalleryViewMixin on ConsumerState<AdminGalleryView> {
   @override
   void initState() {
@@ -33,6 +33,24 @@ mixin AdminGalleryViewMixin on ConsumerState<AdminGalleryView> {
   /// "Silinenleri göster" anahtarını değiştirir.
   Future<void> onShowDeletedChanged({required bool value}) =>
       ref.read(adminGalleryViewModelProvider.notifier).setShowDeleted(value);
+
+  /// Görselleri seçtirip toplu ekler (view model) ve özet bildirimini
+  /// gösterir; seçim kesildiyse bildirime sınır bilgisi de eklenir.
+  Future<void> addImages() async {
+    final summary = await ref
+        .read(adminGalleryViewModelProvider.notifier)
+        .addImages();
+    if (summary == null || !mounted) return;
+    final l10n = context.l10n;
+    // Ardışık iki bildirim birbirini kapatır; iki ayrı cümle tek bildirimde
+    // ayrı satırlarda gösterilir.
+    final message = [
+      l10n.imageBatchSummary(summary.done, summary.failed).trim(),
+      if (summary.truncated)
+        l10n.imageBatchTruncated(Limits.imageBatchMaxCount),
+    ].join('\n');
+    showTfSnackBar(context, message, isError: summary.failed > 0);
+  }
 
   /// Onay penceresiyle [item] kaydını siler (soft delete) ve bildirim
   /// gösterir.

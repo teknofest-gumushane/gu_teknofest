@@ -8,14 +8,16 @@ import 'package:gu_teknofest/features/admin/gallery/view/mixin/admin_gallery_vie
 import 'package:gu_teknofest/features/admin/shell/view/admin_page_frame.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
-import 'package:gu_teknofest/product/extension/build_context_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
 import 'package:gu_teknofest/product/theme/tf_radius.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
+import 'package:gu_teknofest/product/widget/tf_image_batch_progress.dart';
 import 'package:gu_teknofest/product/widget/tf_list_row.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
@@ -36,7 +38,6 @@ class _AdminGalleryViewState extends ConsumerState<AdminGalleryView>
     with AdminGalleryViewMixin {
   @override
   Widget build(BuildContext context) {
-    final tf = context.tf;
     final l10n = context.l10n;
     final state = ref.watch(adminGalleryViewModelProvider);
 
@@ -45,20 +46,59 @@ class _AdminGalleryViewState extends ConsumerState<AdminGalleryView>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          TfSwitch(
-            label: l10n.commonShowDeleted,
-            value: state.showDeleted,
-            onChanged: (value) => unawaited(onShowDeletedChanged(value: value)),
-          ),
-          TfGap.h8,
-          Text(
-            l10n.adminGalleryAddLater,
-            style: tf.text.bodySmall.copyWith(color: tf.colors.textMuted),
-          ),
+          _buildToolbar(context, l10n, state),
+          if (state.uploads.isNotEmpty) ...[
+            TfGap.h16,
+            TfImageBatchProgress(
+              entries: state.uploads,
+              onClose: state.isUploading
+                  ? null
+                  : ref
+                        .read(adminGalleryViewModelProvider.notifier)
+                        .clearUploads,
+            ),
+          ],
           TfGap.h16,
           _buildContent(l10n, state),
         ],
       ),
+    );
+  }
+
+  Widget _buildToolbar(
+    BuildContext context,
+    AppLocalizations l10n,
+    AdminGalleryState state,
+  ) {
+    final toggle = TfSwitch(
+      label: l10n.commonShowDeleted,
+      value: state.showDeleted,
+      onChanged: (value) => unawaited(onShowDeletedChanged(value: value)),
+    );
+    if (state.showDeleted) return toggle;
+
+    final add = TfButton(
+      label: l10n.adminGalleryAdd,
+      icon: TfIcons.addPhoto,
+      isLoading: state.isUploading,
+      onPressed: () => unawaited(addImages()),
+    );
+    if (context.isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          toggle,
+          TfGap.h8,
+          Align(alignment: AlignmentDirectional.centerStart, child: add),
+        ],
+      );
+    }
+    return Row(
+      children: [
+        Expanded(child: toggle),
+        TfGap.w16,
+        add,
+      ],
     );
   }
 
@@ -78,7 +118,7 @@ class _AdminGalleryViewState extends ConsumerState<AdminGalleryView>
       }
       return TfEmptyState(
         title: l10n.adminGalleryEmptyTitle,
-        description: l10n.adminGalleryAddLater,
+        description: l10n.adminGalleryEmptyDescription,
       );
     }
 

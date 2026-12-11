@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:gu_teknofest/product/image/image_batch_entry.dart';
 import 'package:tf_data/tf_data.dart';
 
 /// Admin galeri listesi ekranının durumu.
@@ -11,6 +12,8 @@ final class AdminGalleryState extends Equatable {
     this.isError = false,
     this.hasFetched = false,
     this.busyIds = const {},
+    this.uploads = const [],
+    this.isUploading = false,
   });
 
   /// Ekranda gösterilen galeri öğeleri (canlı ya da silinmiş).
@@ -31,6 +34,12 @@ final class AdminGalleryState extends Equatable {
   /// Silme veya geri alma işlemi süren kayıt kimlikleri.
   final Set<String> busyIds;
 
+  /// Toplu görsel eklemenin satırları, seçim sırasıyla.
+  final List<ImageBatchEntry> uploads;
+
+  /// Toplu görsel ekleme sürüyor mu.
+  final bool isUploading;
+
   /// Verilen alanları değişmiş kopya.
   AdminGalleryState copyWith({
     List<GalleryItemModel>? items,
@@ -39,6 +48,8 @@ final class AdminGalleryState extends Equatable {
     bool? isError,
     bool? hasFetched,
     Set<String>? busyIds,
+    List<ImageBatchEntry>? uploads,
+    bool? isUploading,
   }) => AdminGalleryState(
     items: items ?? this.items,
     showDeleted: showDeleted ?? this.showDeleted,
@@ -46,6 +57,8 @@ final class AdminGalleryState extends Equatable {
     isError: isError ?? this.isError,
     hasFetched: hasFetched ?? this.hasFetched,
     busyIds: busyIds ?? this.busyIds,
+    uploads: uploads ?? this.uploads,
+    isUploading: isUploading ?? this.isUploading,
   );
 
   @override
@@ -56,5 +69,7 @@ final class AdminGalleryState extends Equatable {
     isError,
     hasFetched,
     busyIds,
+    uploads,
+    isUploading,
   ];
 }

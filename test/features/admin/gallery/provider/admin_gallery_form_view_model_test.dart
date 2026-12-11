@@ -54,6 +54,7 @@ void main() {
 
       final state = container.read(adminGalleryFormViewModelProvider);
       expect(state.original, _existingItems.first);
+      expect(state.imagePath, 'gallery/g1/hero.jpg');
       expect(state.isLoading, isFalse);
       expect(state.isLoadError, isFalse);
       expect(state.isNotFound, isFalse);
@@ -79,6 +80,46 @@ void main() {
       final state = container.read(adminGalleryFormViewModelProvider);
       expect(state.isLoadError, isTrue);
       expect(state.isLoading, isFalse);
+    });
+  });
+
+  group('AdminGalleryFormViewModel · görsel', () {
+    test('setImagePath sonrası save yeni yolu yazar', () async {
+      final notifier = container.read(
+        adminGalleryFormViewModelProvider.notifier,
+      );
+      await notifier.load('g1');
+
+      notifier.setImagePath('gallery/g1/yeni.png');
+      expect(
+        container.read(adminGalleryFormViewModelProvider).imagePath,
+        'gallery/g1/yeni.png',
+      );
+
+      await notifier.save(
+        title: 'Atölye Günü',
+        description: '',
+        displayOrder: '2',
+      );
+
+      final sent = fake.savedItems.single;
+      expect(sent.id, 'g1');
+      expect(sent.imagePath, 'gallery/g1/yeni.png');
+      expect(sent.createdAt, _createdAt);
+    });
+
+    test('setImagePath(null) yok sayılır', () async {
+      final notifier = container.read(
+        adminGalleryFormViewModelProvider.notifier,
+      );
+      await notifier.load('g1');
+
+      notifier.setImagePath(null);
+
+      expect(
+        container.read(adminGalleryFormViewModelProvider).imagePath,
+        'gallery/g1/hero.jpg',
+      );
     });
   });
 

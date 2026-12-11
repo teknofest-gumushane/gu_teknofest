@@ -26,6 +26,7 @@ final class AdminGalleryFormState extends Equatable {
     this.isSaving = false,
     this.isError = false,
     this.saved,
+    this.imagePath,
   });
 
   /// Düzenlenen galeri kaydı (`load` sonrası dolar).
@@ -52,6 +53,10 @@ final class AdminGalleryFormState extends Equatable {
   /// Başarıyla kaydedilen galeri öğesi; henüz kaydedilmediyse `null`.
   final GalleryItemModel? saved;
 
+  /// Formdaki görselin depolama yolu (`load`'da kayıttan; değiştirilince
+  /// yeni yol). Kayda "Kaydet" ile yazılır.
+  final String? imagePath;
+
   /// Verilen alanları değişmiş kopya.
   AdminGalleryFormState copyWith({
     GalleryItemModel? original,
@@ -62,6 +67,7 @@ final class AdminGalleryFormState extends Equatable {
     bool? isSaving,
     bool? isError,
     GalleryItemModel? saved,
+    String? imagePath,
   }) => AdminGalleryFormState(
     original: original ?? this.original,
     isLoading: isLoading ?? this.isLoading,
@@ -71,6 +77,7 @@ final class AdminGalleryFormState extends Equatable {
     isSaving: isSaving ?? this.isSaving,
     isError: isError ?? this.isError,
     saved: saved ?? this.saved,
+    imagePath: imagePath ?? this.imagePath,
   );
 
   @override
@@ -83,5 +90,6 @@ final class AdminGalleryFormState extends Equatable {
     isSaving,
     isError,
     saved,
+    imagePath,
   ];
 }

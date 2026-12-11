@@ -14,6 +14,7 @@ import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
@@ -21,6 +22,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../../../../fakes/fake_gallery_repository.dart';
+import '../../../../fakes/fake_image_file_picker.dart';
+import '../../../../fakes/fake_image_upload_repository.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/tf_test_sizes.dart';
 
@@ -47,6 +50,8 @@ Finder _fieldByLabel(String label) => find.descendant(
 void main() {
   late AppLocalizations l10n;
   late FakeGalleryRepository fake;
+  late FakeImageFilePicker picker;
+  late FakeImageUploadRepository upload;
 
   setUpAll(() async {
     await preloadAdminRoutes();
@@ -58,6 +63,11 @@ void main() {
     fake = FakeGalleryRepository(const FirebaseSuccess(_existingItems));
     await GetIt.I.unregister<GalleryRepository>();
     GetIt.I.registerSingleton<GalleryRepository>(fake);
+    picker = FakeImageFilePicker(image: samplePng());
+    await registerFakeImageFilePicker(picker);
+    upload = FakeImageUploadRepository();
+    await GetIt.I.unregister<ImageUploadRepository>();
+    GetIt.I.registerSingleton<ImageUploadRepository>(upload);
   });
 
   Future<void> pumpRoute(
@@ -134,7 +144,7 @@ void main() {
       },
     );
 
-    testWidgets('mevcut alanlar, 4:3 önizleme ve görsel notu dolar', (
+    testWidgets('mevcut alanlar ve görsel alanı (kaldır düğmesi yok) dolar', (
       tester,
     ) async {
       await tester.pumpApp(
@@ -163,14 +173,21 @@ void main() {
             ?.text,
         '2',
       );
-      expect(find.text(l10n.formImageUploadLater), findsOneWidget);
-
-      final preview = tester.widget<TfNetworkImage>(
-        find.byType(TfNetworkImage),
+      final field = tester.widget<TfImageUploadField>(
+        find.byType(TfImageUploadField),
       );
-      expect(preview.path, 'gallery/g1/hero.jpg');
-      expect(preview.aspectRatio, TfSizes.galleryAspectRatio);
-      expect(preview.semanticLabel, isNull);
+      expect(field.owner, const ImageOwner.gallery('g1'));
+      expect(field.path, 'gallery/g1/hero.jpg');
+      expect(field.label, l10n.adminGalleryFormImage);
+      expect(field.placeholderLabel, 'Atölye Günü');
+      expect(field.aspectRatio, TfSizes.galleryAspectRatio);
+      expect(field.allowRemove, isFalse);
+      expect(find.text(l10n.imageUploadChange), findsOneWidget);
+      expect(find.text(l10n.imageUploadRemove), findsNothing);
+      expect(
+        tester.widget<TfNetworkImage>(find.byType(TfNetworkImage)).path,
+        'gallery/g1/hero.jpg',
+      );
     });
   });
 
@@ -236,6 +253,46 @@ void main() {
         expect(find.byType(AdminGalleryView), findsOneWidget);
         expect(fake.fetchCount, greaterThan(fetchesBefore));
         expect(find.text(l10n.commonSaved), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'görseli değiştir: yükleme sürerken Kaydet kapalı; kaydet yeni yolu '
+      'yazar',
+      (tester) async {
+        final completer = Completer<StorageResult<String>>();
+        upload.pending = completer;
+        await pumpRoute(tester, '${AppPaths.admin}/gallery/g1/edit');
+
+        await tester.tap(find.text(l10n.imageUploadChange));
+        await tester.pump();
+        await tester.pump();
+
+        final saveButton = find.widgetWithText(TfButton, l10n.commonSave);
+        expect(tester.widget<TfButton>(saveButton).onPressed, isNull);
+
+        final newPath = const ImageOwner.gallery(
+          'g1',
+        ).pathFor(FakeImageUploadRepository.defaultFileName);
+        completer.complete(FirebaseSuccess(newPath));
+        await tester.pumpAndSettle();
+
+        expect(upload.calls.single.owner, const ImageOwner.gallery('g1'));
+        expect(
+          tester
+              .widget<TfImageUploadField>(find.byType(TfImageUploadField))
+              .path,
+          newPath,
+        );
+        expect(tester.widget<TfButton>(saveButton).onPressed, isNotNull);
+
+        await tester.ensureVisible(saveButton);
+        await tester.tap(saveButton);
+        await tester.pumpAndSettle();
+
+        expect(fake.savedItems.single.id, 'g1');
+        expect(fake.savedItems.single.imagePath, newPath);
+        expect(find.byType(AdminGalleryView), findsOneWidget);
       },
     );
 

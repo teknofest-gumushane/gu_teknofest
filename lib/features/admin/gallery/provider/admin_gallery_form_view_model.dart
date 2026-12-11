@@ -41,13 +41,24 @@ final class AdminGalleryFormViewModel extends _$AdminGalleryFormViewModel
           state = state.copyWith(isLoading: false, isNotFound: true);
           return;
         }
-        state = state.copyWith(isLoading: false, original: match);
+        state = state.copyWith(
+          isLoading: false,
+          original: match,
+          imagePath: match.imagePath,
+        );
     }
   }
 
+  /// Formdaki görseli [path] ile değiştirir; `null` yok sayılır (galeri
+  /// görseli zorunludur, kaldırılamaz).
+  void setImagePath(String? path) {
+    if (path == null) return;
+    state = state.copyWith(imagePath: path);
+  }
+
   /// Yalnızca düzenleme; `state.original` üzerinden kopyalayarak `id`,
-  /// `imagePath`, `createdAt` ve `createdBy` alanlarını korur (`original`
-  /// `null` ise hiçbir şey yapmaz).
+  /// `createdAt` ve `createdBy` alanlarını korur, görsel yolunu
+  /// `state.imagePath`'ten yazar (`original` `null` ise hiçbir şey yapmaz).
   Future<void> save({
     required String title,
     required String description,
@@ -93,6 +104,7 @@ final class AdminGalleryFormViewModel extends _$AdminGalleryFormViewModel
     final trimmedTitle = title.trim();
     final trimmedDescription = description.trim();
     final updated = original.copyWith(
+      imagePath: state.imagePath ?? original.imagePath,
       title: trimmedTitle,
       description: trimmedDescription.isEmpty ? null : trimmedDescription,
       clearDescription: trimmedDescription.isEmpty,
