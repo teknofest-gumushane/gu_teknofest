@@ -107,10 +107,12 @@ view ──watch──► view model ──► repository arayüzü ──► mo
   `AppEnvironment`'a (`--dart-define=ENV=mock | emulator | prod`) bakarak yapar:
   - `ENV=mock`: tüm repository'ler sahtedir (`assets/mock/*.json`).
   - `ENV=emulator`: beş içerik repository'si (`ClubInfo`, `Project`, `Event`, `Member`, `Gallery`),
-    `JoinApplicationRepository` (#75) ve `AuthRepository` (#73) Firebase uygulamalarıyla kaydedilir;
-    yalnızca `ImageUrlRepository` (#62) şimdilik sahte kalır. `FirebaseBackend` verilmezse `StateError` atar.
-  - `ENV=prod`: gerçek Firebase uygulaması başlar (D-37), ancak `#76` tamamlanana kadar repository'ler
-    sahte kalır.
+    `JoinApplicationRepository` (#75) ve `AuthRepository` (#73) yerel emülatöre bağlı Firebase
+    uygulamalarıyla kaydedilir; yalnızca `ImageUrlRepository` (D-46 uygulama görevi) şimdilik sahte
+    kalır. `FirebaseBackend` verilmezse `StateError` atar.
+  - `ENV=prod`: gerçek Firebase projesine (`gu-teknofest`, D-37) bağlanır ve `emulator` ile aynı
+    yedi Firebase repository'sini kaydeder (#76); `ImageUrlRepository` D-46 uygulama görevine kadar
+    sahte kalır. `FirebaseBackend` verilmezse `StateError` atar.
 - Ekran ve view model kodu hangi uygulamanın çalıştığını bilmez. Backend'e geçiş bu yüzden ekran
   kodunu değiştirmez (D-26).
 - Her repository çağrısı `FirebaseResult<T, E>` döner; istisna fırlatılmaz. View model iki dalı da
@@ -182,7 +184,8 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 3. Köke `firebase_core` ve `firebase_app_check` eklendi; `app_bootstrap.dart` `ENV=emulator`
    (D-40, #61) ve `ENV=prod` (D-37, #81) için Firebase'i başlatır, `prod` ortamında reCAPTCHA v3
    ile App Check'i etkinleştirir (D-16, D-45, #75).
-4. `project_dependency.dart` `ENV=emulator`'da içerik, oturum ve başvuru repository'lerini Firebase
-   uygulamalarıyla kaydeder (#73, #75); `ENV=prod` geçişi #76'da.
+4. `project_dependency.dart` `ENV=emulator` ve `ENV=prod` ortamlarında içerik, oturum ve başvuru
+   repository'lerini Firebase uygulamalarıyla kaydeder (#73, #75, #76). Görsel depolama
+   (`ImageUrlRepository` / Firebase Storage) D-46 kapsamında ayrı görevde uygulanır.
 
 Ekran, view model ve test kodu bu geçişte değişmez.

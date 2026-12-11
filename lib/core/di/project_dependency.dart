@@ -3,7 +3,6 @@ import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/constants/app_constants.dart';
 import 'package:gu_teknofest/core/constants/app_durations.dart';
 import 'package:gu_teknofest/core/env/app_environment.dart';
-import 'package:gu_teknofest/core/error/app_logger.dart';
 import 'package:tf_data/tf_data.dart';
 
 /// Servis ve repository kayıtları (GetIt). Hangi uygulamanın kaydedileceğine
@@ -24,12 +23,6 @@ abstract final class ProjectDependency {
       throw StateError(
         'ENV=${resolved.define} için FirebaseBackend zorunludur; '
         'FirebaseBootstrap.initialize sonucu setup(backend:) ile verilmeli.',
-      );
-    }
-    if (resolved != AppEnv.mock && !useFirebase) {
-      AppLogger.warn(
-        'ENV=${resolved.define}: canlı ortam henüz bağlı değil (#76); '
-        'sahte veri kullanılıyor.',
       );
     }
     final source = MockDataSource(

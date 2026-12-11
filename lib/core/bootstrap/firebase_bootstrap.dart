@@ -38,9 +38,10 @@ abstract final class FirebaseBootstrap {
   ///   emülatöre bağlayıp [FirebaseBackend] döner. Başlatma ya da bağlantı
   ///   hatası yutulmaz; `AppErrorHandler`'a ulaşır (sessiz geri dönüş yok).
   /// - `prod`: gerçek proje, [DefaultFirebaseOptions.web] ayarlarıyla başlar
-  ///   (D-37), ardından [activateAppCheck] çağrılır (D-16, D-45) ve şimdilik
-  ///   `null` döner (`connect` #76'da). Başlatma hatası uygulamayı durdurmaz:
-  ///   hata yazılır, `null` döner ve uygulama sahte veriyle açılır.
+  ///   (D-37), emülatör ayarı olmadan [FirebaseBackend.connect] çağırır,
+  ///   ardından [activateAppCheck] ile App Check'i etkinleştirir (D-16, D-45)
+  ///   ve [FirebaseBackend] döner. Başlatma ya da bağlantı hatası yutulmaz
+  ///   (sessiz sahte veri dönüşü yok).
   ///
   /// Parametreler testte sahte işlev vermek içindir.
   static Future<FirebaseBackend?> initialize(
@@ -57,22 +58,14 @@ abstract final class FirebaseBootstrap {
         await initializeApp(emulatorOptions);
         return connect(emulator: const FirebaseEmulatorConfig());
       case AppEnv.production:
-        try {
-          await initializeApp(DefaultFirebaseOptions.web);
-          await activateAppCheck(
-            env,
-            siteKey: recaptchaSiteKey,
-            activate: activateAppCheckFn,
-          );
-          return null;
-        } on Object catch (error, stackTrace) {
-          AppLogger.error(
-            'Firebase başlatılamadı; sahte veriyle devam ediliyor.',
-            error: error,
-            stackTrace: stackTrace,
-          );
-          return null;
-        }
+        await initializeApp(DefaultFirebaseOptions.web);
+        final backend = await connect();
+        await activateAppCheck(
+          env,
+          siteKey: recaptchaSiteKey,
+          activate: activateAppCheckFn,
+        );
+        return backend;
     }
   }
 

@@ -2,9 +2,9 @@
 
 Gümüşhane Üniversitesi Teknofest Kulübü web sitesi. Flutter web + Firebase.
 
-Şu an arayüz fazındadır: site sahte veriyle çalışır, Firebase bağlantısı arayüz bitince yapılacaktır.
-Genel sayfanın üst barı, çekmece menüsü ve bölüm iskeleti hazırdır; bölümlerin içeriği "yakında gelecek"
-yer tutucusuyla durur ve ekip tarafından tek tek yazılacaktır.
+Genel sayfa, admin paneli ve Firebase backend bağlantısı (yerel emülatör ve gerçek `gu-teknofest` projesi)
+hazırdır. Varsayılan çalıştırma (`bash tool/dev.sh`) sahte veriyle açılır; emülatör için `--env emulator`,
+gerçek proje için `--env prod` kullanılır (`CONTRIBUTING.md`).
 
 ## Hızlı başlangıç
 
@@ -52,6 +52,6 @@ Her iş **issue → dal → PR** yoluyla `main`'e girer: [`CONTRIBUTING.md`](CON
 packages/tf_data/   veri katmanı: modeller, repository'ler, Firebase servisleri
 lib/core/           başlatma, DI, ortam, hata/log, oturum
 lib/product/        tema token'ları, ikonlar, yönlendirme, ortak widget'lar
-lib/features/       landing (genel sayfa); auth ve admin sonraki turda
+lib/features/       landing (genel sayfa), auth (admin girişi), admin (panel)
 assets/mock/        sahte veri
 ```

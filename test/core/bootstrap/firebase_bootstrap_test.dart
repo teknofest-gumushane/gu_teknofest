@@ -111,39 +111,16 @@ void main() {
     });
 
     test(
-      'prod: gerçek projenin web ayarlarıyla bir kez başlatılır, '
-      'connect çağrılmaz ve null döner',
+      'prod: gerçek projenin web ayarlarıyla başlar, emülatörsüz bağlanır, '
+      'App Check çağırır ve backend döner',
       () async {
-        final backend = await FirebaseBootstrap.initialize(
-          AppEnv.production,
-          initializeApp: recordingInitializer,
-          connect: recordingConnector,
-        );
-
-        expect(backend, isNull);
-        expect(initCalls, [DefaultFirebaseOptions.web]);
-        expect(initCalls.single.projectId, 'gu-teknofest');
-        expect(connectCalls, isEmpty);
-      },
-    );
-
-    test('prod: başlatma hatası uygulamayı durdurmaz, null döner', () async {
-      final backend = await FirebaseBootstrap.initialize(
-        AppEnv.production,
-        initializeApp: (_) async => throw FirebaseException(plugin: 'core'),
-        connect: recordingConnector,
-      );
-
-      expect(backend, isNull);
-      expect(connectCalls, isEmpty);
-    });
-
-    test(
-      'prod: recaptchaSiteKey doluysa initializeApp ardından App Check '
-      'etkinleşir',
-      () async {
+        final firebaserc = jsonDecode(
+          File('firebase/.firebaserc').readAsStringSync(),
+        ) as Map<String, Object?>;
+        final projects = firebaserc['projects']! as Map<String, Object?>;
         final activatedKeys = <String>[];
-        await FirebaseBootstrap.initialize(
+
+        final backend = await FirebaseBootstrap.initialize(
           AppEnv.production,
           initializeApp: recordingInitializer,
           connect: recordingConnector,
@@ -154,10 +131,40 @@ void main() {
           },
         );
 
-        expect(callOrder, ['initializeApp', 'activateAppCheck']);
+        expect(backend, same(fakeBackend));
+        expect(callOrder, ['initializeApp', 'connect', 'activateAppCheck']);
+        expect(initCalls, [DefaultFirebaseOptions.web]);
+        expect(initCalls.single.projectId, projects['prod']);
+        expect(connectCalls, [null]);
         expect(activatedKeys, ['site-key-123']);
       },
     );
+
+    test(
+      'prod: initializeApp hata fırlatırsa yutulmaz ve connect çağrılmaz',
+      () async {
+        await expectLater(
+          () => FirebaseBootstrap.initialize(
+            AppEnv.production,
+            initializeApp: (_) async => throw FirebaseException(plugin: 'core'),
+            connect: recordingConnector,
+          ),
+          throwsA(isA<FirebaseException>()),
+        );
+        expect(connectCalls, isEmpty);
+      },
+    );
+
+    test('prod: connect hata fırlatırsa yutulmaz', () async {
+      await expectLater(
+        () => FirebaseBootstrap.initialize(
+          AppEnv.production,
+          initializeApp: recordingInitializer,
+          connect: ({emulator}) async => throw StateError('connect failed'),
+        ),
+        throwsStateError,
+      );
+    });
   });
 
   group('FirebaseBootstrap.activateAppCheck', () {

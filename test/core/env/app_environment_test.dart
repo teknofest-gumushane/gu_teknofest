@@ -18,10 +18,10 @@ void main() {
       expect(() => AppEnvironment.parse('PROD'), throwsArgumentError);
     });
 
-    test('yalnızca emulator ortamının gerçek veri kaynağı bağlıdır', () {
+    test('emulator ve prod ortamlarının gerçek veri kaynağı bağlıdır', () {
       expect(AppEnvironment.hasBackend(AppEnv.emulator), isTrue);
+      expect(AppEnvironment.hasBackend(AppEnv.production), isTrue);
       expect(AppEnvironment.hasBackend(AppEnv.mock), isFalse);
-      expect(AppEnvironment.hasBackend(AppEnv.production), isFalse);
     });
   });
 }

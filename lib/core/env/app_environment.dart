@@ -44,7 +44,7 @@ abstract final class AppEnvironment {
     ),
   };
 
-  /// [env] için gerçek veri kaynağı bağlı mı. Şimdilik yalnızca `emulator`
-  /// ortamı Firebase repository'lerini kullanır (`prod` #76'da açılır; D-26).
-  static bool hasBackend(AppEnv env) => env == AppEnv.emulator;
+  /// [env] için gerçek veri kaynağı bağlı mı. `emulator` ve `prod` ortamları
+  /// Firebase repository'lerini kullanır; `mock` sahte veriyle çalışır (D-26).
+  static bool hasBackend(AppEnv env) => env != AppEnv.mock;
 }
