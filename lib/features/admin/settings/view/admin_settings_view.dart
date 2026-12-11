@@ -11,15 +11,13 @@ import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/extension/date_time_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
-import 'package:gu_teknofest/product/theme/tf_radius.dart';
-import 'package:gu_teknofest/product/theme/tf_sizes.dart';
+import 'package:gu_teknofest/product/image/image_upload_view_model.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_card.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
-import 'package:gu_teknofest/product/widget/tf_logo.dart';
-import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_switch.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +26,7 @@ import 'package:tf_data/tf_data.dart';
 /// Admin ayarlar ekranı (`/admin/settings`, #71).
 ///
 /// Yöneticinin kulüp istatistiklerini, başvuru durumunu ve iletişim / sosyal
-/// medya adreslerini düzenlemesini sağlar.
+/// medya adreslerini düzenlemesini ve kulüp logosunu yüklemesini sağlar.
 class AdminSettingsView extends ConsumerStatefulWidget {
   /// Ayarlar ekranını oluşturur.
   const AdminSettingsView({super.key});
@@ -67,6 +65,11 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView>
   ) {
     final enabled = !state.isSaving;
     final isDesktop = context.isDesktop;
+    final isLogoBusy = ref.watch(
+      imageUploadViewModelProvider(const ImageOwner.clubLogo()).select(
+        (upload) => upload.isBusy,
+      ),
+    );
 
     Widget buildField(
       AdminSettingsField field, {
@@ -205,13 +208,22 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView>
       submitLabel: l10n.commonSave,
       isSubmitting: state.isSaving,
       errorMessage: state.isSaveError ? l10n.commonSaveFailed : null,
-      onSubmit: () => unawaited(onSave()),
+      onSubmit: isLogoBusy ? null : () => unawaited(onSave()),
       onCancel: onCancel,
       children: [
         statsCard,
         applicationsCard,
         contactCard,
-        _LogoFooterRow(info: info),
+        TfCard(
+          child: _LogoField(
+            info: info,
+            logoPath: state.logoPath,
+            enabled: enabled,
+            onChanged: ref
+                .read(adminSettingsViewModelProvider.notifier)
+                .setLogoPath,
+          ),
+        ),
       ],
     );
   }
@@ -250,57 +262,53 @@ class _SectionHeader extends StatelessWidget {
   }
 }
 
-class _LogoFooterRow extends StatelessWidget {
-  const _LogoFooterRow({required this.info});
+class _LogoField extends StatelessWidget {
+  const _LogoField({
+    required this.info,
+    required this.logoPath,
+    required this.enabled,
+    required this.onChanged,
+  });
 
   final ClubInfoModel info;
+  final String? logoPath;
+  final bool enabled;
+  final ValueChanged<String?> onChanged;
 
   @override
   Widget build(BuildContext context) {
     final tf = context.tf;
     final colors = tf.colors;
     final l10n = context.l10n;
-    final logoPath = info.logoPath;
-    final hasLogoPath = logoPath != null && logoPath.trim().isNotEmpty;
+    final captionStyle = tf.text.caption.copyWith(color: colors.textMuted);
 
-    final preview = hasLogoPath
-        ? SizedBox.square(
-            dimension: TfSizes.footerLogo,
-            child: TfNetworkImage(
-              path: logoPath,
-              placeholderLabel: l10n.brandName,
-              aspectRatio: 1,
-              borderRadius: TfRadius.pillAll,
-            ),
-          )
-        : const TfLogo(size: TfSizes.footerLogo, plate: true);
-
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        preview,
-        TfGap.w16,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                l10n.formImageUploadLater,
-                style: tf.text.caption.copyWith(color: colors.textMuted),
-              ),
-              if (info.updatedAt case final updatedAt?) ...[
-                TfGap.h4,
-                Text(
-                  l10n.adminSettingsLastUpdated(
-                    updatedAt.trLongDate,
-                    updatedAt.trTime,
-                  ),
-                  style: tf.text.caption.copyWith(color: colors.textMuted),
-                ),
-              ],
-            ],
-          ),
+        TfImageUploadField(
+          owner: const ImageOwner.clubLogo(),
+          path: logoPath,
+          label: l10n.adminSettingsLogo,
+          placeholderLabel: l10n.brandName,
+          aspectRatio: 1,
+          circular: true,
+          allowRemove: true,
+          enabled: enabled,
+          onChanged: onChanged,
         ),
+        TfGap.h12,
+        Text(l10n.adminSettingsLogoHint, style: captionStyle),
+        if (info.updatedAt case final updatedAt?) ...[
+          TfGap.h4,
+          Text(
+            l10n.adminSettingsLastUpdated(
+              updatedAt.trLongDate,
+              updatedAt.trTime,
+            ),
+            style: captionStyle,
+          ),
+        ],
       ],
     );
   }

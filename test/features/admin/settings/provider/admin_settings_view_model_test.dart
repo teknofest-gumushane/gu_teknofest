@@ -232,6 +232,61 @@ void main() {
       expect(state.isSaveError, isFalse);
     });
 
+    test('fetch logoPath alanını kayıttan doldurur', () async {
+      await container.read(adminSettingsViewModelProvider.notifier).fetch();
+
+      expect(
+        container.read(adminSettingsViewModelProvider).logoPath,
+        'club/logo.png',
+      );
+    });
+
+    test(
+      'setLogoPath + save yeni yolu yazar, diğer alanlar değişmez',
+      () async {
+        await container.read(adminSettingsViewModelProvider.notifier).fetch();
+        container
+            .read(adminSettingsViewModelProvider.notifier)
+            .setLogoPath('club/main/yeni.png');
+        expect(
+          container.read(adminSettingsViewModelProvider).logoPath,
+          'club/main/yeni.png',
+        );
+
+        await saveForm(
+          contactEmail: _initialInfo.contactEmail!,
+          instagramUrl: _initialInfo.instagramUrl!,
+          whatsappUrl: _initialInfo.whatsappUrl!,
+          youtubeUrl: _initialInfo.youtubeUrl!,
+          linkedinUrl: _initialInfo.linkedinUrl!,
+        );
+
+        expect(
+          fake.savedInfos.single,
+          _initialInfo.copyWith(logoPath: 'club/main/yeni.png'),
+        );
+      },
+    );
+
+    test('setLogoPath(null) + save kayıtta logoPath alanını null yapar, '
+        'diğer alanlar değişmez', () async {
+      await container.read(adminSettingsViewModelProvider.notifier).fetch();
+      container.read(adminSettingsViewModelProvider.notifier).setLogoPath(null);
+      expect(container.read(adminSettingsViewModelProvider).logoPath, isNull);
+
+      await saveForm(
+        contactEmail: _initialInfo.contactEmail!,
+        instagramUrl: _initialInfo.instagramUrl!,
+        whatsappUrl: _initialInfo.whatsappUrl!,
+        youtubeUrl: _initialInfo.youtubeUrl!,
+        linkedinUrl: _initialInfo.linkedinUrl!,
+      );
+
+      final sent = fake.savedInfos.single;
+      expect(sent.logoPath, isNull);
+      expect(sent, _initialInfo.copyWith(clearLogoPath: true));
+    });
+
     test('kaydetme hatasında isSaveError true olur ve info değişmez', () async {
       await container.read(adminSettingsViewModelProvider.notifier).fetch();
       fake.saveResult = const FirebaseFailure(FirestoreError.unavailable);
