@@ -42,10 +42,13 @@ adımını (`bash tool/quality_gate.sh`) çalıştıracaksan kur (D-40, D-43):
 
 ```bash
 bash tool/emulators.sh               # 1. terminal: Firestore, Auth, Storage ve arayüz (http://127.0.0.1:4000)
+bash tool/seed_emulator.sh           # 2. terminal: örnek veriyi ve test hesaplarını yükle (tekrar çalıştırılabilir)
 bash tool/dev.sh --env emulator      # 2. terminal: uygulamayı emülatöre bağlı aç
 ```
 
-Yalnızca güvenlik kuralı testlerini çalıştırmak için: `(cd firebase && npm test)`.
+Emülatördeki test hesapları sahte veri kipindekilerle aynıdır ve tek kaynak olarak
+`assets/mock/admin_accounts.json` dosyasında durur (bir yönetici, bir yönetici olmayan hesap).
+Yalnızca güvenlik kuralı ve tohumlama testlerini çalıştırmak için: `(cd firebase && npm test)`.
 
 Emülatör verisi `firebase/emulator-data/` altına kaydedilir ve git'e girmez; temiz başlangıç
 için `bash tool/emulators.sh --no-import` kullanılır. Gerçek Firebase hesabı gerekmez (D-40).
