@@ -577,6 +577,10 @@
   "@adminSettingsOptionalHint": { "description": "Admin ayarlar isteğe bağlı e-posta alanı ipucu." },
   "adminSettingsUrlHint": "https:// ile başlayan tam adres (isteğe bağlı)",
   "@adminSettingsUrlHint": { "description": "Admin ayarlar isteğe bağlı sosyal medya adresi alanı ipucu." },
+  "adminSettingsLogo": "Kulüp logosu",
+  "@adminSettingsLogo": { "description": "Admin ayarlar kulüp logosu yükleme alanının etiketi." },
+  "adminSettingsLogoHint": "Bu logo yalnızca yönetim panelinde saklanır; sitede TEKNOFEST logosu gösterilir.",
+  "@adminSettingsLogoHint": { "description": "Admin ayarlar kulüp logosu alanının altındaki açıklama (D-24)." },
 
   "adminGalleryEmptyTitle": "Galeride görsel yok.",
   "@adminGalleryEmptyTitle": { "description": "Admin galeri listesinde canlı görsel yokken boş durum başlığı." },

@@ -127,12 +127,15 @@ mixin AdminSettingsMixin on ConsumerState<AdminSettingsView> {
     showTfSnackBar(context, context.l10n.commonSaved);
   }
 
-  /// Kaydedilmemiş değişiklikleri ve hataları temizleyip kayıtlı bilgiye döner.
+  /// Kaydedilmemiş değişiklikleri (logo dahil) ve hataları temizleyip kayıtlı
+  /// bilgiye döner.
   void onCancel() {
-    ref.read(adminSettingsViewModelProvider.notifier).clearAllErrors();
+    final notifier = ref.read(adminSettingsViewModelProvider.notifier)
+      ..clearAllErrors();
     final info = ref.read(adminSettingsViewModelProvider).info;
     if (info != null) {
       fillFrom(info);
+      notifier.setLogoPath(info.logoPath);
     }
   }
 }

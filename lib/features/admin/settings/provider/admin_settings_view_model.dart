@@ -29,6 +29,8 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
         isFetching: false,
         isError: false,
         isSaveError: false,
+        logoPath: data.logoPath,
+        clearLogoPath: data.logoPath == null,
       ),
       FirebaseFailure() => state.copyWith(
         isFetching: false,
@@ -135,6 +137,8 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
       clearYoutubeUrl: nextYoutube == null,
       linkedinUrl: nextLinkedin,
       clearLinkedinUrl: nextLinkedin == null,
+      logoPath: state.logoPath,
+      clearLogoPath: state.logoPath == null,
     );
 
     final result = await clubInfoRepository.saveClubInfo(nextInfo);
@@ -145,12 +149,20 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
         info: data,
         isSaving: false,
         isSaveError: false,
+        logoPath: data.logoPath,
+        clearLogoPath: data.logoPath == null,
       ),
       FirebaseFailure() => state.copyWith(
         isSaving: false,
         isSaveError: true,
       ),
     };
+  }
+
+  /// Formdaki logo yolunu değiştirir; `null` logoyu kaldırır (dosya
+  /// Storage'da kalır, D-46). Kayda "Kaydet" ile yazılır.
+  void setLogoPath(String? path) {
+    state = state.copyWith(logoPath: path, clearLogoPath: path == null);
   }
 
   /// Kullanıcı [field] alanını düzenlediğinde o alanın hatasını kaldırır.

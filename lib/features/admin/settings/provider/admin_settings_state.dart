@@ -51,6 +51,7 @@ final class AdminSettingsState extends Equatable {
     this.isError = false,
     this.isSaving = false,
     this.isSaveError = false,
+    this.logoPath,
   });
 
   /// Kayıtlı kulüp bilgisi (son okunan ya da kaydedilen).
@@ -71,7 +72,11 @@ final class AdminSettingsState extends Equatable {
   /// Kaydetme hatayla sonuçlandı mı.
   final bool isSaveError;
 
-  /// Verilen alanları değişmiş kopya.
+  /// Formdaki kulüp logosu yolu; "Kaydet" ile `logoPath`'e yazılır,
+  /// `null` = logo yok (D-46).
+  final String? logoPath;
+
+  /// Verilen alanları değişmiş kopya; [clearLogoPath] logoyu `null` yapar.
   AdminSettingsState copyWith({
     ClubInfoModel? info,
     Map<AdminSettingsField, FormFieldError>? errors,
@@ -79,6 +84,8 @@ final class AdminSettingsState extends Equatable {
     bool? isError,
     bool? isSaving,
     bool? isSaveError,
+    String? logoPath,
+    bool clearLogoPath = false,
   }) => AdminSettingsState(
     info: info ?? this.info,
     errors: errors ?? this.errors,
@@ -86,6 +93,7 @@ final class AdminSettingsState extends Equatable {
     isError: isError ?? this.isError,
     isSaving: isSaving ?? this.isSaving,
     isSaveError: isSaveError ?? this.isSaveError,
+    logoPath: clearLogoPath ? null : (logoPath ?? this.logoPath),
   );
 
   @override
@@ -96,5 +104,6 @@ final class AdminSettingsState extends Equatable {
     isError,
     isSaving,
     isSaveError,
+    logoPath,
   ];
 }

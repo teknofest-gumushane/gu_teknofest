@@ -113,5 +113,29 @@ void main() {
       expect(a, isNot(equals(a.copyWith(isSaving: false))));
       expect(a, isNot(equals(a.copyWith(isSaveError: false))));
     });
+
+    test('copyWith logoPath verir, korur ve clearLogoPath ile null yapar; '
+        'eşitlik logoPath karşılaştırır', () {
+      const initial = AdminSettingsState(info: sampleInfo);
+      expect(initial.logoPath, isNull);
+
+      final withLogo = initial.copyWith(logoPath: 'club/main/logo.png');
+      expect(withLogo.logoPath, 'club/main/logo.png');
+      expect(withLogo.info, sampleInfo);
+      expect(withLogo, isNot(equals(initial)));
+
+      final kept = withLogo.copyWith(isSaving: true);
+      expect(kept.logoPath, 'club/main/logo.png');
+
+      final cleared = kept.copyWith(clearLogoPath: true);
+      expect(cleared.logoPath, isNull);
+      expect(cleared.isSaving, isTrue);
+
+      final clearWins = withLogo.copyWith(
+        logoPath: 'club/main/yeni.png',
+        clearLogoPath: true,
+      );
+      expect(clearWins.logoPath, isNull);
+    });
   });
 }

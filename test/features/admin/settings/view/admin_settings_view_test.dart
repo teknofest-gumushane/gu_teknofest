@@ -7,9 +7,10 @@ import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/admin/settings/view/admin_settings_view.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/date_time_x.dart';
+import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
-import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_switch.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
@@ -17,6 +18,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../../../../fakes/fake_club_info_repository.dart';
+import '../../../../fakes/fake_image_file_picker.dart';
+import '../../../../fakes/fake_image_upload_repository.dart';
 import '../../../../fakes/fake_image_url_repository.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/tf_test_sizes.dart';
@@ -45,9 +48,15 @@ TfTextField _tfField(WidgetTester tester, String label) => tester.widget(
   find.byWidgetPredicate((w) => w is TfTextField && w.label == label),
 );
 
+TfButton _button(WidgetTester tester, String label) => tester.widget<TfButton>(
+  find.byWidgetPredicate((w) => w is TfButton && w.label == label),
+);
+
 void main() {
   late AppLocalizations l10n;
   late FakeClubInfoRepository clubInfoRepo;
+  late FakeImageFilePicker picker;
+  late FakeImageUploadRepository uploadRepo;
 
   setUpAll(() async => l10n = await loadL10n());
 
@@ -58,7 +67,12 @@ void main() {
       ..registerSingleton<ClubInfoRepository>(clubInfoRepo)
       ..registerSingleton<ImageUrlRepository>(
         FakeImageUrlRepository(const FirebaseSuccess(null)),
+      )
+      ..registerSingleton<ImageUploadRepository>(
+        uploadRepo = FakeImageUploadRepository(),
       );
+    picker = FakeImageFilePicker(image: samplePng());
+    await registerFakeImageFilePicker(picker);
     addTearDown(ProjectDependency.reset);
   });
 
@@ -75,7 +89,7 @@ void main() {
   group('AdminSettingsView · okuma durumları ve başlangıç görünümü', () {
     testWidgets(
       'dolu durumda sayı ve adres alanları kayıtlı değerlerle, anahtar kayıtlı '
-      'durumda, logo satırı ve son güncelleme görünür',
+      'durumda, logo alanı, ipucu ve son güncelleme görünür',
       (tester) async {
         final semantics = tester.ensureSemantics();
         try {
@@ -138,9 +152,15 @@ void main() {
             );
           }
 
-          // Logo satırı ve son güncelleme metni.
-          expect(find.byType(TfLogo), findsOneWidget);
-          expect(find.text(l10n.formImageUploadLater), findsOneWidget);
+          // Logo alanı, ipucu ve son güncelleme metni.
+          final logoField = tester.widget<TfImageUploadField>(
+            find.byType(TfImageUploadField),
+          );
+          expect(logoField.owner, const ImageOwner.clubLogo());
+          expect(logoField.path, isNull);
+          expect(logoField.label, l10n.adminSettingsLogo);
+          expect(find.text(l10n.adminSettingsLogoHint), findsOneWidget);
+          expect(find.text(l10n.formImageUploadLater), findsNothing);
           expect(
             find.text(
               l10n.adminSettingsLastUpdated(
@@ -155,19 +175,6 @@ void main() {
         }
       },
     );
-
-    testWidgets('logoPath doluysa TfNetworkImage önizlemesi gösterilir', (
-      tester,
-    ) async {
-      clubInfoRepo.result = FirebaseSuccess(
-        _fullInfo.copyWith(logoPath: 'club/logo.png'),
-      );
-
-      await pumpSettings(tester);
-
-      expect(find.byType(TfNetworkImage), findsOneWidget);
-      expect(find.byType(TfLogo), findsNothing);
-    });
 
     testWidgets('okuma sürerken TfLoadingState görünür', (tester) async {
       final completer = Completer<FirestoreResult<ClubInfoModel>>();
@@ -368,6 +375,81 @@ void main() {
     });
   });
 
+  group('AdminSettingsView · kulüp logosu', () {
+    testWidgets('logo seçilince önizleme gelir ve Kaydet yeni yolu yazar', (
+      tester,
+    ) async {
+      await pumpSettings(tester);
+      expect(find.byType(TfNetworkImage), findsNothing);
+
+      await tester.ensureVisible(find.text(l10n.imageUploadPick));
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pumpAndSettle();
+
+      final expectedPath = const ImageOwner.clubLogo().pathFor(
+        FakeImageUploadRepository.defaultFileName,
+      );
+      expect(picker.pickCount, 1);
+      expect(uploadRepo.calls.single.owner, const ImageOwner.clubLogo());
+      expect(find.byType(TfNetworkImage), findsOneWidget);
+      expect(find.text(l10n.imageUploadChange), findsOneWidget);
+
+      await tester.ensureVisible(find.text(l10n.commonSave));
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pumpAndSettle();
+
+      expect(clubInfoRepo.savedInfos.single.logoPath, expectedPath);
+    });
+
+    testWidgets('Kaldır önizlemeyi kaldırır ve Kaydet logoPath alanını null '
+        'yazar', (tester) async {
+      clubInfoRepo.result = FirebaseSuccess(
+        _fullInfo.copyWith(logoPath: 'club/main/logo.png'),
+      );
+      await pumpSettings(tester);
+      expect(find.byType(TfNetworkImage), findsOneWidget);
+
+      await tester.ensureVisible(find.text(l10n.imageUploadRemove));
+      await tester.tap(find.text(l10n.imageUploadRemove));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TfNetworkImage), findsNothing);
+      expect(find.text(l10n.imageUploadRemove), findsNothing);
+      expect(picker.pickCount, 0);
+
+      await tester.ensureVisible(find.text(l10n.commonSave));
+      await tester.tap(find.text(l10n.commonSave));
+      await tester.pumpAndSettle();
+
+      expect(clubInfoRepo.savedInfos.single.logoPath, isNull);
+    });
+
+    testWidgets('logo yüklenirken Kaydet devre dışıdır', (tester) async {
+      final upload = Completer<StorageResult<String>>();
+      uploadRepo.pending = upload;
+      await pumpSettings(tester);
+      expect(_button(tester, l10n.commonSave).onPressed, isNotNull);
+
+      await tester.ensureVisible(find.text(l10n.imageUploadPick));
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pump();
+
+      expect(_button(tester, l10n.commonSave).onPressed, isNull);
+
+      upload.complete(
+        FirebaseSuccess(
+          const ImageOwner.clubLogo().pathFor(
+            FakeImageUploadRepository.defaultFileName,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(_button(tester, l10n.commonSave).onPressed, isNotNull);
+      expect(clubInfoRepo.savedInfos, isEmpty);
+    });
+  });
+
   group('AdminSettingsView · genişlikler, düzen ve klavye', () {
     for (final size in TfTestSizes.all) {
       testWidgets('${size.width.toInt()} px genişliğinde taşma yok', (
@@ -448,7 +530,16 @@ void main() {
         await tester.pump();
       }
 
-      // Sıradaki odaklar: Vazgeç → Kaydet.
+      // Sıradaki odaklar: logo "Görsel seç" → Vazgeç → Kaydet.
+      expect(
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<TfButton>()
+            ?.label,
+        l10n.imageUploadPick,
+      );
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+
       final cancelFocus = Focus.of(
         tester.element(find.text(l10n.commonCancel)),
       );
