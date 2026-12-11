@@ -80,6 +80,9 @@ abstract final class TfSizes {
   /// Ekibimiz üye kartındaki avatar çapı.
   static const double memberAvatar = 96;
 
+  /// Admin galeri listesi satırındaki küçük görsel önizlemesinin genişliği.
+  static const double adminThumbnail = 96;
+
   /// Yönetici giriş kartının en fazla genişliği.
   static const double authCardMaxWidth = 440;
 

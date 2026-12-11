@@ -22,8 +22,43 @@ final class FakeGalleryRepository implements GalleryRepository {
     [],
   );
 
+  /// Verilirse bir sonraki [fetchDeletedGalleryItems] çağrısı bu tamamlayıcıyı
+  /// bekler ve ardından temizlenir.
+  Completer<FirestoreResult<List<GalleryItemModel>>>? deletedPending;
+
   /// [fetchDeletedGalleryItems] çağrı sayısı.
   int fetchDeletedCount = 0;
+
+  /// Bir sonraki [saveGalleryItem] çağrısının döneceği sonuç; `null` ise
+  /// kaydedilen öğeyi başarıyla döner.
+  FirestoreResult<GalleryItemModel>? saveResult;
+
+  /// Verilirse bir sonraki [saveGalleryItem] çağrısı bu tamamlayıcıyı bekler
+  /// ve ardından temizlenir.
+  Completer<FirestoreResult<GalleryItemModel>>? savePending;
+
+  /// [saveGalleryItem] ile gönderilen tüm galeri kayıtları.
+  final List<GalleryItemModel> savedItems = [];
+
+  /// Bir sonraki [softDeleteGalleryItem] çağrısının döneceği sonuç.
+  FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
+
+  /// Verilirse bir sonraki [softDeleteGalleryItem] çağrısı bu tamamlayıcıyı
+  /// bekler ve ardından temizlenir.
+  Completer<FirestoreResult<void>>? softDeletePending;
+
+  /// Bir sonraki [restoreGalleryItem] çağrısının döneceği sonuç.
+  FirestoreResult<void> restoreResult = const FirebaseSuccess(null);
+
+  /// Verilirse bir sonraki [restoreGalleryItem] çağrısı bu tamamlayıcıyı
+  /// bekler ve ardından temizlenir.
+  Completer<FirestoreResult<void>>? restorePending;
+
+  /// [softDeleteGalleryItem] ile silinen kimlikler.
+  final List<String> softDeletedIds = [];
+
+  /// [restoreGalleryItem] ile geri alınan kimlikler.
+  final List<String> restoredIds = [];
 
   @override
   Future<FirestoreResult<List<GalleryItemModel>>> fetchGallery() async {
@@ -40,19 +75,48 @@ final class FakeGalleryRepository implements GalleryRepository {
   Future<FirestoreResult<List<GalleryItemModel>>>
   fetchDeletedGalleryItems() async {
     fetchDeletedCount++;
+    final completer = deletedPending;
+    if (completer != null) {
+      deletedPending = null;
+      return completer.future;
+    }
     return deletedResult;
   }
 
   @override
   Future<FirestoreResult<GalleryItemModel>> saveGalleryItem(
     GalleryItemModel item,
-  ) => throw UnimplementedError();
+  ) async {
+    savedItems.add(item);
+    final completer = savePending;
+    if (completer != null) {
+      savePending = null;
+      return completer.future;
+    }
+    final custom = saveResult;
+    if (custom != null) return custom;
+    return FirebaseSuccess(item);
+  }
 
   @override
-  Future<FirestoreResult<void>> softDeleteGalleryItem(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> softDeleteGalleryItem(String id) async {
+    softDeletedIds.add(id);
+    final completer = softDeletePending;
+    if (completer != null) {
+      softDeletePending = null;
+      return completer.future;
+    }
+    return softDeleteResult;
+  }
 
   @override
-  Future<FirestoreResult<void>> restoreGalleryItem(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> restoreGalleryItem(String id) async {
+    restoredIds.add(id);
+    final completer = restorePending;
+    if (completer != null) {
+      restorePending = null;
+      return completer.future;
+    }
+    return restoreResult;
+  }
 }
