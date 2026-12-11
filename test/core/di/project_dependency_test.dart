@@ -5,6 +5,8 @@ import 'package:gu_teknofest/core/di/project_dependency_mixin.dart';
 import 'package:gu_teknofest/core/env/app_environment.dart';
 import 'package:tf_data/tf_data.dart';
 
+import '../../fakes/fake_firebase_services.dart';
+
 final class _Consumer with ProjectDependencyMixin {}
 
 void main() {
@@ -76,6 +78,45 @@ void main() {
       );
     },
   );
+
+  test(
+    'ENV=emulator backend ile içerik ve oturum Firebase, başvuru ve görsel sahte',
+    () async {
+      final backend = FirebaseBackend(
+        firestore: FakeFirestoreService(),
+        auth: FakeAuthService(),
+        storage: FakeStorageService(),
+      );
+
+      await ProjectDependency.setup(
+        env: AppEnv.emulator,
+        mockAssetLoader: loader,
+        backend: backend,
+      );
+
+      expect(GetIt.I<ClubInfoRepository>(), isA<FirebaseClubInfoRepository>());
+      expect(GetIt.I<ProjectRepository>(), isA<FirebaseProjectRepository>());
+      expect(GetIt.I<EventRepository>(), isA<FirebaseEventRepository>());
+      expect(GetIt.I<MemberRepository>(), isA<FirebaseMemberRepository>());
+      expect(GetIt.I<GalleryRepository>(), isA<FirebaseGalleryRepository>());
+      expect(GetIt.I<AuthRepository>(), isA<FirebaseAuthRepository>());
+      expect(
+        GetIt.I<JoinApplicationRepository>(),
+        isA<MockJoinApplicationRepository>(),
+      );
+      expect(GetIt.I<ImageUrlRepository>(), isA<MockImageUrlRepository>());
+    },
+  );
+
+  test('ENV=emulator backend verilmezse StateError fırlatır', () async {
+    await expectLater(
+      () => ProjectDependency.setup(
+        env: AppEnv.emulator,
+        mockAssetLoader: loader,
+      ),
+      throwsStateError,
+    );
+  });
 
   test('reset kayıtları siler', () async {
     await ProjectDependency.setup(mockAssetLoader: loader);

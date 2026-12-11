@@ -36,6 +36,7 @@ export 'src/models/project_model.dart';
 export 'src/repositories/auth_repository.dart';
 export 'src/repositories/club_info_repository.dart';
 export 'src/repositories/event_repository.dart';
+export 'src/repositories/firebase_auth_repository.dart';
 export 'src/repositories/firebase_club_info_repository.dart';
 export 'src/repositories/firebase_event_repository.dart';
 export 'src/repositories/firebase_gallery_repository.dart';

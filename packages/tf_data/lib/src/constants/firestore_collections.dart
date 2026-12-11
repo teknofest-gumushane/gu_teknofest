@@ -20,4 +20,9 @@ abstract final class FirestoreCollections {
 
   /// Takıma Katıl başvuruları (D-14).
   static const String applications = 'applications';
+
+  /// Yönetici izin listesi: belge kimliği Auth uid'idir; belge varsa kullanıcı
+  /// yöneticidir. İstemci yazamaz (Security Rules); konsoldan ya da emülatör
+  /// tohumlamasıyla eklenir.
+  static const String admins = 'admins';
 }

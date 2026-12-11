@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 import {
   ACCOUNTS_FILE,
+  ADMINS_COLLECTION,
   CLUB_INFO_DOC_ID,
   SEED_FILES,
   seed,
@@ -492,9 +493,11 @@ describe('SEED_FILES ↔ FirestoreCollections paritesi', () => {
     }
 
     assert.equal(CLUB_INFO_DOC_ID, constants.clubInfoDoc);
+    assert.equal(ADMINS_COLLECTION, constants.admins);
 
-    // `clubInfoDoc` belge kimliğidir; `applications` bilinçli olarak tohumlanmaz (#74).
-    const nonSeededKeys = new Set(['clubInfoDoc', 'applications']);
+    // `clubInfoDoc` belge kimliğidir; `applications` bilinçli olarak tohumlanmaz
+    // (#74); `admins` ayrı olarak `ACCOUNTS_FILE` üzerinden tohumlanır (#73, #74).
+    const nonSeededKeys = new Set(['clubInfoDoc', 'applications', 'admins']);
     const dartCollections = new Set(
       Object.entries(constants)
         .filter(([key]) => !nonSeededKeys.has(key))

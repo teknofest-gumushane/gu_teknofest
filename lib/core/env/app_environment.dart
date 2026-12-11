@@ -38,7 +38,7 @@ abstract final class AppEnvironment {
     ),
   };
 
-  /// [env] için gerçek veri kaynağı bağlı mı. Backend fazına kadar yalnızca
-  /// sahte veri vardır; diğer ortamlar da sahte veriyle açılır (D-26).
-  static bool hasBackend(AppEnv env) => false;
+  /// [env] için gerçek veri kaynağı bağlı mı. Şimdilik yalnızca `emulator`
+  /// ortamı Firebase repository'lerini kullanır (`prod` #76'da açılır; D-26).
+  static bool hasBackend(AppEnv env) => env == AppEnv.emulator;
 }

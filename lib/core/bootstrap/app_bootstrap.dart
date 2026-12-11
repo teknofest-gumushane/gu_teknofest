@@ -19,8 +19,8 @@ abstract final class AppBootstrap {
     AppErrorHandler.install();
     usePathUrlStrategy();
     await initializeDateFormatting(dateLocale);
-    await FirebaseBootstrap.initialize(AppEnvironment.current);
-    await ProjectDependency.setup();
+    final backend = await FirebaseBootstrap.initialize(AppEnvironment.current);
+    await ProjectDependency.setup(backend: backend);
     runApp(ProviderScope(child: appBuilder()));
   }
 }

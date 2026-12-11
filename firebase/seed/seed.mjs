@@ -28,7 +28,8 @@ export const ACCOUNTS_FILE = 'admin_accounts.json';
 
 /** `clubInfo` tek belge kimliği (`FirestoreCollections.clubInfoDoc`). */
 export const CLUB_INFO_DOC_ID = 'main';
-const ADMINS_COLLECTION = 'admins';
+/** Yönetici izin listesi koleksiyonu (`FirestoreCollections.admins`). */
+export const ADMINS_COLLECTION = 'admins';
 const ALLOWED_HOSTS = new Set(['127.0.0.1', 'localhost']);
 const ISO_TIMESTAMP_RE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
