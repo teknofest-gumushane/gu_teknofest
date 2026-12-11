@@ -508,6 +508,65 @@
   "adminGalleryFormTitle": "Başlık",
   "@adminGalleryFormTitle": { "description": "Admin galeri formunda başlık alanı etiketi." },
 
+  "adminApplicationsEmptyTitle": "Henüz başvuru yok.",
+  "@adminApplicationsEmptyTitle": { "description": "Admin başvurular canlı listesi boşken gösterilen başlık." },
+  "adminApplicationsDeletedEmptyTitle": "Silinmiş başvuru yok.",
+  "@adminApplicationsDeletedEmptyTitle": { "description": "Admin başvurular silinenler listesi boşken gösterilen başlık." },
+  "adminApplicationsErrorMessage": "Başvurular yüklenemedi.",
+  "@adminApplicationsErrorMessage": { "description": "Admin başvurular listesi yüklenemediğinde gösterilen hata mesajı." },
+  "adminApplicationFullName": "{firstName} {lastName}",
+  "@adminApplicationFullName": {
+    "description": "Başvuranın ad ve soyadının birlikte gösterimi.",
+    "placeholders": {
+      "firstName": { "type": "String", "example": "Örnek" },
+      "lastName": { "type": "String", "example": "Başvuran" }
+    }
+  },
+  "adminApplicationMeta": "{classYear} · {department}",
+  "@adminApplicationMeta": {
+    "description": "Başvuru satırında sınıf ve bölüm alt başlığı.",
+    "placeholders": {
+      "classYear": { "type": "String", "example": "2. sınıf" },
+      "department": { "type": "String", "example": "Bilgisayar Mühendisliği" }
+    }
+  },
+  "adminApplicationViewSemantics": "{name} başvurusunun ayrıntısını aç",
+  "@adminApplicationViewSemantics": {
+    "description": "Başvuru satırındaki ayrıntı ikon düğmesinin ekran okuyucu etiketi.",
+    "placeholders": { "name": { "type": "String", "example": "Örnek Başvuran" } }
+  },
+  "adminApplicationDetailTitle": "Başvuru ayrıntısı",
+  "@adminApplicationDetailTitle": { "description": "Admin başvuru ayrıntı sayfasının başlığı." },
+  "adminApplicationSubmittedAt": "Başvuru tarihi",
+  "@adminApplicationSubmittedAt": { "description": "Başvuru ayrıntı sayfasında başvuru tarihi alanının etiketi." },
+  "adminApplicationSubmittedAtValue": "{date} {time}",
+  "@adminApplicationSubmittedAtValue": {
+    "description": "Başvuru tarih ve saatinin birlikte gösterimi.",
+    "placeholders": {
+      "date": { "type": "String", "example": "1 Aralık 2026" },
+      "time": { "type": "String", "example": "14:30" }
+    }
+  },
+  "adminApplicationNoAbout": "Belirtilmemiş.",
+  "@adminApplicationNoAbout": { "description": "Başvuruda kendinizden bahsedin alanı boşken gösterilen metin." },
+  "adminApplicationFieldSemantics": "{label}: {value}",
+  "@adminApplicationFieldSemantics": {
+    "description": "Başvuru ayrıntı sayfasında her etiket/değer satırının ekran okuyucu etiketi.",
+    "placeholders": {
+      "label": { "type": "String", "example": "E-posta" },
+      "value": { "type": "String", "example": "ornek@ornek.test" }
+    }
+  },
+  "adminApplicationKvkk": "Aydınlatma metni onayı",
+  "@adminApplicationKvkk": { "description": "Başvuru ayrıntı sayfasında KVKK onay alanının etiketi." },
+  "adminApplicationKvkkAccepted": "Onaylandı (metin sürümü: {version})",
+  "@adminApplicationKvkkAccepted": {
+    "description": "Başvuruda KVKK onayı verildiğinde gösterilen değer.",
+    "placeholders": { "version": { "type": "String", "example": "taslak" } }
+  },
+  "adminApplicationKvkkMissing": "Kayıtlı onay yok",
+  "@adminApplicationKvkkMissing": { "description": "KVKK onayı kaydı olmayan eski başvurular için gösterilen değer." },
+
   "footerAddress": "Bağlarbaşı Mahallesi, Gümüşhane Üniversitesi Merkez Kampüsü, 29100 Merkez / Gümüşhane",
   "@footerAddress": { "description": "Alt bilgi posta adresi — GEÇİCİ İÇERİK (#21): kulüp onaylı adresle güncellenecek." },
   "footerNote": "Bu site Gümüşhane Üniversitesi Teknofest Kulübü öğrencileri tarafından kulüp projelerini, etkinliklerini ve duyurularını paylaşmak amacıyla hazırlanmıştır.",

@@ -243,12 +243,4 @@ void main() {
       await expectLater(future, completes);
     });
   });
-
-  group('FakeJoinApplicationRepository', () {
-    test('kullanılmayan metotlar UnimplementedError fırlatır', () {
-      expect(fake.fetchApplications, throwsUnimplementedError);
-      expect(() => fake.softDeleteApplication('1'), throwsUnimplementedError);
-      expect(() => fake.restoreApplication('1'), throwsUnimplementedError);
-    });
-  });
 }

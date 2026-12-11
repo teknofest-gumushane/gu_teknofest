@@ -21,12 +21,43 @@ final class FakeJoinApplicationRepository implements JoinApplicationRepository {
   /// Gönderilen son başvuru modeli.
   JoinApplicationModel? lastSubmitted;
 
+  /// Bir sonraki [fetchApplications] çağrısının döneceği sonuç.
+  FirestoreResult<List<JoinApplicationModel>> fetchResult =
+      const FirebaseSuccess([]);
+
+  /// Verilirse bir sonraki [fetchApplications] çağrısı bu tamamlayıcıyı bekler
+  /// ve ardından temizlenir.
+  Completer<FirestoreResult<List<JoinApplicationModel>>>? pendingFetch;
+
+  /// [fetchApplications] çağrı sayısı.
+  int fetchCount = 0;
+
   /// Bir sonraki [fetchDeletedApplications] çağrısının döneceği sonuç.
   FirestoreResult<List<JoinApplicationModel>> deletedResult =
       const FirebaseSuccess([]);
 
   /// [fetchDeletedApplications] çağrı sayısı.
   int fetchDeletedCount = 0;
+
+  /// Bir sonraki [softDeleteApplication] çağrısının döneceği sonuç.
+  FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
+
+  /// Verilirse bir sonraki [softDeleteApplication] çağrısı bu tamamlayıcıyı
+  /// bekler ve ardından temizlenir.
+  Completer<FirestoreResult<void>>? pendingSoftDelete;
+
+  /// Bir sonraki [restoreApplication] çağrısının döneceği sonuç.
+  FirestoreResult<void> restoreResult = const FirebaseSuccess(null);
+
+  /// Verilirse bir sonraki [restoreApplication] çağrısı bu tamamlayıcıyı
+  /// bekler ve ardından temizlenir.
+  Completer<FirestoreResult<void>>? pendingRestore;
+
+  /// [softDeleteApplication] ile silinen kimlikler.
+  final List<String> softDeletedIds = [];
+
+  /// [restoreApplication] ile geri alınan kimlikler.
+  final List<String> restoredIds = [];
 
   @override
   Future<FirestoreResult<JoinApplicationModel>> submitApplication(
@@ -43,8 +74,16 @@ final class FakeJoinApplicationRepository implements JoinApplicationRepository {
   }
 
   @override
-  Future<FirestoreResult<List<JoinApplicationModel>>> fetchApplications() =>
-      throw UnimplementedError();
+  Future<FirestoreResult<List<JoinApplicationModel>>>
+  fetchApplications() async {
+    fetchCount++;
+    final completer = pendingFetch;
+    if (completer != null) {
+      pendingFetch = null;
+      return completer.future;
+    }
+    return fetchResult;
+  }
 
   @override
   Future<FirestoreResult<List<JoinApplicationModel>>>
@@ -54,10 +93,24 @@ final class FakeJoinApplicationRepository implements JoinApplicationRepository {
   }
 
   @override
-  Future<FirestoreResult<void>> softDeleteApplication(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> softDeleteApplication(String id) async {
+    softDeletedIds.add(id);
+    final completer = pendingSoftDelete;
+    if (completer != null) {
+      pendingSoftDelete = null;
+      return completer.future;
+    }
+    return softDeleteResult;
+  }
 
   @override
-  Future<FirestoreResult<void>> restoreApplication(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> restoreApplication(String id) async {
+    restoredIds.add(id);
+    final completer = pendingRestore;
+    if (completer != null) {
+      pendingRestore = null;
+      return completer.future;
+    }
+    return restoreResult;
+  }
 }
