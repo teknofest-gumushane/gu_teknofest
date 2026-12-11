@@ -10,6 +10,7 @@ import 'package:gu_teknofest/product/extension/date_time_x.dart';
 import 'package:gu_teknofest/product/navigation/routes/admin_routes.dart';
 import 'package:gu_teknofest/product/widget/tf_snack_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
 mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
   final Map<AdminEventField, TextEditingController> controllers = {
@@ -29,6 +30,11 @@ mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
   int? selectedMinute;
   bool _isInitialized = false;
 
+  /// Görsel satırlarının kalıcı anahtarları (`images` sırasıyla). Satırın
+  /// metin denetleyicileri kaldırma sonrası yanlış görsele geçmesin diye
+  /// konumdan bağımsızdır; yeni görsel sona eklendikçe uzatılır.
+  final List<Key> _imageRowKeys = [];
+
   bool get isInitialized => _isInitialized;
   TextEditingController controllerOf(AdminEventField field) =>
       controllers[field]!;
@@ -39,6 +45,7 @@ mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
     super.initState();
     if (widget.id == null) {
       _isInitialized = true;
+      unawaited(Future<void>.microtask(_startNew));
     } else {
       unawaited(Future<void>.microtask(_load));
     }
@@ -56,6 +63,12 @@ mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
   }
 
   Future<void> onRetryLoad() => _load();
+
+  /// Yeni etkinlik için görsel klasörü kimliğini ayırır.
+  void _startNew() {
+    if (!mounted) return;
+    ref.read(adminEventFormViewModelProvider.notifier).startNew();
+  }
 
   Future<void> _load() async {
     final id = widget.id;
@@ -81,6 +94,42 @@ mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
       ref.read(adminEventFormViewModelProvider.notifier).clearError(field);
 
   void onCancel() => const AdminEventsRoute().go(context);
+
+  /// [index]'teki görsel satırının kalıcı anahtarı.
+  Key imageRowKey(int index) {
+    while (_imageRowKeys.length <= index) {
+      _imageRowKeys.add(UniqueKey());
+    }
+    return _imageRowKeys[index];
+  }
+
+  /// Görselleri seçtirip toplu yükler (view model) ve özet bildirimini
+  /// gösterir; seçim kesildiyse bildirime sınır bilgisi de eklenir.
+  Future<void> addImages() async {
+    final summary = await ref
+        .read(adminEventFormViewModelProvider.notifier)
+        .addImages();
+    if (summary == null || !mounted) return;
+    final l10n = context.l10n;
+    // Ardışık iki bildirim birbirini kapatır; iki ayrı cümle tek bildirimde
+    // ayrı satırlarda gösterilir.
+    final message = [
+      l10n.imageBatchSummary(summary.done, summary.failed).trim(),
+      if (summary.truncated)
+        l10n.imageBatchTruncated(Limits.imageBatchMaxCount),
+    ].join('\n');
+    showTfSnackBar(context, message, isError: summary.failed > 0);
+  }
+
+  /// Yükleme ilerleme listesini kapatır.
+  void clearUploads() =>
+      ref.read(adminEventFormViewModelProvider.notifier).clearUploads();
+
+  /// [index]'teki görseli listeden çıkarır; dosya silinmez (D-47).
+  void removeImage(int index) {
+    if (index < _imageRowKeys.length) _imageRowKeys.removeAt(index);
+    ref.read(adminEventFormViewModelProvider.notifier).removeImage(index);
+  }
 
   Future<void> pickDate() async {
     final now = ref

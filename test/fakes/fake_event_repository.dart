@@ -25,6 +25,19 @@ final class FakeEventRepository implements EventRepository {
 
   FirestoreResult<EventModel>? saveResult;
   final List<EventModel> savedItems = [];
+
+  /// [newEventId] çağrılarının döneceği kimlik.
+  String nextId = 'etkinlik-taslak';
+
+  /// [newEventId] çağrı sayısı.
+  int newIdCount = 0;
+
+  /// Bir sonraki [createEvent] çağrısının döneceği sonuç; `null` ise gelen
+  /// öğeyi başarıyla döner.
+  FirestoreResult<EventModel>? createResult;
+
+  /// [createEvent] ile gönderilen tüm kayıtlar.
+  final List<EventModel> createdItems = [];
   FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
   FirestoreResult<void> restoreResult = const FirebaseSuccess(null);
   final List<String> softDeletedIds = [];
@@ -54,6 +67,18 @@ final class FakeEventRepository implements EventRepository {
         FirebaseSuccess(
           item.id.isEmpty ? item.copyWith(id: 'etkinlik-test') : item,
         );
+  }
+
+  @override
+  String newEventId() {
+    newIdCount++;
+    return nextId;
+  }
+
+  @override
+  Future<FirestoreResult<EventModel>> createEvent(EventModel item) async {
+    createdItems.add(item);
+    return createResult ?? FirebaseSuccess(item);
   }
 
   @override
