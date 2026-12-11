@@ -20,7 +20,7 @@ void main() {
   };
 
   test(
-    'setup tüm repository arayüzlerini ve oturum araçlarını kaydeder',
+    "setup tüm repository arayüzlerini ve oturum araçlarını kaydeder; mock'ta görsel sahte",
     () async {
       await ProjectDependency.setup(mockAssetLoader: loader);
 
@@ -34,6 +34,12 @@ void main() {
       expect(GetIt.I.isRegistered<GalleryRepository>(), isTrue);
       expect(GetIt.I.isRegistered<JoinApplicationRepository>(), isTrue);
       expect(GetIt.I.isRegistered<ImageUrlRepository>(), isTrue);
+      expect(GetIt.I.isRegistered<ImageUploadRepository>(), isTrue);
+      expect(GetIt.I<ImageUrlRepository>(), isA<MockImageUrlRepository>());
+      expect(
+        GetIt.I<ImageUploadRepository>(),
+        isA<MockImageUploadRepository>(),
+      );
     },
   );
 
@@ -51,12 +57,13 @@ void main() {
     expect(info.dataOrNull!.memberCount, 7);
     expect(imageUrl, isA<FirebaseSuccess<String?, StorageError>>());
     expect(imageUrl.dataOrNull, isNull);
+    expect(consumer.imageUploadRepository, isA<MockImageUploadRepository>());
     expect(signIn, isA<FirebaseSuccess<AdminSession, AuthError>>());
     expect(consumer.loginThrottle.check('yonetici@ornek.test'), isNull);
   });
 
   test(
-    'ENV=prod backend ile içerik, oturum ve başvuru Firebase; görsel sahte',
+    'ENV=prod backend ile içerik, oturum, başvuru ve görsel Firebase',
     () async {
       final backend = FirebaseBackend(
         firestore: FakeFirestoreService(),
@@ -80,7 +87,11 @@ void main() {
         GetIt.I<JoinApplicationRepository>(),
         isA<FirebaseJoinApplicationRepository>(),
       );
-      expect(GetIt.I<ImageUrlRepository>(), isA<MockImageUrlRepository>());
+      expect(GetIt.I<ImageUrlRepository>(), isA<FirebaseImageUrlRepository>());
+      expect(
+        GetIt.I<ImageUploadRepository>(),
+        isA<FirebaseImageUploadRepository>(),
+      );
     },
   );
 
@@ -95,7 +106,7 @@ void main() {
   });
 
   test(
-    'ENV=emulator backend ile içerik, oturum ve başvuru Firebase; görsel sahte',
+    'ENV=emulator backend ile içerik, oturum, başvuru ve görsel Firebase',
     () async {
       final backend = FirebaseBackend(
         firestore: FakeFirestoreService(),
@@ -119,7 +130,11 @@ void main() {
         GetIt.I<JoinApplicationRepository>(),
         isA<FirebaseJoinApplicationRepository>(),
       );
-      expect(GetIt.I<ImageUrlRepository>(), isA<MockImageUrlRepository>());
+      expect(GetIt.I<ImageUrlRepository>(), isA<FirebaseImageUrlRepository>());
+      expect(
+        GetIt.I<ImageUploadRepository>(),
+        isA<FirebaseImageUploadRepository>(),
+      );
     },
   );
 

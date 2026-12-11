@@ -33,11 +33,16 @@ abstract final class ProjectDependency {
     );
     GetIt.I
       ..registerSingleton<AppClock>(clock)
-      ..registerSingleton<LoginThrottle>(LoginThrottle(clock))
-      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
+      ..registerSingleton<LoginThrottle>(LoginThrottle(clock));
 
     if (useFirebase && backend != null) {
       GetIt.I
+        ..registerSingleton<ImageUrlRepository>(
+          FirebaseImageUrlRepository(backend.storage),
+        )
+        ..registerSingleton<ImageUploadRepository>(
+          FirebaseImageUploadRepository(backend.storage, clock: clock),
+        )
         ..registerSingleton<ClubInfoRepository>(
           FirebaseClubInfoRepository(backend.firestore),
         )
@@ -61,6 +66,15 @@ abstract final class ProjectDependency {
         );
     } else {
       GetIt.I
+        ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository())
+        ..registerSingleton<ImageUploadRepository>(
+          MockImageUploadRepository(
+            clock: clock,
+            latency: mockAssetLoader == null
+                ? AppDurations.mockLatency
+                : Duration.zero,
+          ),
+        )
         ..registerSingleton<ClubInfoRepository>(
           MockClubInfoRepository(source, clock: clock),
         )
