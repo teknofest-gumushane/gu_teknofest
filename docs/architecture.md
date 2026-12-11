@@ -32,8 +32,8 @@ gu_teknofest/
 ├── .claude/                      settings.json, launch.json, skills/, agents/
 ├── .github/                      workflows/ci.yml, ISSUE_TEMPLATE/ (görev, hata, öneri), PULL_REQUEST_TEMPLATE.md
 ├── docs/                         ekip-rehberi, analiz, architecture, decisions, packages, token-map
-├── firebase/                     firebase.json, .firebaserc, firestore.rules, storage.rules, firestore.indexes.json, package.json, test/ (D-40, D-43)
-├── tool/                         betikler (emulators.sh, dev.sh …; tool/README.md)
+├── firebase/                     firebase.json, .firebaserc, firestore.rules, storage.rules, firestore.indexes.json, package.json, seed/, test/ (D-40, D-43)
+├── tool/                         betikler (emulators.sh, seed_emulator.sh, dev.sh …; tool/README.md)
 ├── assets/
 │   ├── README.md                 logo ve yazı tipi notları
 │   ├── fonts/                    Inter (400, 500, 600)

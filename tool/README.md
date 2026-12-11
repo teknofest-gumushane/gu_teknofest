@@ -10,6 +10,7 @@ Projedeki tüm tekrarlayan işler bu klasördeki betiklerle yapılır. Hepsi pro
 | `setup.sh` | Bağımlılıkları kurar, kod üretir, git hook'unu kurar | Taze klonda, bir kez |
 | `dev.sh` | Uygulamayı Chrome'da çalıştırır | Geliştirirken |
 | `emulators.sh` | Firebase yerel emülatörlerini başlatır (Firestore, Auth, Storage, arayüz) | `--env emulator` ile çalışırken |
+| `seed_emulator.sh` | Çalışan emülatöre örnek veri ve test hesaplarını yükler | Emülatörü ilk açtığında ya da veriyi tazelemek istediğinde |
 | `codegen.sh` | `*.g.dart` ve yerelleştirme dosyalarını üretir | `@riverpod`, rota, model ya da ARB değişince |
 | `quality_gate.sh` | Tüm kontrolleri sırayla çalıştırır | Commit ve PR öncesi |
 | `build_web.sh` | Release web derlemesi (`build/web`) | Yayın öncesi; CI kullanır |
@@ -65,6 +66,25 @@ bash tool/emulators.sh --no-import  # temiz veriyle aç (kayıtlı veriyi yükle
 Storage (`9199`) ve arayüz (`4000`, hub `4400`) emülatörlerini başlatır (D-40). Veri kapanışta
 `firebase/emulator-data/` altına yazılır (git'e girmez) ve sonraki açılışta geri yüklenir.
 `firebase` CLI ya da Java yoksa kurulum ipucuyla `2` çıkış koduyla durur (`CONTRIBUTING.md`).
+
+### `seed_emulator.sh`
+
+```bash
+bash tool/seed_emulator.sh          # assets/mock/*.json ve admin_accounts.json'ı emülatöre yükler
+```
+
+Çalışan yerel emülatöre beş içerik koleksiyonunu (`clubInfo/main`, `projects`, `events`,
+`members`, `gallery`) ve `assets/mock/admin_accounts.json` içindeki test hesaplarını (yönetici
+hesaplar için `admins/{uid}` belgesiyle birlikte) yazar; başvurular tohumlanmaz. Emülatör
+kapalıysa (`http://127.0.0.1:4400/emulators` yanıt vermiyorsa) açıklayıcı mesajla `1` çıkış
+koduyla durur. Yalnızca `demo-` önekli proje kimliği ve yerel adres (`127.0.0.1` / `localhost`)
+ile çalışır, belge silmez (tekrar çalıştırılabilir) ve şifreleri çıktıya yazmaz.
+
+Emülatörle çalışma akışı:
+
+1. `bash tool/emulators.sh` (1. terminal)
+2. `bash tool/seed_emulator.sh` (örnek veri ve test hesaplarını yükle)
+3. `bash tool/dev.sh --env emulator` (2. terminal: uygulamayı emülatöre bağlı aç)
 
 ### `codegen.sh`
 
