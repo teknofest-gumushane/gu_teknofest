@@ -487,6 +487,8 @@
   },
   "adminProjectFormStatus": "Durum",
   "@adminProjectFormStatus": { "description": "Admin proje formunda proje durumu alanı etiketi." },
+  "adminProjectFormImage": "Kapak görseli",
+  "@adminProjectFormImage": { "description": "Admin proje formunda kapak görseli alanının etiketi ve ekran okuyucu etiketi; ad boşken önizleme başlığı." },
   "adminProjectStatusActive": "Devam ediyor",
   "@adminProjectStatusActive": { "description": "Admin projeler ekranında etkin proje durumu etiketi." },
   "adminProjectStatusCompleted": "Tamamlandı",

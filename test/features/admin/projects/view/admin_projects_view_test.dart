@@ -306,6 +306,9 @@ void main() {
         expect(createForm.id, isNull);
 
         // Listeye geri dön ve düzenleye bas.
+        await tester.ensureVisible(
+          find.widgetWithText(TfButton, l10n.commonCancel),
+        );
         await tester.tap(find.widgetWithText(TfButton, l10n.commonCancel));
         await tester.pumpAndSettle();
         expect(find.byType(AdminProjectsView), findsOneWidget);

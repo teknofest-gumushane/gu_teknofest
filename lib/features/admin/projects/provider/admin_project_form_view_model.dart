@@ -18,14 +18,19 @@ final class AdminProjectFormViewModel extends _$AdminProjectFormViewModel
   AdminProjectFormState build() => const AdminProjectFormState();
 
   /// `fetchProjects()` okur; [id] doluysa canlı listeden kaydı bulur (yoksa
-  /// `isNotFound`) ve `tags` / `status` alanlarını kayıttan kurar; boşsa
-  /// `suggestedOrder` değerini hesaplar.
+  /// `isNotFound`) ve `tags` / `status` / `draftId` / `imagePath` alanlarını
+  /// kayıttan kurar; boşsa `suggestedOrder` değerini hesaplar.
+  ///
+  /// Eklemede `draftId` boşsa okumadan önce `newProjectId()` ile ayrılır;
+  /// yeniden denemede değişmez (D-46).
   Future<void> load({String? id}) async {
     if (state.isLoading) return;
+    final allocateDraft = id == null && state.draftId.isEmpty;
     state = state.copyWith(
       isLoading: true,
       isLoadError: false,
       isNotFound: false,
+      draftId: allocateDraft ? projectRepository.newProjectId() : null,
     );
 
     final result = await projectRepository.fetchProjects();
@@ -67,6 +72,9 @@ final class AdminProjectFormViewModel extends _$AdminProjectFormViewModel
           original: match,
           tags: List.unmodifiable(match.tags),
           status: match.status,
+          draftId: match.id,
+          imagePath: match.imagePath,
+          clearImagePath: match.imagePath == null,
         );
     }
   }
@@ -109,15 +117,22 @@ final class AdminProjectFormViewModel extends _$AdminProjectFormViewModel
     );
   }
 
+  /// Formdaki kapak görselini değiştirir; null kaldırır (dosya silinmez).
+  void setImagePath(String? path) {
+    if (state.imagePath == path) return;
+    state = state.copyWith(imagePath: path, clearImagePath: path == null);
+  }
+
   /// Seçili proje durumunu değiştirir.
   void setStatus(ProjectStatus status) {
     if (state.status == status) return;
     state = state.copyWith(status: status);
   }
 
-  /// Alanları doğrular; hata yoksa kaydeder. Düzenlemede `state.original`
-  /// üzerinden kopyalayarak `id`, `imagePath`, `createdAt`, `createdBy`
-  /// alanlarını korur.
+  /// Alanları doğrular; hata yoksa kaydeder. Eklemede kaydı `draftId`
+  /// kimliğiyle `createProject` ile oluşturur; düzenlemede `state.original`
+  /// üzerinden kopyalayarak `id`, `createdAt`, `createdBy` alanlarını korur.
+  /// Her iki durumda da formdaki `imagePath` yazılır (`null` = kaldır).
   Future<void> save({
     required String name,
     required String description,
@@ -165,23 +180,30 @@ final class AdminProjectFormViewModel extends _$AdminProjectFormViewModel
     final trimmedName = name.trim();
     final trimmedDescription = description.trim();
     final original = state.original;
-    final project = original != null
-        ? original.copyWith(
-            name: trimmedName,
-            description: trimmedDescription,
-            tags: List.unmodifiable(state.tags),
-            status: state.status,
-            displayOrder: parsedOrder,
+    final imagePath = state.imagePath;
+    final result = original != null
+        ? await projectRepository.saveProject(
+            original.copyWith(
+              name: trimmedName,
+              description: trimmedDescription,
+              imagePath: imagePath,
+              clearImagePath: imagePath == null,
+              tags: List.unmodifiable(state.tags),
+              status: state.status,
+              displayOrder: parsedOrder,
+            ),
           )
-        : ProjectModel(
-            name: trimmedName,
-            description: trimmedDescription,
-            tags: List.unmodifiable(state.tags),
-            status: state.status,
-            displayOrder: parsedOrder,
+        : await projectRepository.createProject(
+            ProjectModel(
+              id: state.draftId,
+              name: trimmedName,
+              description: trimmedDescription,
+              imagePath: imagePath,
+              tags: List.unmodifiable(state.tags),
+              status: state.status,
+              displayOrder: parsedOrder,
+            ),
           );
-
-    final result = await projectRepository.saveProject(project);
     if (!ref.mounted) return;
 
     state = switch (result) {

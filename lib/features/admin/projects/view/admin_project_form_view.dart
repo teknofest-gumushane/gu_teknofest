@@ -11,7 +11,7 @@ import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
-import 'package:gu_teknofest/product/theme/tf_radius.dart';
+import 'package:gu_teknofest/product/image/image_upload_view_model.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
@@ -19,8 +19,8 @@ import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
-import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
@@ -82,18 +82,34 @@ class _AdminProjectFormViewState extends ConsumerState<AdminProjectFormView>
     }
 
     final enabled = !state.isSaving;
-    final imagePath = state.original?.imagePath?.trim();
-    final hasImage = imagePath != null && imagePath.isNotEmpty;
+    final owner = ImageOwner.project(state.draftId);
+    final isImageBusy = ref.watch(
+      imageUploadViewModelProvider(owner).select((s) => s.isBusy),
+    );
 
     return TfFormScaffold(
       isSubmitting: state.isSaving,
       errorMessage: state.isError ? l10n.commonSaveFailed : null,
-      onSubmit: () => unawaited(onSave()),
+      onSubmit: isImageBusy ? null : () => unawaited(onSave()),
       onCancel: onCancel,
       children: [
-        _ImagePreviewNote(
-          imagePath: hasImage ? imagePath : null,
-          placeholderLabel: state.original?.name ?? '',
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controllerOf(AdminProjectField.name),
+          builder: (context, name, _) {
+            final trimmedName = name.text.trim();
+            return TfImageUploadField(
+              owner: owner,
+              path: state.imagePath,
+              label: l10n.adminProjectFormImage,
+              placeholderLabel: trimmedName.isEmpty
+                  ? l10n.adminProjectFormImage
+                  : trimmedName,
+              aspectRatio: TfSizes.cardImageAspectRatio,
+              allowRemove: true,
+              enabled: enabled,
+              onChanged: onImagePathChanged,
+            );
+          },
         ),
         TfTextField(
           label: l10n.adminProjectFormName,
@@ -140,46 +156,6 @@ class _AdminProjectFormViewState extends ConsumerState<AdminProjectFormView>
           textInputAction: TextInputAction.done,
           enabled: enabled,
           onChanged: (_) => onFieldChanged(AdminProjectField.displayOrder),
-        ),
-      ],
-    );
-  }
-}
-
-class _ImagePreviewNote extends StatelessWidget {
-  const _ImagePreviewNote({
-    required this.imagePath,
-    required this.placeholderLabel,
-  });
-
-  final String? imagePath;
-  final String placeholderLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final tf = context.tf;
-    final l10n = context.l10n;
-    final path = imagePath;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (path != null) ...[
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TfSizes.stateMaxWidth),
-            child: TfNetworkImage(
-              path: path,
-              placeholderLabel: placeholderLabel,
-              aspectRatio: TfSizes.galleryAspectRatio,
-              borderRadius: TfRadius.mdAll,
-            ),
-          ),
-          TfGap.h8,
-        ],
-        Text(
-          l10n.formImageUploadLater,
-          style: tf.text.bodySmall.copyWith(color: tf.colors.textMuted),
         ),
       ],
     );

@@ -14,6 +14,7 @@ import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
@@ -21,6 +22,8 @@ import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
+import '../../../../fakes/fake_image_file_picker.dart';
+import '../../../../fakes/fake_image_upload_repository.dart';
 import '../../../../fakes/fake_project_repository.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/tf_test_sizes.dart';
@@ -51,6 +54,8 @@ Finder _fieldByLabel(String label) => find.descendant(
 void main() {
   late AppLocalizations l10n;
   late FakeProjectRepository fake;
+  late FakeImageFilePicker picker;
+  late FakeImageUploadRepository upload;
 
   setUpAll(() async {
     await preloadAdminRoutes();
@@ -62,7 +67,15 @@ void main() {
     fake = FakeProjectRepository(const FirebaseSuccess(_existingProjects));
     await GetIt.I.unregister<ProjectRepository>();
     GetIt.I.registerSingleton<ProjectRepository>(fake);
+    picker = FakeImageFilePicker(image: samplePng());
+    await registerFakeImageFilePicker(picker);
+    upload = FakeImageUploadRepository();
+    await GetIt.I.unregister<ImageUploadRepository>();
+    GetIt.I.registerSingleton<ImageUploadRepository>(upload);
   });
+
+  TfButton saveButton(WidgetTester tester) =>
+      tester.widget<TfButton>(find.widgetWithText(TfButton, l10n.commonSave));
 
   Future<void> pumpRoute(
     WidgetTester tester,
@@ -141,7 +154,7 @@ void main() {
     );
 
     testWidgets(
-      'düzenleme modunda mevcut alanlar, etiketler ve görsel önizlemesi dolar',
+      'düzenleme modunda mevcut alanlar, etiketler ve görsel alanı dolar',
       (tester) async {
         await tester.pumpApp(
           const Scaffold(body: AdminProjectFormView(id: 'p1')),
@@ -171,15 +184,80 @@ void main() {
         );
         expect(find.text('Robotik'), findsOneWidget);
         expect(find.text('Otonom'), findsOneWidget);
-        expect(find.text(l10n.formImageUploadLater), findsOneWidget);
+        expect(find.byType(TfImageUploadField), findsOneWidget);
+        expect(find.text(l10n.adminProjectFormImage), findsOneWidget);
+        expect(find.text(l10n.formImageUploadLater), findsNothing);
+
+        final field = tester.widget<TfImageUploadField>(
+          find.byType(TfImageUploadField),
+        );
+        expect(field.owner, const ImageOwner.project('p1'));
+        expect(field.allowRemove, isTrue);
 
         final preview = tester.widget<TfNetworkImage>(
           find.byType(TfNetworkImage),
         );
         expect(preview.path, 'projects/p1/hero.jpg');
-        expect(preview.aspectRatio, TfSizes.galleryAspectRatio);
+        expect(preview.aspectRatio, TfSizes.cardImageAspectRatio);
       },
     );
+  });
+
+  group('AdminProjectFormView · kapak görseli', () {
+    testWidgets('görsel seçilince önizleme yeni yolla görünür', (
+      tester,
+    ) async {
+      await tester.pumpApp(const Scaffold(body: AdminProjectFormView()));
+      expect(find.byType(TfNetworkImage), findsNothing);
+
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pumpAndSettle();
+
+      final expected = ImageOwner.project(
+        fake.nextId,
+      ).pathFor(FakeImageUploadRepository.defaultFileName);
+      expect(picker.pickCount, 1);
+      expect(upload.calls.single.owner, ImageOwner.project(fake.nextId));
+      expect(
+        tester.widget<TfNetworkImage>(find.byType(TfNetworkImage)).path,
+        expected,
+      );
+    });
+
+    testWidgets('yükleme sürerken Kaydet devre dışı', (tester) async {
+      final completer = Completer<StorageResult<String>>();
+      upload.pending = completer;
+      await tester.pumpApp(const Scaffold(body: AdminProjectFormView()));
+      expect(saveButton(tester).onPressed, isNotNull);
+
+      await tester.tap(find.text(l10n.imageUploadPick));
+      await tester.pump();
+      expect(saveButton(tester).onPressed, isNull);
+
+      completer.complete(
+        FirebaseSuccess(
+          ImageOwner.project(
+            fake.nextId,
+          ).pathFor(FakeImageUploadRepository.defaultFileName),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(saveButton(tester).onPressed, isNotNull);
+    });
+
+    testWidgets('Görseli kaldır önizlemeyi boşaltır', (tester) async {
+      await tester.pumpApp(
+        const Scaffold(body: AdminProjectFormView(id: 'p1')),
+      );
+      expect(find.byType(TfNetworkImage), findsOneWidget);
+
+      await tester.tap(find.text(l10n.imageUploadRemove));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TfNetworkImage), findsNothing);
+      expect(find.text(l10n.imageUploadEmpty), findsOneWidget);
+      expect(find.text(l10n.imageUploadRemove), findsNothing);
+    });
   });
 
   group('AdminProjectFormView · etiket, durum ve doğrulama', () {
@@ -205,6 +283,9 @@ void main() {
         expect(tagTf.focusNode?.hasFocus, isTrue);
 
         // Kaldır düğmesi etiketi siler.
+        await tester.ensureVisible(
+          find.byTooltip(l10n.adminProjectFormRemoveTag('Yapay Zekâ')),
+        );
         await tester.tap(
           find.byTooltip(l10n.adminProjectFormRemoveTag('Yapay Zekâ')),
         );
@@ -243,6 +324,9 @@ void main() {
           ),
         );
 
+        await tester.ensureVisible(
+          find.widgetWithText(TfTag, l10n.adminProjectStatusCompleted),
+        );
         await tester.tap(
           find.widgetWithText(TfTag, l10n.adminProjectStatusCompleted),
         );
@@ -276,7 +360,7 @@ void main() {
       await tester.pump();
 
       expect(find.text(l10n.formErrorRequired), findsOneWidget);
-      expect(fake.savedItems, isEmpty);
+      expect(fake.createdItems, isEmpty);
 
       final nameField = tester.widget<TfTextField>(
         find.byWidgetPredicate(
@@ -289,7 +373,7 @@ void main() {
 
   group('AdminProjectFormView · kaydetme, hata, vazgeç, klavye ve taşma', () {
     testWidgets(
-      'geçerli kaydet savedItems yazar, /admin/projects rotasına döner, '
+      'geçerli kaydet createdItems yazar, /admin/projects rotasına döner, '
       'listeyi yeniden okur ve Kaydedildi gösterir',
       (tester) async {
         await pumpRoute(tester, '${AppPaths.admin}/projects/new');
@@ -307,6 +391,9 @@ void main() {
           _fieldByLabel(l10n.adminProjectFormTags),
           'Havacılık',
         );
+        await tester.ensureVisible(
+          find.widgetWithText(TfButton, l10n.adminProjectFormAddTag),
+        );
         await tester.tap(
           find.widgetWithText(TfButton, l10n.adminProjectFormAddTag),
         );
@@ -318,10 +405,11 @@ void main() {
         await tester.tap(find.widgetWithText(TfButton, l10n.commonSave));
         await tester.pumpAndSettle();
 
-        expect(fake.savedItems, hasLength(1));
-        expect(fake.savedItems.single.name, 'İHA Sistemi');
-        expect(fake.savedItems.single.tags, const ['Havacılık']);
-        expect(fake.savedItems.single.displayOrder, 4);
+        expect(fake.createdItems, hasLength(1));
+        expect(fake.createdItems.single.id, fake.nextId);
+        expect(fake.createdItems.single.name, 'İHA Sistemi');
+        expect(fake.createdItems.single.tags, const ['Havacılık']);
+        expect(fake.createdItems.single.displayOrder, 4);
         expect(find.byType(AdminProjectsView), findsOneWidget);
         expect(fake.fetchCount, greaterThan(fetchesBefore));
         expect(find.text(l10n.commonSaved), findsOneWidget);
@@ -332,7 +420,7 @@ void main() {
       'kayıt hatasında sayfada kalınır, commonSaveFailed görünür ve etiketler '
       'korunur',
       (tester) async {
-        fake.saveResult = const FirebaseFailure(FirestoreError.unavailable);
+        fake.createResult = const FirebaseFailure(FirestoreError.unavailable);
         await pumpRoute(tester, '${AppPaths.admin}/projects/new');
 
         await tester.enterText(
@@ -342,6 +430,9 @@ void main() {
         await tester.enterText(
           _fieldByLabel(l10n.adminProjectFormTags),
           'Roket',
+        );
+        await tester.ensureVisible(
+          find.widgetWithText(TfButton, l10n.adminProjectFormAddTag),
         );
         await tester.tap(
           find.widgetWithText(TfButton, l10n.adminProjectFormAddTag),
@@ -378,7 +469,7 @@ void main() {
       await tester.tap(find.widgetWithText(TfButton, l10n.commonCancel));
       await tester.pumpAndSettle();
 
-      expect(fake.savedItems, isEmpty);
+      expect(fake.createdItems, isEmpty);
       expect(find.byType(AdminProjectsView), findsOneWidget);
     });
 

@@ -108,6 +108,11 @@ mixin AdminProjectFormMixin on ConsumerState<AdminProjectFormView> {
     ref.read(adminProjectFormViewModelProvider.notifier).setStatus(status);
   }
 
+  /// Kapak görselinin yolunu günceller; `null` kaldırır (dosya silinmez).
+  void onImagePathChanged(String? path) {
+    ref.read(adminProjectFormViewModelProvider.notifier).setImagePath(path);
+  }
+
   /// Kaydetmeden projeler listesine döner.
   void onCancel() => const AdminProjectsRoute().go(context);
 

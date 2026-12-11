@@ -89,6 +89,42 @@ void main() {
       },
     );
 
+    test(
+      'eklemede draftId newProjectId ile ayrılır, ikinci load değiştirmez',
+      () async {
+        final notifier = container.read(
+          adminProjectFormViewModelProvider.notifier,
+        );
+
+        await notifier.load();
+        expect(
+          container.read(adminProjectFormViewModelProvider).draftId,
+          fake.nextId,
+        );
+        expect(fake.newIdCount, 1);
+
+        final firstId = fake.nextId;
+        fake.nextId = 'proje-baska';
+        await notifier.load();
+        expect(
+          container.read(adminProjectFormViewModelProvider).draftId,
+          firstId,
+        );
+        expect(fake.newIdCount, 1);
+      },
+    );
+
+    test('düzenlemede draftId ve imagePath kayıttan gelir', () async {
+      await container
+          .read(adminProjectFormViewModelProvider.notifier)
+          .load(id: 'p1');
+
+      final state = container.read(adminProjectFormViewModelProvider);
+      expect(state.draftId, 'p1');
+      expect(state.imagePath, 'projects/p1/hero.jpg');
+      expect(fake.newIdCount, 0);
+    });
+
     test('bilinmeyen veya silinmiş kimlikte isNotFound true olur', () async {
       await container
           .read(adminProjectFormViewModelProvider.notifier)
@@ -189,6 +225,24 @@ void main() {
     });
   });
 
+  group('AdminProjectFormViewModel · kapak görseli', () {
+    test('setImagePath yolu yazar, null kaldırır', () {
+      final notifier = container.read(
+        adminProjectFormViewModelProvider.notifier,
+      )..setImagePath('projects/proje-taslak/kapak.png');
+      expect(
+        container.read(adminProjectFormViewModelProvider).imagePath,
+        'projects/proje-taslak/kapak.png',
+      );
+
+      notifier.setImagePath(null);
+      expect(
+        container.read(adminProjectFormViewModelProvider).imagePath,
+        isNull,
+      );
+    });
+  });
+
   group('AdminProjectFormViewModel · save', () {
     test(
       'boş ad ve bozuk sıra doğrulama hatası verir, repository çağrılmaz',
@@ -209,7 +263,7 @@ void main() {
           AdminProjectField.description: FormFieldError.tooLong,
           AdminProjectField.displayOrder: FormFieldError.invalidFormat,
         });
-        expect(fake.savedItems, isEmpty);
+        expect(fake.createdItems, isEmpty);
 
         // Sıra aralık dışı.
         await notifier.save(
@@ -222,12 +276,13 @@ void main() {
           state.errors[AdminProjectField.displayOrder],
           FormFieldError.limitExceeded,
         );
-        expect(fake.savedItems, isEmpty);
+        expect(fake.createdItems, isEmpty);
       },
     );
 
     test(
-      'yeni proje kaydında değerler kırpılır, etiket/durum/sıra gider',
+      'yeni proje draftId kimliğiyle createProject ile oluşur; değerler '
+      'kırpılır, görsel/etiket/durum/sıra gider',
       () async {
         final notifier = container.read(
           adminProjectFormViewModelProvider.notifier,
@@ -235,7 +290,8 @@ void main() {
         await notifier.load();
         notifier
           ..addTag('Otonom')
-          ..setStatus(ProjectStatus.completed);
+          ..setStatus(ProjectStatus.completed)
+          ..setImagePath('projects/proje-taslak/kapak.png');
 
         await notifier.save(
           name: '  Yeni Proje  ',
@@ -246,11 +302,14 @@ void main() {
         final state = container.read(adminProjectFormViewModelProvider);
         expect(state.isSaving, isFalse);
         expect(state.isError, isFalse);
-        expect(state.saved?.id, 'proje-test');
-        expect(fake.savedItems, hasLength(1));
+        expect(state.saved?.id, state.draftId);
+        expect(fake.savedItems, isEmpty);
+        expect(fake.createdItems, hasLength(1));
 
-        final sent = fake.savedItems.single;
-        expect(sent.id, isEmpty);
+        final sent = fake.createdItems.single;
+        expect(sent.id, state.draftId);
+        expect(sent.id, fake.nextId);
+        expect(sent.imagePath, 'projects/proje-taslak/kapak.png');
         expect(sent.name, 'Yeni Proje');
         expect(sent.description, 'Açıklama');
         expect(sent.tags, const ['Otonom']);
@@ -282,13 +341,33 @@ void main() {
       expect(sent.displayOrder, 2);
     });
 
+    test('düzenlemede kaldırılan görsel kayıtta null olur', () async {
+      final notifier = container.read(
+        adminProjectFormViewModelProvider.notifier,
+      );
+      await notifier.load(id: 'p1');
+      notifier.setImagePath(null);
+
+      await notifier.save(
+        name: 'Otonom Araç',
+        description: '',
+        displayOrder: '1',
+      );
+
+      final sent = fake.savedItems.single;
+      expect(sent.id, 'p1');
+      expect(sent.imagePath, isNull);
+      expect(sent.createdBy, 'admin-1');
+    });
+
     test(
-      'repository hatasında isError true olur ve saved null kalır',
+      'createProject hatasında isError true olur ve saved null kalır',
       () async {
-        fake.saveResult = const FirebaseFailure(FirestoreError.unavailable);
+        fake.createResult = const FirebaseFailure(FirestoreError.unavailable);
         final notifier = container.read(
           adminProjectFormViewModelProvider.notifier,
         );
+        await notifier.load();
 
         await notifier.save(
           name: 'Örnek Proje',
@@ -305,7 +384,7 @@ void main() {
 
     test('kaydetme sürerken ikinci save çağrısı yok sayılır', () async {
       final completer = Completer<FirestoreResult<ProjectModel>>();
-      fake.savePending = completer;
+      fake.createPending = completer;
       final notifier = container.read(
         adminProjectFormViewModelProvider.notifier,
       );
@@ -325,12 +404,12 @@ void main() {
         description: '',
         displayOrder: '0',
       );
-      expect(fake.savedItems, hasLength(1));
+      expect(fake.createdItems, hasLength(1));
 
-      completer.complete(FirebaseSuccess(fake.savedItems.single));
+      completer.complete(FirebaseSuccess(fake.createdItems.single));
       await Future.wait([first, second]);
 
-      expect(fake.savedItems, hasLength(1));
+      expect(fake.createdItems, hasLength(1));
       expect(
         container.read(adminProjectFormViewModelProvider).saved,
         isNotNull,
@@ -339,13 +418,13 @@ void main() {
 
     test('kaydetme sürerken container kapanırsa hata fırlatmaz', () async {
       final completer = Completer<FirestoreResult<ProjectModel>>();
-      fake.savePending = completer;
+      fake.createPending = completer;
 
       final future = container
           .read(adminProjectFormViewModelProvider.notifier)
           .save(name: 'Örnek Proje', description: '', displayOrder: '0');
       container.dispose();
-      completer.complete(FirebaseSuccess(fake.savedItems.single));
+      completer.complete(FirebaseSuccess(fake.createdItems.single));
 
       await expectLater(future, completes);
     });
