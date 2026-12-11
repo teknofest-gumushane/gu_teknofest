@@ -13,6 +13,14 @@ abstract interface class EventRepository {
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<EventModel>> saveEvent(EventModel item);
 
+  /// Yeni etkinlik için belge kimliği ayırır; hiçbir şey yazılmaz. Görseller
+  /// kayıt oluşturulmadan önce bu kimliğin klasörüne yüklenir (D-46).
+  String newEventId();
+
+  /// [item]'ı kendi kimliğiyle oluşturur (kimlik [newEventId]'den gelir).
+  /// Boş ya da geçersiz kimlik → `FirestoreError.invalidArgument`.
+  Future<FirestoreResult<EventModel>> createEvent(EventModel item);
+
   /// Kaydı silinmiş olarak işaretler.
   Future<FirestoreResult<void>> softDeleteEvent(String id);
 

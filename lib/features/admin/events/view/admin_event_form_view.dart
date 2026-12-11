@@ -12,14 +12,19 @@ import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/extension/date_time_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
+import 'package:gu_teknofest/product/theme/tf_radius.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
+import 'package:gu_teknofest/product/widget/tf_image_batch_progress.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
 class AdminEventFormView extends ConsumerStatefulWidget {
   const AdminEventFormView({this.id, super.key});
@@ -70,7 +75,8 @@ class _AdminEventFormViewState extends ConsumerState<AdminEventFormView>
     return TfFormScaffold(
       isSubmitting: state.isSaving,
       errorMessage: state.isError ? l10n.commonSaveFailed : null,
-      onSubmit: () => unawaited(onSave()),
+      // Yükleme sürerken kaydedilmez; yüklenen görseller kayda girmeyebilir.
+      onSubmit: state.isUploading ? null : () => unawaited(onSave()),
       onCancel: onCancel,
       children: [
         TfTextField(
@@ -123,20 +129,14 @@ class _AdminEventFormViewState extends ConsumerState<AdminEventFormView>
           enabled: enabled,
           onChanged: (_) => onFieldChanged(AdminEventField.place),
         ),
-        if (widget.id != null && state.original != null)
-          Text(
-            l10n.adminEventFormImagesInfo(state.original!.images.length),
-            style: context.tf.text.bodySmall.copyWith(
-              color: context.tf.colors.textMuted,
-            ),
-          ),
-        if (widget.id != null)
-          Text(
-            l10n.formImageUploadLater,
-            style: context.tf.text.bodySmall.copyWith(
-              color: context.tf.colors.textMuted,
-            ),
-          ),
+        _EventImagesSection(
+          state: state,
+          enabled: enabled,
+          rowKeyOf: imageRowKey,
+          onAdd: () => unawaited(addImages()),
+          onRemove: removeImage,
+          onCloseUploads: clearUploads,
+        ),
       ],
     );
   }
@@ -271,6 +271,193 @@ class _PickerField extends StatelessWidget {
             ),
           ),
         ],
+      ],
+    );
+  }
+}
+
+/// Formun altındaki "Görseller" bölümü: görsel satırları (ya da boş metni),
+/// "Görsel ekle" ve toplu yükleme ilerlemesi.
+class _EventImagesSection extends StatelessWidget {
+  const _EventImagesSection({
+    required this.state,
+    required this.enabled,
+    required this.rowKeyOf,
+    required this.onAdd,
+    required this.onRemove,
+    required this.onCloseUploads,
+  });
+
+  final AdminEventFormState state;
+  final bool enabled;
+  final Key Function(int index) rowKeyOf;
+  final VoidCallback onAdd;
+  final ValueChanged<int> onRemove;
+  final VoidCallback onCloseUploads;
+
+  @override
+  Widget build(BuildContext context) {
+    final tf = context.tf;
+    final l10n = context.l10n;
+    final images = state.images;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(l10n.adminEventFormImages, style: tf.text.label),
+        TfGap.h12,
+        if (images.isEmpty)
+          Text(
+            l10n.adminEventFormImagesEmpty,
+            style: tf.text.bodySmall.copyWith(color: tf.colors.textMuted),
+          )
+        else
+          for (var index = 0; index < images.length; index++) ...[
+            _EventImageRow(
+              key: rowKeyOf(index),
+              index: index,
+              image: images[index],
+              enabled: enabled,
+              onRemove: () => onRemove(index),
+            ),
+            if (index < images.length - 1) TfGap.h24,
+          ],
+        TfGap.h16,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TfButton(
+            label: l10n.adminEventFormAddImages,
+            variant: TfButtonVariant.secondary,
+            icon: TfIcons.addPhoto,
+            isLoading: state.isUploading,
+            onPressed: enabled ? onAdd : null,
+          ),
+        ),
+        if (state.uploads.isNotEmpty) ...[
+          TfGap.h12,
+          TfImageBatchProgress(
+            entries: state.uploads,
+            onClose: state.isUploading ? null : onCloseUploads,
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Tek görsel satırı: önizleme, başlık, açıklama ve "Görseli kaldır". Metin
+/// denetleyicileri satıra aittir; değişiklik view model'e anında yazılır.
+class _EventImageRow extends ConsumerStatefulWidget {
+  const _EventImageRow({
+    required this.index,
+    required this.image,
+    required this.enabled,
+    required this.onRemove,
+    super.key,
+  });
+
+  final int index;
+  final EventImageModel image;
+  final bool enabled;
+  final VoidCallback onRemove;
+
+  @override
+  ConsumerState<_EventImageRow> createState() => _EventImageRowState();
+}
+
+class _EventImageRowState extends ConsumerState<_EventImageRow> {
+  late final TextEditingController _title = TextEditingController(
+    text: widget.image.title ?? '',
+  );
+  late final TextEditingController _description = TextEditingController(
+    text: widget.image.description ?? '',
+  );
+
+  @override
+  void dispose() {
+    _title.dispose();
+    _description.dispose();
+    super.dispose();
+  }
+
+  void _onChanged(String _) => ref
+      .read(adminEventFormViewModelProvider.notifier)
+      .updateImage(
+        widget.index,
+        title: _title.text,
+        description: _description.text,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final number = widget.index + 1;
+    final title = widget.image.title?.trim() ?? '';
+    final label = title.isEmpty ? l10n.adminEventFormImageLabel(number) : title;
+    final preview = SizedBox(
+      width: TfSizes.adminThumbnail,
+      child: TfNetworkImage(
+        path: widget.image.path,
+        placeholderLabel: label,
+        semanticLabel: label,
+        aspectRatio: TfSizes.galleryAspectRatio,
+        borderRadius: TfRadius.smAll,
+      ),
+    );
+    final fields = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TfTextField(
+          label: l10n.adminEventFormImageTitle,
+          controller: _title,
+          maxLength: Limits.shortTextMaxLength,
+          textInputAction: TextInputAction.next,
+          enabled: widget.enabled,
+          onChanged: _onChanged,
+        ),
+        TfGap.h12,
+        TfTextField(
+          label: l10n.adminEventFormImageDescription,
+          controller: _description,
+          maxLines: 3,
+          maxLength: Limits.longTextMaxLength,
+          enabled: widget.enabled,
+          onChanged: _onChanged,
+        ),
+        TfGap.h12,
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            label: l10n.adminEventFormRemoveImage(number),
+            button: true,
+            enabled: widget.enabled,
+            onTap: widget.enabled ? widget.onRemove : null,
+            excludeSemantics: true,
+            child: TfButton(
+              label: l10n.imageUploadRemove,
+              variant: TfButtonVariant.secondary,
+              icon: TfIcons.close,
+              onPressed: widget.enabled ? widget.onRemove : null,
+            ),
+          ),
+        ),
+      ],
+    );
+    if (context.isMobile) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Align(alignment: Alignment.centerLeft, child: preview),
+          TfGap.h12,
+          fields,
+        ],
+      );
+    }
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        preview,
+        TfGap.w16,
+        Expanded(child: fields),
       ],
     );
   }

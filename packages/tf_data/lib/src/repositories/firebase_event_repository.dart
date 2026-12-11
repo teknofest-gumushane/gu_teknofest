@@ -93,6 +93,31 @@ final class FirebaseEventRepository implements EventRepository {
   }
 
   @override
+  String newEventId() => _firestore.newId(FirestoreCollections.events);
+
+  @override
+  Future<FirestoreResult<EventModel>> createEvent(EventModel item) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      return const FirebaseFailure(FirestoreError.unauthenticated);
+    }
+    if (RepositoryHelpers.rejectInvalidIds<EventModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final ref = _firestore.doc(FirestoreCollections.events, item.id);
+    final result = await _firestore.set(
+      ref,
+      FirestorePayloads.create(item.toJson(), createdBy: uid),
+    );
+    return switch (result) {
+      FirebaseSuccess() => FirebaseSuccess(item.copyWith(createdBy: uid)),
+      FirebaseFailure(:final error, :final message, :final detail) =>
+        FirebaseFailure(error, message: message, detail: detail),
+    };
+  }
+
+  @override
   Future<FirestoreResult<void>> softDeleteEvent(String id) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) {
