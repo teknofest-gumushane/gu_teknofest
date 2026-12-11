@@ -10,17 +10,26 @@ import 'package:tf_data/tf_data.dart';
 /// burada karar verilir; ekran ve view model kodu bunu bilmez.
 abstract final class ProjectDependency {
   /// Kayıtları kurar. [mockAssetLoader] testlerde sahte veri dosyalarını
-  /// vermek içindir; verilmezse `assets/mock` okunur.
+  /// vermek içindir; verilmezse `assets/mock` okunur. [backend],
+  /// `AppEnvironment.hasBackend` `true` olan ortamlarda zorunludur.
   static Future<void> setup({
     AppEnv? env,
     MockAssetLoader? mockAssetLoader,
     AppClock clock = const SystemAppClock(),
+    FirebaseBackend? backend,
   }) async {
     final resolved = env ?? AppEnvironment.current;
-    if (resolved != AppEnv.mock && !AppEnvironment.hasBackend(resolved)) {
+    final useFirebase = AppEnvironment.hasBackend(resolved);
+    if (useFirebase && backend == null) {
+      throw StateError(
+        'ENV=${resolved.define} için FirebaseBackend zorunludur; '
+        'FirebaseBootstrap.initialize sonucu setup(backend:) ile verilmeli.',
+      );
+    }
+    if (resolved != AppEnv.mock && !useFirebase) {
       AppLogger.warn(
-        "ENV=${resolved.define}: Firestore repository'leri henüz yok "
-        '(#64, #73); sahte veri kullanılıyor.',
+        'ENV=${resolved.define}: canlı ortam henüz bağlı değil (#76); '
+        'sahte veri kullanılıyor.',
       );
     }
     final source = MockDataSource(
@@ -31,34 +40,58 @@ abstract final class ProjectDependency {
     );
     GetIt.I
       ..registerSingleton<AppClock>(clock)
-      ..registerSingleton<ClubInfoRepository>(
-        MockClubInfoRepository(source, clock: clock),
-      )
-      ..registerSingleton<ProjectRepository>(
-        MockProjectRepository(source, clock: clock),
-      )
-      ..registerSingleton<EventRepository>(
-        MockEventRepository(source, clock: clock),
-      )
-      ..registerSingleton<MemberRepository>(
-        MockMemberRepository(source, clock: clock),
-      )
-      ..registerSingleton<GalleryRepository>(
-        MockGalleryRepository(source, clock: clock),
-      )
+      ..registerSingleton<LoginThrottle>(LoginThrottle(clock))
       ..registerSingleton<JoinApplicationRepository>(
         MockJoinApplicationRepository(source, clock: clock),
       )
-      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository())
-      ..registerSingleton<LoginThrottle>(LoginThrottle(clock))
-      ..registerSingleton<AuthRepository>(
-        MockAuthRepository(
-          source,
-          asset: resolved == AppEnv.mock
-              ? MockAuthRepository.defaultAsset
-              : null,
-        ),
-      );
+      ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
+
+    if (useFirebase && backend != null) {
+      GetIt.I
+        ..registerSingleton<ClubInfoRepository>(
+          FirebaseClubInfoRepository(backend.firestore),
+        )
+        ..registerSingleton<ProjectRepository>(
+          FirebaseProjectRepository(backend.firestore, backend.auth),
+        )
+        ..registerSingleton<EventRepository>(
+          FirebaseEventRepository(backend.firestore, backend.auth),
+        )
+        ..registerSingleton<MemberRepository>(
+          FirebaseMemberRepository(backend.firestore, backend.auth),
+        )
+        ..registerSingleton<GalleryRepository>(
+          FirebaseGalleryRepository(backend.firestore, backend.auth),
+        )
+        ..registerSingleton<AuthRepository>(
+          FirebaseAuthRepository(backend.auth, backend.firestore),
+        );
+    } else {
+      GetIt.I
+        ..registerSingleton<ClubInfoRepository>(
+          MockClubInfoRepository(source, clock: clock),
+        )
+        ..registerSingleton<ProjectRepository>(
+          MockProjectRepository(source, clock: clock),
+        )
+        ..registerSingleton<EventRepository>(
+          MockEventRepository(source, clock: clock),
+        )
+        ..registerSingleton<MemberRepository>(
+          MockMemberRepository(source, clock: clock),
+        )
+        ..registerSingleton<GalleryRepository>(
+          MockGalleryRepository(source, clock: clock),
+        )
+        ..registerSingleton<AuthRepository>(
+          MockAuthRepository(
+            source,
+            asset: resolved == AppEnv.mock
+                ? MockAuthRepository.defaultAsset
+                : null,
+          ),
+        );
+    }
   }
 
   /// Tüm kayıtları siler (testler arasında).

@@ -104,7 +104,13 @@ view ──watch──► view model ──► repository arayüzü ──► mo
 ```
 
 - Hangi uygulamanın kaydedileceğini `lib/core/di/project_dependency.dart` belirler ve bunu
-  `AppEnvironment`'a (`--dart-define=ENV=mock | emulator | prod`) bakarak yapar.
+  `AppEnvironment`'a (`--dart-define=ENV=mock | emulator | prod`) bakarak yapar:
+  - `ENV=mock`: tüm repository'ler sahtedir (`assets/mock/*.json`).
+  - `ENV=emulator`: beş içerik repository'si (`ClubInfo`, `Project`, `Event`, `Member`, `Gallery`) ve
+    `AuthRepository` Firebase uygulamalarıyla kaydedilir (#64, #73); `JoinApplicationRepository` (#75)
+    ve `ImageUrlRepository` (#62) şimdilik sahte kalır. `FirebaseBackend` verilmezse `StateError` atar.
+  - `ENV=prod`: gerçek Firebase uygulaması başlar (D-37), ancak `#76` tamamlanana kadar repository'ler
+    sahte kalır.
 - Ekran ve view model kodu hangi uygulamanın çalıştığını bilmez. Backend'e geçiş bu yüzden ekran
   kodunu değiştirmez (D-26).
 - Her repository çağrısı `FirebaseResult<T, E>` döner; istisna fırlatılmaz. View model iki dalı da
@@ -169,10 +175,14 @@ ekran kodu `context.isMobile / isTablet / isDesktop` kullanır.
 
 ## 7. Arayüz fazından backend fazına
 
-1. `tf_data` içinde `firebase_<alan>_repository` uygulamaları yazılır.
-2. `firebase/` altında güvenlik kuralları, indeksler ve kural testleri eklenir.
+1. `tf_data` içinde `firebase_<alan>_repository` uygulamaları yazılır: beş içerik repository'si (#64)
+   ve `FirebaseAuthRepository` (#73) tamamlandı; `FirebaseJoinApplicationRepository` #75'te.
+2. `firebase/` altında güvenlik kuralları, indeksler, kural testleri (#66) ve emülatör tohumlaması
+   (#74) eklendi.
 3. Köke `firebase_core` ve `firebase_app_check` eklenir; `app_bootstrap.dart` Firebase'i başlatır.
-   `firebase_core` ve `prod` başlatması yapıldı (D-37, #81); `firebase/` emülatör iskeleti ve `ENV=emulator` başlatması eklendi (D-40, #61); `firebase_app_check` #75'te.
-4. `project_dependency.dart` `ENV=prod` için Firebase uygulamalarını kaydeder.
+   `firebase_core` ve `prod` başlatması yapıldı (D-37, #81); `firebase/` emülatör iskeleti ve
+   `ENV=emulator` başlatması eklendi (D-40, #61); `firebase_app_check` #75'te.
+4. `project_dependency.dart` `ENV=emulator`'da içerik ve oturum repository'lerini Firebase
+   uygulamalarıyla kaydeder (#73); başvuru geçişi #75'te, `ENV=prod` geçişi #76'da.
 
 Ekran, view model ve test kodu bu geçişte değişmez.
