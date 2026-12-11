@@ -13,6 +13,14 @@ abstract interface class ProjectRepository {
   /// Güncellenecek kayıt yoksa `FirestoreError.notFound`.
   Future<FirestoreResult<ProjectModel>> saveProject(ProjectModel item);
 
+  /// Yeni proje için belge kimliği ayırır; hiçbir şey yazılmaz. Kapak görseli
+  /// kayıt oluşturulmadan önce bu kimliğin klasörüne yüklenir (D-46).
+  String newProjectId();
+
+  /// [item]'ı kendi kimliğiyle oluşturur (kimlik [newProjectId]'den gelir).
+  /// Boş ya da geçersiz kimlik → `FirestoreError.invalidArgument`.
+  Future<FirestoreResult<ProjectModel>> createProject(ProjectModel item);
+
   /// Kaydı silinmiş olarak işaretler.
   Future<FirestoreResult<void>> softDeleteProject(String id);
 

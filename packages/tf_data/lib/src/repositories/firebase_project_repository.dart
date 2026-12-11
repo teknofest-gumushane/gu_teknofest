@@ -95,6 +95,31 @@ final class FirebaseProjectRepository implements ProjectRepository {
   }
 
   @override
+  String newProjectId() => _firestore.newId(FirestoreCollections.projects);
+
+  @override
+  Future<FirestoreResult<ProjectModel>> createProject(ProjectModel item) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) {
+      return const FirebaseFailure(FirestoreError.unauthenticated);
+    }
+    if (RepositoryHelpers.rejectInvalidIds<ProjectModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final ref = _firestore.doc(FirestoreCollections.projects, item.id);
+    final result = await _firestore.set(
+      ref,
+      FirestorePayloads.create(item.toJson(), createdBy: uid),
+    );
+    return switch (result) {
+      FirebaseSuccess() => FirebaseSuccess(item.copyWith(createdBy: uid)),
+      FirebaseFailure(:final error, :final message, :final detail) =>
+        FirebaseFailure(error, message: message, detail: detail),
+    };
+  }
+
+  @override
   Future<FirestoreResult<void>> softDeleteProject(String id) async {
     final uid = _auth.currentUser?.uid;
     if (uid == null) {

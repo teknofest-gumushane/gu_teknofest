@@ -15,6 +15,16 @@ abstract interface class GalleryRepository {
     GalleryItemModel item,
   );
 
+  /// Yeni galeri kaydı için belge kimliği ayırır; hiçbir şey yazılmaz. Görsel
+  /// kayıt oluşturulmadan önce bu kimliğin klasörüne yüklenir (D-46).
+  String newGalleryItemId();
+
+  /// [item]'ı kendi kimliğiyle oluşturur (kimlik [newGalleryItemId]'den
+  /// gelir). Boş ya da geçersiz kimlik → `FirestoreError.invalidArgument`.
+  Future<FirestoreResult<GalleryItemModel>> createGalleryItem(
+    GalleryItemModel item,
+  );
+
   /// Kaydı silinmiş olarak işaretler.
   Future<FirestoreResult<void>> softDeleteGalleryItem(String id);
 

@@ -5,6 +5,7 @@ import 'package:tf_data/src/models/project_model.dart';
 import 'package:tf_data/src/repositories/mock_collection.dart';
 import 'package:tf_data/src/repositories/mock_data_source.dart';
 import 'package:tf_data/src/repositories/project_repository.dart';
+import 'package:tf_data/src/repositories/repository_helpers.dart';
 
 /// [ProjectRepository]'nin sahte uygulaması: `projects.json` okur, yazmalar bellekte
 /// kalır.
@@ -69,6 +70,21 @@ final class MockProjectRepository implements ProjectRepository {
     return saved == null
         ? const FirebaseFailure(FirestoreError.notFound)
         : FirebaseSuccess(saved);
+  }
+
+  @override
+  String newProjectId() => _items.newId();
+
+  @override
+  Future<FirestoreResult<ProjectModel>> createProject(ProjectModel item) async {
+    if (RepositoryHelpers.rejectInvalidIds<ProjectModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final created = await _items.create(item);
+    return created == null
+        ? const FirebaseFailure(FirestoreError.alreadyExists)
+        : FirebaseSuccess(created);
   }
 
   @override

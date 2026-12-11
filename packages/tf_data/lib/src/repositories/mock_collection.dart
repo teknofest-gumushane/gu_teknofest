@@ -83,10 +83,9 @@ final class MockCollection<T extends BaseFields> {
     final now = _clock.nowUtc();
     final id = _idOf(item);
     if (id.isEmpty) {
-      _sequence += 1;
       final created = _stamp(
         item,
-        id: '$idPrefix-yeni-$_sequence',
+        id: newId(),
         createdAt: now,
         updatedAt: now,
       );
@@ -98,6 +97,25 @@ final class MockCollection<T extends BaseFields> {
     final updated = _stamp(item, updatedAt: now);
     items[index] = updated;
     return updated;
+  }
+
+  /// [save] ile aynı sayaçtan yeni kimlik (`<önek>-yeni-<sıra>`); hiçbir şey
+  /// yazılmaz.
+  String newId() {
+    _sequence += 1;
+    return '$idPrefix-yeni-$_sequence';
+  }
+
+  /// [item]'ı kendi kimliğiyle ekler ve `createdAt` / `updatedAt` damgalar;
+  /// kimlik zaten varsa `null`.
+  Future<T?> create(T item) async {
+    final items = await _load();
+    final id = _idOf(item);
+    if (items.any((existing) => _idOf(existing) == id)) return null;
+    final now = _clock.nowUtc();
+    final created = _stamp(item, createdAt: now, updatedAt: now);
+    items.add(created);
+    return created;
   }
 
   /// Kaydı silinmiş olarak işaretler ya da geri alır; kayıt yoksa `false`.
