@@ -67,6 +67,22 @@ cp .env.example .env.prod
 dosya varsa `--dart-define-from-file=.env.prod` olarak okur; yoksa App Check kapalı uyarısıyla
 devam eder). `mock` ve `emulator` kiplerinde bu dosya okunmaz.
 
+### Gerçek proje (`ENV=prod`)
+
+- **Erişim:** Gerçek Firebase projesi (`gu-teknofest`, Firestore konumu `europe-west3`, D-37)
+  kulübün kurumsal Google hesabındadır ve erişim proje sahibindedir. Günlük geliştirme ve testler
+  `ENV=mock` ya da `ENV=emulator` ile yapılır; gerçek projeye erişim gerekmez.
+- **`.env.prod`:** reCAPTCHA v3 site anahtarı proje sahibinden güvenli yolla alınır ve yerelde
+  `.env.example`'dan kopyalanan `.env.prod` dosyasına yazılır; depoya, issue'ya ya da sohbete
+  yazılmaz (D-45).
+- **`--project prod` kuralı:** `firebase/.firebaserc` varsayılanı `demo-gu-teknofest` olarak
+  kalır; gerçek projeye giden her komut yalnızca proje sahibinin açık onayıyla `--project prod`
+  bayrağıyla çalıştırılır (`cd firebase && firebase deploy --only firestore:rules,firestore:indexes --project prod`).
+- **Tohumlama ve ilk yönetici:** `tool/seed_emulator.sh` güvenlik kilidiyle yalnızca `demo-`
+  projelerine yazar, gerçek projeye çalıştırılmaz. İlk yönetici hesabı ve `admins/<uid>` belgesi
+  Firebase konsolundan eklenir; KVKK aydınlatma metni yer tutucu olduğu sürece canlıda
+  `clubInfo/main.isApplicationOpen` `false` tutulur (D-41).
+
 ## Akış: issue → dal → PR
 
 Her iş bir issue ile başlar, kendi dalında yürür ve bir PR ile `main`'e girer.

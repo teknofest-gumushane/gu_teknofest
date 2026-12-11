@@ -1,5 +1,6 @@
 {
   "projects": {
-    "default": "demo-gu-teknofest"
+    "default": "demo-gu-teknofest",
+    "prod": "gu-teknofest"
   }
 }

@@ -54,8 +54,9 @@ bash tool/dev.sh --profile          # tanınmayan argümanlar flutter run'a geç
 `lib/core/env/app_environment.dart` okur ve hangi repository'lerin kaydedileceğini belirler.
 `--env emulator` seçiliyse `http://127.0.0.1:4400/emulators` hub adresi yoklanır; emülatör
 kapalıysa açıklayıcı mesajla `1` çıkış koduyla durur (emülatörü kendisi başlatmaz).
-`--env prod` seçiliyse kökte `.env.prod` varsa `--dart-define-from-file=.env.prod` eklenir
-(`RECAPTCHA_SITE_KEY`, D-45); dosya yoksa "App Check kapalı derlenecek" uyarısıyla devam eder.
+`--env prod` seçiliyse uygulama doğrudan gerçek `gu-teknofest` Firebase projesine bağlanır
+(D-37); kökte `.env.prod` varsa `--dart-define-from-file=.env.prod` eklenir
+(`RECAPTCHA_SITE_KEY`, D-45), dosya yoksa "App Check kapalı derlenecek" uyarısıyla devam eder.
 `mock` ve `emulator` kiplerinde `.env.prod` okunmaz.
 
 ### `emulators.sh`

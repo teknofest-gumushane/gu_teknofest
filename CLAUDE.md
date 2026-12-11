@@ -7,7 +7,7 @@
 **Proje:** Gümüşhane Üniversitesi Teknofest Kulübü web sitesi. Flutter web + Firebase, yalnız Türkçe.
 **Referans:** özellik ve düzen olarak [mauteknofest.com](https://mauteknofest.com); ne yapılacağı
 [`docs/analiz.md`](docs/analiz.md) içinde. İçerik (logo, metin, fotoğraf, ekip) bize aittir, oradan kopyalanmaz.
-**Durum:** önce arayüz sahte veriyle yazılır; Firebase bağlantısı arayüz bitince yapılır (D-01).
+**Durum:** genel sayfa, admin paneli ve Firebase backend fazı (`ENV=emulator` ve `ENV=prod`, D-37 / D-40 / D-45) tamamlandı; varsayılan yerel çalıştırma sahte veri kipindedir (`ENV=mock`). Görsel depolama (Firebase Storage, D-46) ayrı görevdedir.
 
 ---
 

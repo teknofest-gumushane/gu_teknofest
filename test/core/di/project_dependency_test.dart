@@ -56,28 +56,43 @@ void main() {
   });
 
   test(
-    'backend bağlanana dek ENV=prod hesapsız MockAuthRepository kurar',
+    'ENV=prod backend ile içerik, oturum ve başvuru Firebase; görsel sahte',
     () async {
+      final backend = FirebaseBackend(
+        firestore: FakeFirestoreService(),
+        auth: FakeAuthService(),
+        storage: FakeStorageService(),
+      );
+
       await ProjectDependency.setup(
         env: AppEnv.production,
         mockAssetLoader: loader,
+        backend: backend,
       );
 
-      expect(GetIt.I<ProjectRepository>(), isA<MockProjectRepository>());
-      expect(GetIt.I<AuthRepository>(), isA<MockAuthRepository>());
-
-      final result = await GetIt.I<AuthRepository>().signIn(
-        email: 'yonetici@ornek.test',
-        password: 'test-only',
-      );
+      expect(GetIt.I<ClubInfoRepository>(), isA<FirebaseClubInfoRepository>());
+      expect(GetIt.I<ProjectRepository>(), isA<FirebaseProjectRepository>());
+      expect(GetIt.I<EventRepository>(), isA<FirebaseEventRepository>());
+      expect(GetIt.I<MemberRepository>(), isA<FirebaseMemberRepository>());
+      expect(GetIt.I<GalleryRepository>(), isA<FirebaseGalleryRepository>());
+      expect(GetIt.I<AuthRepository>(), isA<FirebaseAuthRepository>());
       expect(
-        result,
-        const FirebaseFailure<AdminSession, AuthError>(
-          AuthError.invalidCredentials,
-        ),
+        GetIt.I<JoinApplicationRepository>(),
+        isA<FirebaseJoinApplicationRepository>(),
       );
+      expect(GetIt.I<ImageUrlRepository>(), isA<MockImageUrlRepository>());
     },
   );
+
+  test('ENV=prod backend verilmezse StateError fırlatır', () async {
+    await expectLater(
+      () => ProjectDependency.setup(
+        env: AppEnv.production,
+        mockAssetLoader: loader,
+      ),
+      throwsStateError,
+    );
+  });
 
   test(
     'ENV=emulator backend ile içerik, oturum ve başvuru Firebase; görsel sahte',
