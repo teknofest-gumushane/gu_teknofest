@@ -44,16 +44,19 @@ final class MockProjectRepository implements ProjectRepository {
   /// Sahte veri dosyasının adı.
   static const String asset = 'projects';
 
+  /// Canlı projelerin sırası: `displayOrder` artan, eşitse `name` artan.
+  static int compare(ProjectModel a, ProjectModel b) {
+    final byOrder = a.displayOrder.compareTo(b.displayOrder);
+    return byOrder != 0 ? byOrder : a.name.compareTo(b.name);
+  }
+
   final MockCollection<ProjectModel> _items;
 
   @override
   Future<FirestoreResult<List<ProjectModel>>> fetchProjects() =>
       _items.guard(() async {
         final items = await _items.live();
-        return items..sort((a, b) {
-          final byOrder = a.displayOrder.compareTo(b.displayOrder);
-          return byOrder != 0 ? byOrder : a.name.compareTo(b.name);
-        });
+        return items..sort(compare);
       });
 
   @override

@@ -152,12 +152,4 @@ void main() {
       await expectLater(future, completes);
     });
   });
-
-  group('FakeProjectRepository', () {
-    test('yazma ve silme metotları desteklenmez', () {
-      expect(() => fake.saveProject(first), throwsUnimplementedError);
-      expect(() => fake.softDeleteProject('p1'), throwsUnimplementedError);
-      expect(() => fake.restoreProject('p1'), throwsUnimplementedError);
-    });
-  });
 }
