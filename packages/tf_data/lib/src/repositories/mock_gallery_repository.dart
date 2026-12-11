@@ -44,13 +44,17 @@ final class MockGalleryRepository implements GalleryRepository {
   /// Sahte veri dosyasının adı.
   static const String asset = 'gallery';
 
+  /// Canlı galeri kayıtlarının sırası: `displayOrder` artan.
+  static int compare(GalleryItemModel a, GalleryItemModel b) =>
+      a.displayOrder.compareTo(b.displayOrder);
+
   final MockCollection<GalleryItemModel> _items;
 
   @override
   Future<FirestoreResult<List<GalleryItemModel>>> fetchGallery() =>
       _items.guard(() async {
         final items = await _items.live();
-        return items..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+        return items..sort(compare);
       });
 
   @override

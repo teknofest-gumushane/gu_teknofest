@@ -44,13 +44,17 @@ final class MockEventRepository implements EventRepository {
   /// Sahte veri dosyasının adı.
   static const String asset = 'events';
 
+  /// Canlı etkinliklerin sırası: `eventTime` azalan (en yeni önce).
+  static int compare(EventModel a, EventModel b) =>
+      b.eventTime.compareTo(a.eventTime);
+
   final MockCollection<EventModel> _items;
 
   @override
   Future<FirestoreResult<List<EventModel>>> fetchEvents() =>
       _items.guard(() async {
         final items = await _items.live();
-        return items..sort((a, b) => b.eventTime.compareTo(a.eventTime));
+        return items..sort(compare);
       });
 
   @override

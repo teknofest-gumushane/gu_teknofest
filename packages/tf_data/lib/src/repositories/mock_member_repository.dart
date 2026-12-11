@@ -44,6 +44,10 @@ final class MockMemberRepository implements MemberRepository {
   /// Sahte veri dosyasının adı.
   static const String asset = 'members';
 
+  /// Canlı üyelerin sırası: `displayOrder` artan.
+  static int compare(MemberModel a, MemberModel b) =>
+      a.displayOrder.compareTo(b.displayOrder);
+
   final MockCollection<MemberModel> _items;
 
   @override
@@ -54,7 +58,7 @@ final class MockMemberRepository implements MemberRepository {
     return [
       for (final item in items)
         if (includeInactive || item.isActive) item,
-    ]..sort((a, b) => a.displayOrder.compareTo(b.displayOrder));
+    ]..sort(compare);
   });
 
   @override

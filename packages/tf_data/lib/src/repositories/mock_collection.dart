@@ -3,6 +3,7 @@ import 'package:tf_data/src/core/base_fields.dart';
 import 'package:tf_data/src/core/firebase_result.dart';
 import 'package:tf_data/src/core/firestore_error.dart';
 import 'package:tf_data/src/repositories/mock_data_source.dart';
+import 'package:tf_data/src/repositories/repository_helpers.dart';
 
 /// Bir kaydın kimlik ve ortak alanlarını değiştiren kopyalayıcı; modellerin
 /// `copyWith` yöntemine bağlanır.
@@ -73,16 +74,7 @@ final class MockCollection<T extends BaseFields> {
   Future<List<T>> deleted() async => [
     for (final item in await _load())
       if (item.isDeleted) item,
-  ]..sort(_compareDeletedAtDesc);
-
-  static int _compareDeletedAtDesc(BaseFields a, BaseFields b) {
-    final left = a.deletedAt;
-    final right = b.deletedAt;
-    if (left == null && right == null) return 0;
-    if (left == null) return 1;
-    if (right == null) return -1;
-    return right.compareTo(left);
-  }
+  ]..sort(RepositoryHelpers.compareDeletedAtDesc);
 
   /// Kaydı oluşturur ([T] kimliği boşsa) ya da günceller; kaydedileni döner.
   /// Güncellenecek kayıt yoksa `null`.
