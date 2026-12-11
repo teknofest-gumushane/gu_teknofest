@@ -113,7 +113,7 @@ Orijinal API uçları:
 |---|---|
 | İçerik kayıtları | Firestore: `clubInfo`, `projects`, `events`, `members`, `gallery` |
 | Başvurular | Firestore: `applications` (EmailJS yerine) |
-| Görseller | Storage |
+| Görseller | Storage (D-46) |
 | Admin girişi | Auth (e-posta + şifre) |
 | Yetki | Güvenlik kuralları: herkes okur, yalnızca admin yazar; `applications` için herkes yazar, yalnızca admin okur |
 
