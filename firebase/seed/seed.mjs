@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +31,25 @@ export const ACCOUNTS_FILE = 'admin_accounts.json';
 export const CLUB_INFO_DOC_ID = 'main';
 /** Yönetici izin listesi koleksiyonu (`FirestoreCollections.admins`). */
 export const ADMINS_COLLECTION = 'admins';
+
+/**
+ * Demo görsellerinin uzantı → içerik türü eşlemesi
+ * (`StoragePaths.extensionByContentType` ile aynı türler).
+ */
+export const IMAGE_CONTENT_TYPES = Object.freeze({
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+});
+
+/**
+ * Emülatörün varsayılan Storage kovası
+ * (`FirebaseConstants.emulatorStorageBucket` ile testle eşitlenir).
+ */
+export function storageBucketFor(projectId) {
+  return `${projectId}.appspot.com`;
+}
 const ALLOWED_HOSTS = new Set(['127.0.0.1', 'localhost']);
 const ISO_TIMESTAMP_RE =
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
@@ -40,7 +60,15 @@ function createGuardError(message) {
   return error;
 }
 
-function assertEmulatorTarget({ projectId, host, firestorePort, authPort }) {
+function assertEmulatorTarget({
+  projectId,
+  host,
+  firestorePort,
+  authPort,
+  imagesDir,
+  storagePort,
+  storageBucket,
+}) {
   if (
     typeof projectId !== 'string' ||
     projectId.trim() !== projectId ||
@@ -56,10 +84,26 @@ function assertEmulatorTarget({ projectId, host, firestorePort, authPort }) {
       `Güvenlik kilidi: yalnızca yerel emülatör adresine (127.0.0.1 / localhost) yazılabilir (verilen: ${JSON.stringify(host)}).`,
     );
   }
-  for (const [label, port] of [
+  const ports = [
     ['firestorePort', firestorePort],
     ['authPort', authPort],
-  ]) {
+  ];
+  if (imagesDir !== undefined) {
+    if (typeof imagesDir !== 'string' || imagesDir.length === 0) {
+      throw createGuardError('imagesDir dizin yolu boş olamaz.');
+    }
+    if (
+      typeof storageBucket !== 'string' ||
+      !storageBucket.startsWith('demo-') ||
+      storageBucket.length <= 'demo-'.length
+    ) {
+      throw createGuardError(
+        `Güvenlik kilidi: Storage kovası "demo-" öneki taşımalı (verilen: ${JSON.stringify(storageBucket)}). Gerçek projeye yazım yasaktır.`,
+      );
+    }
+    ports.push(['storagePort', storagePort]);
+  }
+  for (const [label, port] of ports) {
     if (!Number.isInteger(port) || port < 1 || port > 65535) {
       throw createGuardError(
         `Geçersiz ${label}: ${JSON.stringify(port)} (1-65535 arası tamsayı olmalı).`,
@@ -214,12 +258,107 @@ async function createAuthAccount({
   );
 }
 
+function listImageFiles(imagesDir) {
+  return readdirSync(imagesDir, { recursive: true })
+    .map((entry) => String(entry))
+    .filter((relative) => {
+      const segments = relative.split(path.sep);
+      if (segments.some((segment) => segment.startsWith('.'))) return false;
+      return statSync(path.join(imagesDir, relative)).isFile();
+    })
+    .map((relative) => relative.split(path.sep).join('/'))
+    .sort();
+}
+
+/**
+ * Bir dosyayı Storage emülatörüne `multipart` yüklemeyle yazar. Emülatör
+ * `uploadType=media` isteğinde `Content-Type` başlığını yok sayıp nesneyi
+ * `application/octet-stream` olarak kaydettiği için içerik türü meta veri
+ * parçasında gönderilir. Aynı adla tekrar yükleme nesnenin üzerine yazar.
+ */
+async function uploadStorageObject({
+  fetchImpl,
+  host,
+  storagePort,
+  storageBucket,
+  objectName,
+  contentType,
+  data,
+}) {
+  const boundary = `tf-seed-${randomUUID()}`;
+  const metadata = JSON.stringify({ name: objectName, contentType });
+  const body = Buffer.concat([
+    Buffer.from(
+      `--${boundary}\r\nContent-Type: application/json; charset=utf-8\r\n\r\n` +
+        `${metadata}\r\n--${boundary}\r\nContent-Type: ${contentType}\r\n\r\n`,
+    ),
+    data,
+    Buffer.from(`\r\n--${boundary}--`),
+  ]);
+  const url =
+    `http://${host}:${storagePort}/v0/b/${encodeURIComponent(storageBucket)}` +
+    `/o?name=${encodeURIComponent(objectName)}`;
+  const response = await fetchImpl(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': `multipart/related; boundary=${boundary}`,
+      'X-Goog-Upload-Protocol': 'multipart',
+      Authorization: 'Bearer owner',
+    },
+    body,
+  });
+  if (!response.ok) {
+    const detail = await response.text();
+    throw new Error(
+      `Storage yükleme hatası (${objectName}, HTTP ${response.status}): ${detail}`,
+    );
+  }
+}
+
+/**
+ * [imagesDir] altındaki her dosyayı (özyinelemeli, nokta ile başlayanlar
+ * hariç) klasöre göre yolu nesne adı olacak biçimde yükler. Klasör yoksa ya da
+ * boşsa `null` / `0` döner; desteklenmeyen uzantıda hata fırlatır.
+ */
+async function uploadDemoImages({
+  fetchImpl,
+  host,
+  storagePort,
+  storageBucket,
+  imagesDir,
+}) {
+  if (!existsSync(imagesDir)) return null;
+  const files = listImageFiles(imagesDir);
+  for (const objectName of files) {
+    const extension = path.extname(objectName).toLowerCase();
+    const contentType = IMAGE_CONTENT_TYPES[extension];
+    if (contentType === undefined) {
+      throw new TypeError(
+        `Desteklenmeyen görsel uzantısı (${objectName}); izinli: ${Object.keys(IMAGE_CONTENT_TYPES).join(', ')}`,
+      );
+    }
+    await uploadStorageObject({
+      fetchImpl,
+      host,
+      storagePort,
+      storageBucket,
+      objectName,
+      contentType,
+      data: readFileSync(path.join(imagesDir, objectName)),
+    });
+  }
+  return files.length;
+}
+
 /**
  * Yerel Firestore ve Auth emülatörlerine `assets/mock/*.json` örnek verilerini
  * ve test hesaplarını (`admin_accounts.json`) idempotent olarak yükler.
+ * [imagesDir] verilirse oradaki demo görsellerini (`firebase/demo/images/`)
+ * aynı yollarla Storage emülatörüne de yükler.
  *
- * Yalnızca `demo-` önekli proje kimliği ve `127.0.0.1` / `localhost` adresiyle
- * çalışır; şifreleri hiçbir çıktıya yazmaz; hiçbir belgeyi silmez.
+ * Yalnızca `demo-` önekli proje kimliği ve Storage kovası ile
+ * `127.0.0.1` / `localhost` adresiyle çalışır; şifreleri hiçbir çıktıya
+ * yazmaz; hiçbir belgeyi silmez.
  */
 export async function seed({
   projectId,
@@ -227,10 +366,21 @@ export async function seed({
   firestorePort,
   authPort,
   mockDir,
+  imagesDir,
+  storagePort,
+  storageBucket,
   fetchImpl = fetch,
   log = console.log,
 } = {}) {
-  assertEmulatorTarget({ projectId, host, firestorePort, authPort });
+  assertEmulatorTarget({
+    projectId,
+    host,
+    firestorePort,
+    authPort,
+    imagesDir,
+    storagePort,
+    storageBucket,
+  });
 
   if (typeof mockDir !== 'string' || mockDir.length === 0) {
     throw createGuardError('mockDir dizin yolu verilmelidir.');
@@ -351,6 +501,17 @@ export async function seed({
 
   counts[ADMINS_COLLECTION] = adminCount;
 
+  let images;
+  if (imagesDir !== undefined) {
+    images = await uploadDemoImages({
+      fetchImpl,
+      host,
+      storagePort,
+      storageBucket,
+      imagesDir,
+    });
+  }
+
   const lines = [
     `Emülatör tohumlandı (${projectId}):`,
     ...Object.entries(counts).map(([col, count]) => `  ${col}: ${count} belge`),
@@ -361,11 +522,18 @@ export async function seed({
       )
       .join(', ')}`,
   ];
+  if (images === null) {
+    lines.push(`  görseller: klasör yok (${imagesDir}), atlandı`);
+  } else if (images === 0) {
+    lines.push(`  görseller: 0 dosya (${imagesDir} boş)`);
+  } else if (images !== undefined) {
+    lines.push(`  görseller: ${images} dosya`);
+  }
   for (const line of lines) {
     log(line);
   }
 
-  return { counts, accounts: accountSummary };
+  return { counts, accounts: accountSummary, images: images ?? 0 };
 }
 
 function loadDefaultConfig() {
@@ -382,6 +550,9 @@ function loadDefaultConfig() {
     firestorePort: emulators.firestore?.port,
     authPort: emulators.auth?.port,
     mockDir: path.join(repoRoot, 'assets', 'mock'),
+    imagesDir: path.join(firebaseDir, 'demo', 'images'),
+    storagePort: emulators.storage?.port,
+    storageBucket: storageBucketFor(firebaserc.projects?.default),
   };
 }
 

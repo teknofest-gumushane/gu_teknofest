@@ -10,7 +10,7 @@ Projedeki tüm tekrarlayan işler bu klasördeki betiklerle yapılır. Hepsi pro
 | `setup.sh` | Bağımlılıkları kurar, kod üretir, git hook'unu kurar | Taze klonda, bir kez |
 | `dev.sh` | Uygulamayı Chrome'da çalıştırır | Geliştirirken |
 | `emulators.sh` | Firebase yerel emülatörlerini başlatır (Firestore, Auth, Storage, arayüz) | `--env emulator` ile çalışırken |
-| `seed_emulator.sh` | Çalışan emülatöre örnek veri ve test hesaplarını yükler | Emülatörü ilk açtığında ya da veriyi tazelemek istediğinde |
+| `seed_emulator.sh` | Çalışan emülatöre örnek veri, test hesapları ve demo görsellerini yükler | Emülatörü ilk açtığında ya da veriyi tazelemek istediğinde |
 | `codegen.sh` | `*.g.dart` ve yerelleştirme dosyalarını üretir | `@riverpod`, rota, model ya da ARB değişince |
 | `quality_gate.sh` | Tüm kontrolleri sırayla çalıştırır | Commit ve PR öncesi |
 | `build_web.sh` | Release web derlemesi (`build/web`) | Yayın öncesi; CI kullanır |
@@ -74,12 +74,15 @@ Storage (`9199`) ve arayüz (`4000`, hub `4400`) emülatörlerini başlatır (D-
 ### `seed_emulator.sh`
 
 ```bash
-bash tool/seed_emulator.sh          # assets/mock/*.json ve admin_accounts.json'ı emülatöre yükler
+bash tool/seed_emulator.sh          # assets/mock/*.json, admin_accounts.json ve demo görsellerini emülatöre yükler
 ```
 
 Çalışan yerel emülatöre beş içerik koleksiyonunu (`clubInfo/main`, `projects`, `events`,
 `members`, `gallery`) ve `assets/mock/admin_accounts.json` içindeki test hesaplarını (yönetici
-hesaplar için `admins/{uid}` belgesiyle birlikte) yazar; başvurular tohumlanmaz. Emülatör
+hesaplar için `admins/{uid}` belgesiyle birlikte) yazar; başvurular tohumlanmaz. Ardından
+`firebase/demo/images/` altındaki görselleri klasördeki yollarıyla (`projects/<id>/…`,
+`events/<id>/…`, `gallery/<id>/…`) Storage emülatörüne (`9199`, kova `demo-gu-teknofest.appspot.com`)
+yükler ve `görseller: N dosya` satırını yazar; klasör yoksa notla geçer. Emülatör
 kapalıysa (`http://127.0.0.1:4400/emulators` yanıt vermiyorsa) açıklayıcı mesajla `1` çıkış
 koduyla durur. Yalnızca `demo-` önekli proje kimliği ve yerel adres (`127.0.0.1` / `localhost`)
 ile çalışır, belge silmez (tekrar çalıştırılabilir) ve şifreleri çıktıya yazmaz.
@@ -87,7 +90,7 @@ ile çalışır, belge silmez (tekrar çalıştırılabilir) ve şifreleri çık
 Emülatörle çalışma akışı:
 
 1. `bash tool/emulators.sh` (1. terminal)
-2. `bash tool/seed_emulator.sh` (örnek veri ve test hesaplarını yükle)
+2. `bash tool/seed_emulator.sh` (örnek veri, test hesapları ve demo görsellerini yükle)
 3. `bash tool/dev.sh --env emulator` (2. terminal: uygulamayı emülatöre bağlı aç)
 
 ### `codegen.sh`
