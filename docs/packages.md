@@ -49,6 +49,16 @@ Bu üç Firebase paketi arayüz fazında yalnızca derleme için bağımlılıkt
 | `very_good_analysis` | kök, `tf_data` | Lint (D-08) |
 | `fake_cloud_firestore`, `firebase_auth_mocks`, `firebase_storage_mocks` | `tf_data` | Servis testleri |
 
+## Firebase araçları (`firebase/`)
+
+Güvenlik kuralı testleri yerel ve CI ortamında Node 22 + Java 21 (Temurin) ile ve Node'un yerleşik test koşucusu (`node --test`) üzerinde çalışır (D-43).
+
+| Paket | Kurulum | Amaç |
+|---|---|---|
+| `firebase-tools` (`@15`, CI'da sabitli) | genel (`npm i -g firebase-tools`) | Yerel emülatörler ve `firebase emulators:exec`. 16.x Java ≥25 isteyeceğinden CI 15.x kullanır |
+| `@firebase/rules-unit-testing` (`^5.0.2`) | `firebase/` (`devDependencies`) | Firestore güvenlik kurallarını emülatörde sınama. 6.x Node ≥24.12 ister; CI ve D-43 Node 22 kullanır |
+| `firebase` (`^12.19.0`) | `firebase/` (`devDependencies`) | `@firebase/rules-unit-testing` 5.x eş bağımlılığı (`firebase/firestore`; 13.x Node ≥24.12 ister) |
+
 ## Bilinçli olarak yok
 
 Freezed · `AsyncValue` / `hooks_riverpod` · `google_fonts` · `cached_network_image` · `flutter_animate` ·

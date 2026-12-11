@@ -31,6 +31,22 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Node kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: firebase/package-lock.json
+
+      - name: Java kur (Firestore emülatörü)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Firebase araçlarını kur
+        run: npm i -g firebase-tools@15 && npm ci --prefix firebase
+
       - name: Kalite kapısı
         run: bash tool/quality_gate.sh --check-format
 

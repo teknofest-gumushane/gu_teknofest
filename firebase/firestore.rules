@@ -1,8 +1,330 @@
 rules_version = '2';
 
-// Yer tutucu kural (#61): gerçek güvenlik kuralları #66'da yazılır.
+// GÜ Teknofest Firestore güvenlik kuralları (#66; D-10, D-14, D-35, D-38, D-39, D-41).
+// Sayısal sınırlar `// Limits.<ad>` yorumuyla işaretlenir ve
+// `packages/tf_data/test/constants/rules_limits_parity_test.dart` ile eşitlenir.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ── Sınır sabitleri (Limits ile parite testli) ─────────────────────
+
+    function limitNameMin() {
+      let v = 2; // Limits.nameMinLength
+      return v;
+    }
+
+    function limitNameMax() {
+      let v = 50; // Limits.nameMaxLength
+      return v;
+    }
+
+    function limitClassYearMax() {
+      let v = 20; // Limits.classYearMaxLength
+      return v;
+    }
+
+    function limitDepartmentMin() {
+      let v = 2; // Limits.departmentMinLength
+      return v;
+    }
+
+    function limitDepartmentMax() {
+      let v = 80; // Limits.departmentMaxLength
+      return v;
+    }
+
+    function limitEmailMax() {
+      let v = 254; // Limits.emailMaxLength
+      return v;
+    }
+
+    function limitAboutMax() {
+      let v = 1000; // Limits.aboutMaxLength
+      return v;
+    }
+
+    function limitKvkkVersionMax() {
+      let v = 20; // Limits.kvkkVersionMaxLength
+      return v;
+    }
+
+    function limitShortTextMax() {
+      let v = 120; // Limits.shortTextMaxLength
+      return v;
+    }
+
+    function limitLongTextMax() {
+      let v = 2000; // Limits.longTextMaxLength
+      return v;
+    }
+
+    function limitTagsMaxCount() {
+      let v = 10; // Limits.tagsMaxCount
+      return v;
+    }
+
+    function limitDisplayOrderMax() {
+      let v = 9999; // Limits.displayOrderMax
+      return v;
+    }
+
+    function limitStatMax() {
+      let v = 100000; // Limits.statMaxValue
+      return v;
+    }
+
+    // ── Oturum, yetki ve ortak alan yardımcıları ───────────────────────
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function isLiveRead() {
+      return resource.data.isDeleted == false;
+    }
+
+    function createBase(d) {
+      return 'createdAt' in d && d.createdAt == request.time
+        && 'updatedAt' in d && d.updatedAt == request.time
+        && 'isDeleted' in d && d.isDeleted == false
+        && 'deletedAt' in d && d.deletedAt == null
+        && 'deletedBy' in d && d.deletedBy == null;
+    }
+
+    function isContentCreate(allowedKeys) {
+      let d = request.resource.data;
+      return isAdmin()
+        && d.keys().hasOnly(allowedKeys)
+        && createBase(d)
+        && 'createdBy' in d
+        && d.createdBy == request.auth.uid;
+    }
+
+    function isContentUpdate(contentKeysWithUpdatedAt, allowedKeys) {
+      let d = request.resource.data;
+      return resource.data.isDeleted == false
+        && d.diff(resource.data).affectedKeys().hasOnly(contentKeysWithUpdatedAt)
+        && d.keys().hasOnly(allowedKeys)
+        && 'updatedAt' in d
+        && d.updatedAt == request.time;
+    }
+
+    function isSoftDelete() {
+      let d = request.resource.data;
+      return resource.data.isDeleted == false
+        && d.diff(resource.data).affectedKeys().hasOnly(['isDeleted', 'deletedAt', 'deletedBy', 'updatedAt'])
+        && d.isDeleted == true
+        && d.deletedAt == request.time
+        && d.deletedBy == request.auth.uid
+        && d.updatedAt == request.time;
+    }
+
+    function isRestore() {
+      let d = request.resource.data;
+      return resource.data.isDeleted == true
+        && d.diff(resource.data).affectedKeys().hasOnly(['isDeleted', 'deletedAt', 'deletedBy', 'updatedAt'])
+        && d.isDeleted == false
+        && d.deletedAt == null
+        && d.deletedBy == null
+        && d.updatedAt == request.time;
+    }
+
+    // ── Tip ve biçim doğrulayıcıları ───────────────────────────────────
+
+    function isNonEmptyString(v, minLen, maxLen) {
+      return v is string && v.trim().size() >= minLen && v.size() <= maxLen;
+    }
+
+    function isStringUpTo(v, maxLen) {
+      return v is string && v.size() <= maxLen;
+    }
+
+    function isOptionalString(d, key) {
+      return !(key in d) || d[key] == null || d[key] is string;
+    }
+
+    function isOptionalStringUpTo(d, key, maxLen) {
+      return !(key in d) || d[key] == null || isStringUpTo(d[key], maxLen);
+    }
+
+    function isIntInRange(v, minVal, maxVal) {
+      return v is int && v >= minVal && v <= maxVal;
+    }
+
+    function isEmail(v) {
+      return v is string
+        && v.size() <= limitEmailMax()
+        && v.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function isOptionalEmail(d, key) {
+      return !(key in d) || d[key] == null || isEmail(d[key]);
+    }
+
+    function isOptionalHttpsUrl(d, key) {
+      return !(key in d)
+        || d[key] == null
+        || (d[key] is string
+          && d[key].size() <= limitShortTextMax()
+          && d[key].matches('^https://.+'));
+    }
+
+    // ── Koleksiyon doğrulayıcıları ─────────────────────────────────────
+
+    function validProject(d) {
+      return 'name' in d && isNonEmptyString(d.name, 1, limitShortTextMax())
+        && 'description' in d && isStringUpTo(d.description, limitLongTextMax())
+        && 'tags' in d && d.tags is list && d.tags.size() <= limitTagsMaxCount()
+        && 'status' in d && (d.status == 'active' || d.status == 'completed')
+        && 'displayOrder' in d && isIntInRange(d.displayOrder, 0, limitDisplayOrderMax())
+        && isOptionalString(d, 'imagePath');
+    }
+
+    function validEvent(d) {
+      return 'name' in d && isNonEmptyString(d.name, 1, limitShortTextMax())
+        && 'description' in d && isStringUpTo(d.description, limitLongTextMax())
+        && 'location' in d && isStringUpTo(d.location, limitShortTextMax())
+        && 'place' in d && isStringUpTo(d.place, limitShortTextMax())
+        && 'eventTime' in d && d.eventTime is timestamp
+        && (!('images' in d) || d.images is list);
+    }
+
+    function validMember(d) {
+      return 'name' in d && isNonEmptyString(d.name, 1, limitShortTextMax())
+        && 'title' in d && isStringUpTo(d.title, limitShortTextMax())
+        && 'isActive' in d && d.isActive is bool
+        && 'displayOrder' in d && isIntInRange(d.displayOrder, 0, limitDisplayOrderMax())
+        && isOptionalString(d, 'imagePath')
+        && isOptionalStringUpTo(d, 'description', limitLongTextMax());
+    }
+
+    function validGalleryItem(d) {
+      return 'imagePath' in d && d.imagePath is string && d.imagePath.trim().size() >= 1
+        && 'title' in d && isStringUpTo(d.title, limitShortTextMax())
+        && 'displayOrder' in d && isIntInRange(d.displayOrder, 0, limitDisplayOrderMax())
+        && isOptionalStringUpTo(d, 'description', limitLongTextMax());
+    }
+
+    function validClubInfo(d) {
+      return d.keys().hasOnly([
+          'logoPath',
+          'memberCount',
+          'activeMemberCount',
+          'projectCount',
+          'isApplicationOpen',
+          'updatedAt',
+          'contactEmail',
+          'instagramUrl',
+          'whatsappUrl',
+          'youtubeUrl',
+          'linkedinUrl'
+        ])
+        && isOptionalString(d, 'logoPath')
+        && 'memberCount' in d && isIntInRange(d.memberCount, 0, limitStatMax())
+        && 'activeMemberCount' in d && isIntInRange(d.activeMemberCount, 0, limitStatMax())
+        && 'projectCount' in d && isIntInRange(d.projectCount, 0, limitStatMax())
+        && 'isApplicationOpen' in d && d.isApplicationOpen is bool
+        && 'updatedAt' in d && d.updatedAt == request.time
+        && isOptionalEmail(d, 'contactEmail')
+        && isOptionalHttpsUrl(d, 'instagramUrl')
+        && isOptionalHttpsUrl(d, 'whatsappUrl')
+        && isOptionalHttpsUrl(d, 'youtubeUrl')
+        && isOptionalHttpsUrl(d, 'linkedinUrl');
+    }
+
+    function isApplicationsOpen() {
+      return exists(/databases/$(database)/documents/clubInfo/main)
+        && get(/databases/$(database)/documents/clubInfo/main).data.isApplicationOpen == true;
+    }
+
+    function validApplicationCreate(d) {
+      return d.keys().hasOnly([
+          'firstName',
+          'lastName',
+          'classYear',
+          'department',
+          'email',
+          'phone',
+          'about',
+          'kvkkAccepted',
+          'kvkkVersion',
+          'createdAt',
+          'updatedAt',
+          'isDeleted',
+          'deletedAt',
+          'deletedBy'
+        ])
+        && createBase(d)
+        && 'firstName' in d && isNonEmptyString(d.firstName, limitNameMin(), limitNameMax())
+        && 'lastName' in d && isNonEmptyString(d.lastName, limitNameMin(), limitNameMax())
+        && 'classYear' in d && isNonEmptyString(d.classYear, 1, limitClassYearMax())
+        && 'department' in d && isNonEmptyString(d.department, limitDepartmentMin(), limitDepartmentMax())
+        && 'email' in d && isEmail(d.email)
+        && 'phone' in d && d.phone is string && d.phone.matches('^\\+905[0-9]{9}$')
+        && isOptionalStringUpTo(d, 'about', limitAboutMax())
+        && 'kvkkAccepted' in d && d.kvkkAccepted is bool && d.kvkkAccepted == true
+        && 'kvkkVersion' in d && isNonEmptyString(d.kvkkVersion, 1, limitKvkkVersionMax());
+    }
+
+    // ── Koleksiyon kuralları ───────────────────────────────────────────
+
+    match /projects/{projectId} {
+      allow get, list: if isAdmin() || isLiveRead();
+      allow create: if isContentCreate(['name', 'description', 'imagePath', 'tags', 'status', 'displayOrder', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validProject(request.resource.data);
+      allow update: if isAdmin() && ((isContentUpdate(['name', 'description', 'imagePath', 'tags', 'status', 'displayOrder', 'updatedAt'], ['name', 'description', 'imagePath', 'tags', 'status', 'displayOrder', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validProject(request.resource.data)) || isSoftDelete() || isRestore());
+      allow delete: if false;
+    }
+
+    match /events/{eventId} {
+      allow get, list: if isAdmin() || isLiveRead();
+      allow create: if isContentCreate(['name', 'description', 'eventTime', 'location', 'place', 'images', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validEvent(request.resource.data);
+      allow update: if isAdmin() && ((isContentUpdate(['name', 'description', 'eventTime', 'location', 'place', 'images', 'updatedAt'], ['name', 'description', 'eventTime', 'location', 'place', 'images', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validEvent(request.resource.data)) || isSoftDelete() || isRestore());
+      allow delete: if false;
+    }
+
+    // `isActive == false` pasif üyeler gizli veri değildir; sitede görünürlük
+    // istemci tarafında süzülür (#66 Hedef davranış §2, MemberRepository).
+    match /members/{memberId} {
+      allow get, list: if isAdmin() || isLiveRead();
+      allow create: if isContentCreate(['name', 'title', 'description', 'imagePath', 'displayOrder', 'isActive', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validMember(request.resource.data);
+      allow update: if isAdmin() && ((isContentUpdate(['name', 'title', 'description', 'imagePath', 'displayOrder', 'isActive', 'updatedAt'], ['name', 'title', 'description', 'imagePath', 'displayOrder', 'isActive', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validMember(request.resource.data)) || isSoftDelete() || isRestore());
+      allow delete: if false;
+    }
+
+    match /gallery/{itemId} {
+      allow get, list: if isAdmin() || isLiveRead();
+      allow create: if isContentCreate(['imagePath', 'title', 'description', 'displayOrder', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validGalleryItem(request.resource.data);
+      allow update: if isAdmin() && ((isContentUpdate(['imagePath', 'title', 'description', 'displayOrder', 'updatedAt'], ['imagePath', 'title', 'description', 'displayOrder', 'createdAt', 'updatedAt', 'createdBy', 'isDeleted', 'deletedAt', 'deletedBy']) && validGalleryItem(request.resource.data)) || isSoftDelete() || isRestore());
+      allow delete: if false;
+    }
+
+    match /clubInfo/{docId} {
+      allow get: if docId == 'main';
+      allow list: if false;
+      allow create: if isAdmin() && docId == 'main' && validClubInfo(request.resource.data);
+      allow update: if isAdmin() && docId == 'main' && validClubInfo(request.resource.data);
+      allow delete: if false;
+    }
+
+    match /applications/{applicationId} {
+      allow get, list: if isAdmin();
+      allow create: if isApplicationsOpen() && validApplicationCreate(request.resource.data);
+      allow update: if isAdmin() && (isSoftDelete() || isRestore());
+      allow delete: if false;
+    }
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && request.auth.uid == uid;
+      allow list: if false;
+      allow create: if false;
+      allow update: if false;
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
