@@ -1,16 +1,307 @@
-import 'package:flutter/widgets.dart';
-import 'package:gu_teknofest/features/admin/shell/view/admin_page_frame.dart';
-import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
-import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
+import 'dart:async';
 
-/// Admin ayarlar yer tutucu ekranı (`/admin/settings`, #71).
-class AdminSettingsView extends StatelessWidget {
-  /// Yer tutucu ekranı oluşturur.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gu_teknofest/features/admin/settings/provider/admin_settings_state.dart';
+import 'package:gu_teknofest/features/admin/settings/provider/admin_settings_view_model.dart';
+import 'package:gu_teknofest/features/admin/settings/view/mixin/admin_settings_mixin.dart';
+import 'package:gu_teknofest/features/admin/shell/view/admin_page_frame.dart';
+import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_x.dart';
+import 'package:gu_teknofest/product/extension/date_time_x.dart';
+import 'package:gu_teknofest/product/form/form_field_error_x.dart';
+import 'package:gu_teknofest/product/theme/tf_radius.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
+import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/widget/tf_card.dart';
+import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
+import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_logo.dart';
+import 'package:gu_teknofest/product/widget/tf_network_image.dart';
+import 'package:gu_teknofest/product/widget/tf_switch.dart';
+import 'package:gu_teknofest/product/widget/tf_text_field.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
+
+/// Admin ayarlar ekranı (`/admin/settings`, #71).
+///
+/// Yöneticinin kulüp istatistiklerini, başvuru durumunu ve iletişim / sosyal
+/// medya adreslerini düzenlemesini sağlar.
+class AdminSettingsView extends ConsumerStatefulWidget {
+  /// Ayarlar ekranını oluşturur.
   const AdminSettingsView({super.key});
 
   @override
-  Widget build(BuildContext context) => AdminPageFrame(
-    title: context.l10n.adminNavSettings,
-    child: const TfComingSoon(),
-  );
+  ConsumerState<AdminSettingsView> createState() => _AdminSettingsViewState();
+}
+
+class _AdminSettingsViewState extends ConsumerState<AdminSettingsView>
+    with AdminSettingsMixin {
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final state = ref.watch(adminSettingsViewModelProvider);
+
+    final Widget body;
+    if (state.isError) {
+      body = TfErrorState(
+        message: l10n.adminSettingsErrorMessage,
+        onRetry: () => unawaited(loadInitial()),
+      );
+    } else if (state.isFetching || state.info == null) {
+      body = const TfLoadingState();
+    } else {
+      body = _buildForm(context, l10n, state, state.info!);
+    }
+
+    return AdminPageFrame(title: l10n.adminNavSettings, child: body);
+  }
+
+  Widget _buildForm(
+    BuildContext context,
+    AppLocalizations l10n,
+    AdminSettingsState state,
+    ClubInfoModel info,
+  ) {
+    final enabled = !state.isSaving;
+    final isDesktop = context.isDesktop;
+
+    Widget buildField(
+      AdminSettingsField field, {
+      required String label,
+      required TextInputType keyboardType,
+      String? hint,
+      TextInputAction textInputAction = TextInputAction.next,
+    }) => TfTextField(
+      label: label,
+      hint: hint,
+      controller: controllerOf(field),
+      focusNode: focusNodeOf(field),
+      errorText: state.errors[field]?.message(l10n),
+      onChanged: (_) => onFieldChanged(field),
+      keyboardType: keyboardType,
+      textInputAction: textInputAction,
+      enabled: enabled,
+    );
+
+    final memberCountField = buildField(
+      AdminSettingsField.memberCount,
+      label: l10n.adminSettingsMemberCount,
+      keyboardType: TextInputType.number,
+    );
+    final activeMemberCountField = buildField(
+      AdminSettingsField.activeMemberCount,
+      label: l10n.adminSettingsActiveMemberCount,
+      hint: l10n.adminSettingsActiveMemberCountHint,
+      keyboardType: TextInputType.number,
+    );
+    final projectCountField = buildField(
+      AdminSettingsField.projectCount,
+      label: l10n.adminSettingsProjectCount,
+      keyboardType: TextInputType.number,
+    );
+
+    final statsCard = TfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SectionHeader(
+            title: l10n.adminSettingsStatsTitle,
+            description: l10n.adminSettingsStatsDescription,
+          ),
+          TfGap.h16,
+          if (isDesktop)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: memberCountField),
+                TfGap.w16,
+                Expanded(child: activeMemberCountField),
+                TfGap.w16,
+                Expanded(child: projectCountField),
+              ],
+            )
+          else ...[
+            memberCountField,
+            TfGap.h16,
+            activeMemberCountField,
+            TfGap.h16,
+            projectCountField,
+          ],
+        ],
+      ),
+    );
+
+    final applicationsCard = TfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SectionHeader(title: l10n.adminSettingsApplicationsTitle),
+          TfGap.h12,
+          TfSwitch(
+            label: l10n.adminSettingsApplicationOpen,
+            description: l10n.adminSettingsApplicationOpenHint,
+            value: isApplicationOpen,
+            onChanged: enabled ? onApplicationOpenChanged : null,
+          ),
+        ],
+      ),
+    );
+
+    final contactCard = TfCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _SectionHeader(
+            title: l10n.adminSettingsContactTitle,
+            description: l10n.adminSettingsContactDescription,
+          ),
+          TfGap.h16,
+          buildField(
+            AdminSettingsField.contactEmail,
+            label: l10n.adminSettingsContactEmail,
+            hint: l10n.adminSettingsOptionalHint,
+            keyboardType: TextInputType.emailAddress,
+          ),
+          TfGap.h16,
+          buildField(
+            AdminSettingsField.instagramUrl,
+            label: l10n.adminSettingsInstagramUrl,
+            hint: l10n.adminSettingsUrlHint,
+            keyboardType: TextInputType.url,
+          ),
+          TfGap.h16,
+          buildField(
+            AdminSettingsField.whatsappUrl,
+            label: l10n.adminSettingsWhatsappUrl,
+            hint: l10n.adminSettingsUrlHint,
+            keyboardType: TextInputType.url,
+          ),
+          TfGap.h16,
+          buildField(
+            AdminSettingsField.youtubeUrl,
+            label: l10n.adminSettingsYoutubeUrl,
+            hint: l10n.adminSettingsUrlHint,
+            keyboardType: TextInputType.url,
+          ),
+          TfGap.h16,
+          buildField(
+            AdminSettingsField.linkedinUrl,
+            label: l10n.adminSettingsLinkedinUrl,
+            hint: l10n.adminSettingsUrlHint,
+            keyboardType: TextInputType.url,
+            textInputAction: TextInputAction.done,
+          ),
+        ],
+      ),
+    );
+
+    return TfFormScaffold(
+      submitLabel: l10n.commonSave,
+      isSubmitting: state.isSaving,
+      errorMessage: state.isSaveError ? l10n.commonSaveFailed : null,
+      onSubmit: () => unawaited(onSave()),
+      onCancel: onCancel,
+      children: [
+        statsCard,
+        applicationsCard,
+        contactCard,
+        _LogoFooterRow(info: info),
+      ],
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.description});
+
+  final String title;
+  final String? description;
+
+  @override
+  Widget build(BuildContext context) {
+    final tf = context.tf;
+    final colors = tf.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: tf.text.title.copyWith(color: colors.deep),
+          ),
+        ),
+        if (description case final text?) ...[
+          TfGap.h4,
+          Text(
+            text,
+            style: tf.text.bodySmall.copyWith(color: colors.textMuted),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _LogoFooterRow extends StatelessWidget {
+  const _LogoFooterRow({required this.info});
+
+  final ClubInfoModel info;
+
+  @override
+  Widget build(BuildContext context) {
+    final tf = context.tf;
+    final colors = tf.colors;
+    final l10n = context.l10n;
+    final logoPath = info.logoPath;
+    final hasLogoPath = logoPath != null && logoPath.trim().isNotEmpty;
+
+    final preview = hasLogoPath
+        ? SizedBox.square(
+            dimension: TfSizes.footerLogo,
+            child: TfNetworkImage(
+              path: logoPath,
+              placeholderLabel: l10n.brandName,
+              aspectRatio: 1,
+              borderRadius: TfRadius.pillAll,
+            ),
+          )
+        : const TfLogo(size: TfSizes.footerLogo, plate: true);
+
+    return Row(
+      children: [
+        preview,
+        TfGap.w16,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l10n.formImageUploadLater,
+                style: tf.text.caption.copyWith(color: colors.textMuted),
+              ),
+              if (info.updatedAt case final updatedAt?) ...[
+                TfGap.h4,
+                Text(
+                  l10n.adminSettingsLastUpdated(
+                    updatedAt.trLongDate,
+                    updatedAt.trTime,
+                  ),
+                  style: tf.text.caption.copyWith(color: colors.textMuted),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 }

@@ -17,6 +17,17 @@ final class FakeClubInfoRepository implements ClubInfoRepository {
   /// [fetchClubInfo] çağrı sayısı.
   int fetchCount = 0;
 
+  /// Bir sonraki [saveClubInfo] çağrısının döneceği sonuç; `null` ise gelen
+  /// bilgi başarıyla döner.
+  FirestoreResult<ClubInfoModel>? saveResult;
+
+  /// Verilirse bir sonraki [saveClubInfo] çağrısı bu tamamlayıcıyı bekler ve
+  /// ardından temizlenir (kayıt sürerkenki durumu denemek için).
+  Completer<FirestoreResult<ClubInfoModel>>? savePending;
+
+  /// [saveClubInfo] ile kaydedilen bilgiler (çağrı sırasıyla).
+  final List<ClubInfoModel> savedInfos = [];
+
   @override
   Future<FirestoreResult<ClubInfoModel>> fetchClubInfo() async {
     fetchCount++;
@@ -29,6 +40,15 @@ final class FakeClubInfoRepository implements ClubInfoRepository {
   }
 
   @override
-  Future<FirestoreResult<ClubInfoModel>> saveClubInfo(ClubInfoModel info) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<ClubInfoModel>> saveClubInfo(
+    ClubInfoModel info,
+  ) async {
+    savedInfos.add(info);
+    final completer = savePending;
+    if (completer != null) {
+      savePending = null;
+      return completer.future;
+    }
+    return saveResult ?? FirebaseSuccess(info);
+  }
 }
