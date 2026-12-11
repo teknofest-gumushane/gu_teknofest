@@ -22,9 +22,11 @@ void main() {
       expect(state.isSaving, isFalse);
       expect(state.isError, isFalse);
       expect(state.saved, isNull);
+      expect(state.draftId, isEmpty);
+      expect(state.imagePath, isNull);
     });
 
-    test('copyWith on bir alanın her birini günceller', () {
+    test('copyWith on üç alanın her birini günceller', () {
       const initial = AdminProjectFormState();
 
       final s1 = initial.copyWith(original: original);
@@ -64,9 +66,28 @@ void main() {
 
       final s11 = s10.copyWith(saved: saved);
       expect(s11.saved, saved);
+
+      final s12 = s11.copyWith(draftId: 'proje-taslak');
+      expect(s12.draftId, 'proje-taslak');
+
+      final s13 = s12.copyWith(imagePath: 'projects/p1/kapak.png');
+      expect(s13.imagePath, 'projects/p1/kapak.png');
+      expect(s13.draftId, 'proje-taslak');
     });
 
-    test('eşitlik on bir alanın tamamını karşılaştırır', () {
+    test('clearImagePath imagePath alanını null yapar', () {
+      const state = AdminProjectFormState(
+        draftId: 'p1',
+        imagePath: 'projects/p1/kapak.png',
+      );
+
+      expect(state.copyWith().imagePath, 'projects/p1/kapak.png');
+      final cleared = state.copyWith(clearImagePath: true);
+      expect(cleared.imagePath, isNull);
+      expect(cleared.draftId, 'p1');
+    });
+
+    test('eşitlik on üç alanın tamamını karşılaştırır', () {
       const a = AdminProjectFormState(
         original: original,
         suggestedOrder: 3,
@@ -79,6 +100,8 @@ void main() {
         isSaving: true,
         isError: true,
         saved: saved,
+        draftId: 'p1',
+        imagePath: 'projects/p1/kapak.png',
       );
       const b = AdminProjectFormState(
         original: original,
@@ -92,6 +115,8 @@ void main() {
         isSaving: true,
         isError: true,
         saved: saved,
+        draftId: 'p1',
+        imagePath: 'projects/p1/kapak.png',
       );
 
       expect(a, equals(b));
@@ -112,6 +137,9 @@ void main() {
         a,
         isNot(equals(a.copyWith(saved: const ProjectModel(name: 'Diğer')))),
       );
+      expect(a, isNot(equals(a.copyWith(draftId: 'p2'))));
+      expect(a, isNot(equals(a.copyWith(imagePath: 'projects/p1/yeni.png'))));
+      expect(a, isNot(equals(a.copyWith(clearImagePath: true))));
     });
   });
 }

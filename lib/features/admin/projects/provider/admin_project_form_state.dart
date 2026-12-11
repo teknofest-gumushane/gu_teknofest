@@ -32,6 +32,8 @@ final class AdminProjectFormState extends Equatable {
     this.isSaving = false,
     this.isError = false,
     this.saved,
+    this.draftId = '',
+    this.imagePath,
   });
 
   /// Düzenlenen kayıt; yeni proje eklemede `null`.
@@ -68,7 +70,15 @@ final class AdminProjectFormState extends Equatable {
   /// Başarıyla kaydedilen proje; henüz kaydedilmediyse `null`.
   final ProjectModel? saved;
 
-  /// Verilen alanları değişmiş kopya.
+  /// Kaydın kimliği: eklemede `load` sırasında ayrılan, düzenlemede kaydın
+  /// kendi kimliği; henüz ayrılmadıysa boş (D-46).
+  final String draftId;
+
+  /// Formdaki kapak görselinin depolama yolu; `null` ise görsel yok.
+  final String? imagePath;
+
+  /// Verilen alanları değişmiş kopya; [clearImagePath] `imagePath`'i `null`
+  /// yapar.
   AdminProjectFormState copyWith({
     ProjectModel? original,
     int? suggestedOrder,
@@ -81,6 +91,9 @@ final class AdminProjectFormState extends Equatable {
     bool? isSaving,
     bool? isError,
     ProjectModel? saved,
+    String? draftId,
+    String? imagePath,
+    bool clearImagePath = false,
   }) => AdminProjectFormState(
     original: original ?? this.original,
     suggestedOrder: suggestedOrder ?? this.suggestedOrder,
@@ -93,6 +106,8 @@ final class AdminProjectFormState extends Equatable {
     isSaving: isSaving ?? this.isSaving,
     isError: isError ?? this.isError,
     saved: saved ?? this.saved,
+    draftId: draftId ?? this.draftId,
+    imagePath: clearImagePath ? null : (imagePath ?? this.imagePath),
   );
 
   @override
@@ -108,5 +123,7 @@ final class AdminProjectFormState extends Equatable {
     isSaving,
     isError,
     saved,
+    draftId,
+    imagePath,
   ];
 }
