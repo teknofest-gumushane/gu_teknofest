@@ -83,7 +83,7 @@ mixin AdminMemberFormMixin on ConsumerState<AdminMemberFormView> {
     );
     if (!mounted) return;
     final state = ref.read(adminMemberFormViewModelProvider);
-    if (state.saved) {
+    if (state.saved != null) {
       showTfSnackBar(context, context.l10n.commonSaved);
       const AdminMembersRoute().go(context);
       return;

@@ -14,7 +14,7 @@ final class AdminMemberFormState extends Equatable {
     this.errors = const {},
     this.isSaving = false,
     this.isError = false,
-    this.saved = false,
+    this.saved,
   });
 
   final MemberModel? original;
@@ -25,7 +25,7 @@ final class AdminMemberFormState extends Equatable {
   final Map<AdminMemberField, FormFieldError> errors;
   final bool isSaving;
   final bool isError;
-  final bool saved;
+  final MemberModel? saved;
 
   AdminMemberFormState copyWith({
     MemberModel? original,
@@ -36,7 +36,7 @@ final class AdminMemberFormState extends Equatable {
     Map<AdminMemberField, FormFieldError>? errors,
     bool? isSaving,
     bool? isError,
-    bool? saved,
+    MemberModel? saved,
   }) => AdminMemberFormState(
     original: original ?? this.original,
     suggestedOrder: suggestedOrder ?? this.suggestedOrder,

@@ -77,21 +77,21 @@ final class AdminMemberFormViewModel extends _$AdminMemberFormViewModel
         max: Limits.displayOrderMax,
       ),
     });
-    final parsed = parseInt(displayOrder);
-    if (parsed == null && errors.isEmpty) {
-      errors[AdminMemberField.displayOrder] = FormFieldError.invalidFormat;
-    }
     if (errors.isNotEmpty) {
       state = state.copyWith(errors: Map.unmodifiable(errors), isError: false);
       return;
     }
-    final parsedOrder = parsed ?? 0;
-    state = state.copyWith(
-      errors: const {},
-      isSaving: true,
-      isError: false,
-      saved: false,
-    );
+    final parsedOrder = parseInt(displayOrder);
+    if (parsedOrder == null) {
+      state = state.copyWith(
+        errors: const {
+          AdminMemberField.displayOrder: FormFieldError.invalidFormat,
+        },
+        isError: false,
+      );
+      return;
+    }
+    state = state.copyWith(errors: const {}, isSaving: true, isError: false);
     final trimmedDescription = description.trim();
     final original = state.original;
     final item = original == null
@@ -113,10 +113,10 @@ final class AdminMemberFormViewModel extends _$AdminMemberFormViewModel
     final result = await memberRepository.saveMember(item);
     if (!ref.mounted) return;
     state = switch (result) {
-      FirebaseSuccess() => state.copyWith(
+      FirebaseSuccess(:final data) => state.copyWith(
         isSaving: false,
         isError: false,
-        saved: true,
+        saved: data,
       ),
       FirebaseFailure() => state.copyWith(isSaving: false, isError: true),
     };

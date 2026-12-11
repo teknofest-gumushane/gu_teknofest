@@ -26,11 +26,23 @@ final class FakeMemberRepository implements MemberRepository {
   /// [fetchDeletedMembers] çağrı sayısı.
   int fetchDeletedCount = 0;
 
+  /// Bir sonraki [saveMember] çağrısının döneceği sonuç; `null` ise
+  /// kaydedilen öğe (boş kimliğe `uye-test` verilerek) başarıyla döner.
   FirestoreResult<MemberModel>? saveResult;
+
+  /// [saveMember] ile kaydedilmek istenen öğeler (çağrı sırasıyla).
   final List<MemberModel> savedItems = [];
+
+  /// [softDeleteMember] çağrılarının döneceği sonuç.
   FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
+
+  /// [restoreMember] çağrılarının döneceği sonuç.
   FirestoreResult<void> restoreResult = const FirebaseSuccess(null);
+
+  /// [softDeleteMember] ile silinmek istenen kimlikler (çağrı sırasıyla).
   final List<String> softDeletedIds = [];
+
+  /// [restoreMember] ile geri alınmak istenen kimlikler (çağrı sırasıyla).
   final List<String> restoredIds = [];
 
   @override

@@ -49,6 +49,7 @@ void main() {
     await notifier.setShowDeleted(true);
     expect(container.read(adminMembersViewModelProvider).members, _deleted);
     expect(await notifier.restore('m3'), isTrue);
+    expect(container.read(adminMembersViewModelProvider).members, isEmpty);
     expect(fake.softDeletedIds, ['m1']);
     expect(fake.restoredIds, ['m3']);
   });
@@ -62,5 +63,57 @@ void main() {
     expect(fake.fetchCount, 1);
     pending.complete(FirebaseSuccess(_live));
     await Future.wait([first, second]);
+  });
+
+  test('fetch hatada isError true yapar ve listeyi boş bırakır', () async {
+    fake.result = const FirebaseFailure(FirestoreError.unavailable);
+    await container.read(adminMembersViewModelProvider.notifier).fetch();
+    final state = container.read(adminMembersViewModelProvider);
+    expect(state.isError, isTrue);
+    expect(state.isFetching, isFalse);
+    expect(state.hasFetched, isTrue);
+    expect(state.members, isEmpty);
+  });
+
+  test('setShowDeleted(false) yeniden fetchMembers çağırır', () async {
+    final notifier = container.read(adminMembersViewModelProvider.notifier);
+    await notifier.setShowDeleted(true);
+    expect(fake.fetchDeletedCount, 1);
+    expect(fake.fetchCount, 0);
+
+    await notifier.setShowDeleted(false);
+    final state = container.read(adminMembersViewModelProvider);
+    expect(state.showDeleted, isFalse);
+    expect(state.members, _live);
+    expect(fake.includeInactiveCalls, [true]);
+    expect(fake.fetchDeletedCount, 1);
+  });
+
+  test('softDelete süresince busyIds dolu; hatada kayıt kalır', () async {
+    final notifier = container.read(adminMembersViewModelProvider.notifier);
+    await notifier.fetch();
+    fake.softDeleteResult = const FirebaseFailure(FirestoreError.unavailable);
+
+    final future = notifier.softDelete('m1');
+    expect(container.read(adminMembersViewModelProvider).busyIds, {'m1'});
+    expect(await future, isFalse);
+
+    final state = container.read(adminMembersViewModelProvider);
+    expect(state.busyIds, isEmpty);
+    expect(state.members, _live);
+  });
+
+  test('restore süresince busyIds dolu; hatada kayıt kalır', () async {
+    final notifier = container.read(adminMembersViewModelProvider.notifier);
+    await notifier.setShowDeleted(true);
+    fake.restoreResult = const FirebaseFailure(FirestoreError.unavailable);
+
+    final future = notifier.restore('m3');
+    expect(container.read(adminMembersViewModelProvider).busyIds, {'m3'});
+    expect(await future, isFalse);
+
+    final state = container.read(adminMembersViewModelProvider);
+    expect(state.busyIds, isEmpty);
+    expect(state.members, _deleted);
   });
 }

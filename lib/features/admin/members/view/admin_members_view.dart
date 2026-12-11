@@ -3,44 +3,34 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gu_teknofest/features/admin/members/provider/admin_members_state.dart';
 import 'package:gu_teknofest/features/admin/members/provider/admin_members_view_model.dart';
+import 'package:gu_teknofest/features/admin/members/view/mixin/admin_members_view_mixin.dart';
 import 'package:gu_teknofest/features/admin/shell/view/admin_page_frame.dart';
+import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
-import 'package:gu_teknofest/product/navigation/routes/admin_routes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
-import 'package:gu_teknofest/product/widget/tf_confirm_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
 import 'package:gu_teknofest/product/widget/tf_list_row.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
-import 'package:gu_teknofest/product/widget/tf_snack_bar.dart';
 import 'package:gu_teknofest/product/widget/tf_switch.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
-/// Admin üyeler listesi yer tutucu ekranı (`/admin/members`, #68).
+/// Admin üyeler listesi ekranı (`/admin/members`, #68).
 class AdminMembersView extends ConsumerStatefulWidget {
-  /// Yer tutucu ekranı oluşturur.
+  /// Üyeler listesi ekranını oluşturur.
   const AdminMembersView({super.key});
 
   @override
   ConsumerState<AdminMembersView> createState() => _AdminMembersViewState();
 }
 
-class _AdminMembersViewState extends ConsumerState<AdminMembersView> {
-  @override
-  void initState() {
-    super.initState();
-    unawaited(
-      Future.microtask(
-        () => ref.read(adminMembersViewModelProvider.notifier).fetch(),
-      ),
-    );
-  }
-
+class _AdminMembersViewState extends ConsumerState<AdminMembersView>
+    with AdminMembersViewMixin {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -51,7 +41,7 @@ class _AdminMembersViewState extends ConsumerState<AdminMembersView> {
         TfButton(
           label: l10n.adminMembersAdd,
           icon: TfIcons.add,
-          onPressed: () => const AdminMemberCreateRoute().go(context),
+          onPressed: openCreate,
         ),
       ],
       child: Column(
@@ -60,41 +50,31 @@ class _AdminMembersViewState extends ConsumerState<AdminMembersView> {
           TfSwitch(
             label: l10n.commonShowDeleted,
             value: state.showDeleted,
-            onChanged: (v) => unawaited(
-              ref
-                  .read(adminMembersViewModelProvider.notifier)
-                  .setShowDeleted(v),
-            ),
+            onChanged: (value) => unawaited(onShowDeletedChanged(value: value)),
           ),
           TfGap.h16,
-          _content(context, state),
+          _buildContent(l10n, state),
         ],
       ),
     );
   }
 
-  Widget _content(BuildContext context, AdminMembersState state) {
-    final l10n = context.l10n;
+  Widget _buildContent(AppLocalizations l10n, AdminMembersState state) {
     if (state.isError) {
       return TfErrorState(
         message: l10n.adminMembersErrorMessage,
-        onRetry: () =>
-            unawaited(ref.read(adminMembersViewModelProvider.notifier).fetch()),
+        onRetry: () => unawaited(onRetry()),
       );
     }
-    if (state.isFetching || !state.hasFetched) {
-      return const TfLoadingState();
-    }
+    if (state.isFetching || !state.hasFetched) return const TfLoadingState();
     if (state.members.isEmpty) {
-      return TfEmptyState(
-        title: state.showDeleted
-            ? l10n.adminMembersDeletedEmptyTitle
-            : l10n.adminMembersEmptyTitle,
-        actionLabel: state.showDeleted ? null : l10n.adminMembersAdd,
-        onAction: state.showDeleted
-            ? null
-            : () => const AdminMemberCreateRoute().go(context),
-      );
+      return state.showDeleted
+          ? TfEmptyState(title: l10n.adminMembersDeletedEmptyTitle)
+          : TfEmptyState(
+              title: l10n.adminMembersEmptyTitle,
+              actionLabel: l10n.adminMembersAdd,
+              onAction: openCreate,
+            );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -105,54 +85,13 @@ class _AdminMembersViewState extends ConsumerState<AdminMembersView> {
             member: state.members[i],
             isDeleted: state.showDeleted,
             busy: state.busyIds.contains(state.members[i].id),
-            onEdit: () =>
-                AdminMemberEditRoute(id: state.members[i].id).go(context),
-            onDelete: () => _delete(state.members[i]),
-            onRestore: () => _restore(state.members[i]),
+            onEdit: () => openEdit(state.members[i].id),
+            onDelete: () => unawaited(confirmDelete(state.members[i])),
+            onRestore: () => unawaited(restore(state.members[i])),
           ),
         ],
       ],
     );
-  }
-
-  Future<void> _delete(MemberModel member) async {
-    final confirmed = await showTfConfirmDialog(
-      context: context,
-      title: context.l10n.commonDeleteConfirmTitle(member.name),
-      message: context.l10n.commonDeleteConfirmBody,
-      confirmLabel: context.l10n.commonDelete,
-      isDestructive: true,
-    );
-    if (!confirmed || !mounted) {
-      return;
-    }
-    final ok = await ref
-        .read(adminMembersViewModelProvider.notifier)
-        .softDelete(member.id);
-    if (mounted) {
-      showTfSnackBar(
-        context,
-        ok
-            ? context.l10n.commonDeletedMessage
-            : context.l10n.commonActionFailed,
-        isError: !ok,
-      );
-    }
-  }
-
-  Future<void> _restore(MemberModel member) async {
-    final ok = await ref
-        .read(adminMembersViewModelProvider.notifier)
-        .restore(member.id);
-    if (mounted) {
-      showTfSnackBar(
-        context,
-        ok
-            ? context.l10n.commonRestoredMessage
-            : context.l10n.commonActionFailed,
-        isError: !ok,
-      );
-    }
   }
 }
 

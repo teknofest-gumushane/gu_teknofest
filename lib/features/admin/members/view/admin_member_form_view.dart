@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-
 import 'package:gu_teknofest/features/admin/members/provider/admin_member_form_state.dart';
 import 'package:gu_teknofest/features/admin/members/provider/admin_member_form_view_model.dart';
 import 'package:gu_teknofest/features/admin/members/view/mixin/admin_member_form_mixin.dart';
@@ -10,7 +9,6 @@ import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
 import 'package:gu_teknofest/product/theme/tf_radius.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
-import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
@@ -19,8 +17,10 @@ import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_switch.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
-/// Admin üye ekleme/düzenleme yer tutucu sayfası (#68).
+/// Admin üye ekleme / düzenleme sayfası (`/admin/members/new` ve
+/// `/admin/members/:id/edit`, #68).
 class AdminMemberFormView extends ConsumerStatefulWidget {
   /// Form sayfasını oluşturur; [id] `null` ise ekleme, doluysa düzenleme.
   const AdminMemberFormView({this.id, super.key});
@@ -72,23 +72,23 @@ class _AdminMemberFormViewState extends ConsumerState<AdminMemberFormView>
       onSubmit: enabled ? () => unawaited(onSave()) : null,
       onCancel: onCancel,
       children: [
-        if (state.original?.imagePath case final path? when path.isNotEmpty)
-          Row(
-            children: [
-              SizedBox.square(
-                dimension: TfSizes.memberAvatar,
-                child: ClipRRect(
-                  borderRadius: TfRadius.pillAll,
-                  child: TfNetworkImage(
-                    path: path,
-                    placeholderLabel: state.original!.name,
-                    aspectRatio: 1,
-                  ),
-                ),
+        if (state.original
+            case MemberModel(
+              :final name,
+              imagePath: final path?,
+            )
+            when path.isNotEmpty)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox.square(
+              dimension: TfSizes.memberAvatar,
+              child: TfNetworkImage(
+                path: path,
+                placeholderLabel: name,
+                aspectRatio: 1,
+                borderRadius: TfRadius.pillAll,
               ),
-              TfGap.w12,
-              Flexible(child: Text(l10n.formImageUploadLater)),
-            ],
+            ),
           ),
         TfTextField(
           label: l10n.adminMemberFormName,
