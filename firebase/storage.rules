@@ -1,8 +1,75 @@
 rules_version = '2';
 
-// Yer tutucu kural (#61): görsel depolama kararı #62'de, kurallar #66'da.
+// GÜ Teknofest Storage güvenlik kuralları (D-46; D-10, D-39).
+// Sınır `// Limits.<ad>`, dosya adı deseni `// StoragePaths.fileNamePattern` yorumuyla işaretlenir ve
+// packages/tf_data/test/constants/rules_limits_parity_test.dart ile eşitlenir.
 service firebase.storage {
   match /b/{bucket}/o {
+    function limitImageMaxBytes() {
+      let v = 5242880; // Limits.imageMaxBytes
+      return v;
+    }
+
+    function fileNamePattern() {
+      let v = '^\\d{8}T\\d{6}Z_[0-9a-f]{16}\\.(?:jpg|png|webp)$'; // StoragePaths.fileNamePattern
+      return v;
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    function contentTypeMatches(file) {
+      let ct = request.resource.contentType;
+      return (ct == 'image/jpeg' && file.matches('.*\\.jpg$'))
+        || (ct == 'image/png' && file.matches('.*\\.png$'))
+        || (ct == 'image/webp' && file.matches('.*\\.webp$'));
+    }
+
+    // `resource == null`: var olan dosyanın üzerine yazılmaz (D-10). Gerçek hizmette üzerine yazma
+    // `update` sayılır ve zaten reddedilir; Storage emülatörü ise her yüklemeyi `create` olarak
+    // denetler, bu koşul iki ortamda da aynı sonucu verir.
+    function isImageCreate(file) {
+      return resource == null
+        && isAdmin()
+        && file.matches(fileNamePattern())
+        && request.resource.size < limitImageMaxBytes()
+        && contentTypeMatches(file);
+    }
+
+    // Kulüp logosu: yalnız `main` kimliği.
+    match /club/main/{file} {
+      allow get: if true;
+      allow create: if isImageCreate(file);
+      allow list, update, delete: if false;
+    }
+
+    match /projects/{projectId}/{file} {
+      allow get: if true;
+      allow create: if isImageCreate(file);
+      allow list, update, delete: if false;
+    }
+
+    match /events/{eventId}/{file} {
+      allow get: if true;
+      allow create: if isImageCreate(file);
+      allow list, update, delete: if false;
+    }
+
+    match /members/{memberId}/{file} {
+      allow get: if true;
+      allow create: if isImageCreate(file);
+      allow list, update, delete: if false;
+    }
+
+    match /gallery/{itemId}/{file} {
+      allow get: if true;
+      allow create: if isImageCreate(file);
+      allow list, update, delete: if false;
+    }
+
+    // Diğer her yol kapalıdır.
     match /{allPaths=**} {
       allow read, write: if false;
     }
