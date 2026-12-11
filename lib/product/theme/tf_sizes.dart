@@ -32,6 +32,9 @@ abstract final class TfSizes {
   /// Çekmece menü genişliği.
   static const double drawerWidth = 320;
 
+  /// Masaüstü admin yan menü genişliği.
+  static const double adminSideNavWidth = 256;
+
   /// "Yakında" kartının en fazla genişliği.
   static const double comingSoonMaxWidth = 480;
 

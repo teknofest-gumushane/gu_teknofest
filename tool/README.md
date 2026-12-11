@@ -101,7 +101,7 @@ bash tool/quality_gate.sh --verbose       # adım çıktılarını akıtır
 | test | ✓ kapsam raporlu | ✓ | – |
 | rules (Firebase kural testleri) | ✓ `firebase/package.json` varsa | – | – |
 
-- `rules` adımı tam kapıda `(cd firebase && npm test)` komutunu çalıştırır (D-42). Ön koşullar:
+- `rules` adımı tam kapıda `(cd firebase && npm test)` komutunu çalıştırır (D-43). Ön koşullar:
   Node 22, Java JDK 21, genel `firebase-tools` (`npm i -g firebase-tools`) ve
   `npm ci --prefix firebase` ile kurulmuş `firebase/node_modules`.
 - Bayraksız çalıştırınca `format` adımı dosyaları **yeniden biçimlendirir**. Yalnızca doğrulamak

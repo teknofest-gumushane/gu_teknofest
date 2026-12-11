@@ -31,7 +31,7 @@ VS Code kullanıyorsan F5 de aynı şeyi yapar.
 
 Sahte veri kipi (`bash tool/dev.sh`) ve ara kontroller (`--fast` / `--static`) için aşağıdakilerin
 hiçbiri gerekmez. Yerel Firebase emülatörlerini (`ENV=emulator`) ve tam kalite kapısının `rules`
-adımını (`bash tool/quality_gate.sh`) çalıştıracaksan kur (D-40, D-42):
+adımını (`bash tool/quality_gate.sh`) çalıştıracaksan kur (D-40, D-43):
 
 - Node.js 22 (LTS)
 - Java JDK 21 (Temurin — emülatörler Java üzerinde çalışır)

@@ -51,12 +51,12 @@ Bu üç Firebase paketi arayüz fazında yalnızca derleme için bağımlılıkt
 
 ## Firebase araçları (`firebase/`)
 
-Güvenlik kuralı testleri yerel ve CI ortamında Node 22 + Java 21 (Temurin) ile ve Node'un yerleşik test koşucusu (`node --test`) üzerinde çalışır (D-42).
+Güvenlik kuralı testleri yerel ve CI ortamında Node 22 + Java 21 (Temurin) ile ve Node'un yerleşik test koşucusu (`node --test`) üzerinde çalışır (D-43).
 
 | Paket | Kurulum | Amaç |
 |---|---|---|
 | `firebase-tools` (`@15`, CI'da sabitli) | genel (`npm i -g firebase-tools`) | Yerel emülatörler ve `firebase emulators:exec`. 16.x Java ≥25 isteyeceğinden CI 15.x kullanır |
-| `@firebase/rules-unit-testing` (`^5.0.2`) | `firebase/` (`devDependencies`) | Firestore güvenlik kurallarını emülatörde sınama. 6.x Node ≥24.12 ister; CI ve D-42 Node 22 kullanır |
+| `@firebase/rules-unit-testing` (`^5.0.2`) | `firebase/` (`devDependencies`) | Firestore güvenlik kurallarını emülatörde sınama. 6.x Node ≥24.12 ister; CI ve D-43 Node 22 kullanır |
 | `firebase` (`^12.19.0`) | `firebase/` (`devDependencies`) | `@firebase/rules-unit-testing` 5.x eş bağımlılığı (`firebase/firestore`; 13.x Node ≥24.12 ister) |
 
 ## Bilinçli olarak yok
