@@ -181,8 +181,21 @@ void main() {
   });
 
   group('FakeClubInfoRepository', () {
-    test('saveClubInfo desteklenmez', () {
-      expect(() => fake.saveClubInfo(openInfo), throwsUnimplementedError);
-    });
+    test(
+      'saveClubInfo kaydedileni tutar ve varsayılan olarak başarı döner',
+      () async {
+        final result = await fake.saveClubInfo(openInfo);
+
+        expect(
+          result,
+          isA<FirebaseSuccess<ClubInfoModel, FirestoreError>>().having(
+            (s) => s.data,
+            'data',
+            openInfo,
+          ),
+        );
+        expect(fake.savedInfos, [openInfo]);
+      },
+    );
   });
 }
