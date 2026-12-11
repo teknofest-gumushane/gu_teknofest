@@ -64,6 +64,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `contentMaxWidth` | 1152 | İçerik en fazla genişliği |
 | `proseMaxWidth` | 720 | Paragraf metin bloklarının en fazla genişliği |
 | `heroStatsMaxWidth` | 720 | Hero istatistik kartının en fazla genişliği |
+| `formMaxWidth` | 720 | Admin form içeriklerinin en fazla genişliği |
 | `headerLogoLarge` | 72 | Üst bar logosu, sayfa başında |
 | `headerLogoSmall` | 44 | Üst bar logosu, kaydırınca |
 | `notFoundLogo` | 160 | Bulunamadı sayfasındaki logo |
@@ -71,6 +72,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `tapTarget` | 44 | En küçük dokunma alanı, ikon butonlar |
 | `iconSm` / `iconMd` / `iconLg` / `iconXl` | 16 / 20 / 24 / 40 | İkon boyutları |
 | `drawerWidth` | 320 | Çekmece menü genişliği |
+| `adminSideNavWidth` | 256 | Masaüstü admin yan menü genişliği |
 | `borderThin` | 1 | Kenarlık kalınlığı |
 | `focusRing` | 2 | Odak çerçevesi kalınlığı |
 | `cardLift` | 4 | Tıklanabilir kartın üzerine gelince yükselmesi |

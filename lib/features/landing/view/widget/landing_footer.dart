@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gu_teknofest/core/constants/app_constants.dart';
 import 'package:gu_teknofest/core/di/app_clock_provider.dart';
+import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
@@ -21,12 +22,12 @@ import 'package:gu_teknofest/product/widget/tf_max_width_box.dart';
 /// İçeriği boş olan alanlar ve bütün alanları boş olan bloklar çizilmez.
 class LandingFooter extends ConsumerWidget {
   /// Alt bilgiyi oluşturur. İsteğe bağlı alanlar testler için dışarıdan
-  /// verilebilir; varsayılanlar ARB ve [AppConstants] / [AppAssets]'ten okunur.
+  /// verilebilir; varsayılanlar ARB, kulüp bilgisi ve [AppAssets]'ten okunur.
   const LandingFooter({
     this.year,
     this.address,
     this.note,
-    this.contactEmail = AppConstants.contactEmail,
+    this.contactEmail,
     this.universityLogo = AppAssets.universityLogo,
     this.campusImage = AppAssets.campusImage,
     super.key,
@@ -42,8 +43,8 @@ class LandingFooter extends ConsumerWidget {
   /// Bilgilendirme notu; `null` ise `l10n.footerNote` kullanılır.
   final String? note;
 
-  /// İletişim e-posta adresi.
-  final String contactEmail;
+  /// İletişim e-posta adresi; `null` ise kulüp bilgisinden okunur.
+  final String? contactEmail;
 
   /// Üniversite logosunun varlık yolu; `null` ise gösterilmez.
   final String? universityLogo;
@@ -59,7 +60,11 @@ class LandingFooter extends ConsumerWidget {
 
     final resolvedAddress = (address ?? l10n.footerAddress).trim();
     final resolvedNote = (note ?? l10n.footerNote).trim();
-    final trimmedEmail = contactEmail.trim();
+    final rawEmail =
+        contactEmail ??
+        ref.watch(clubInfoViewModelProvider).info?.contactEmail ??
+        '';
+    final trimmedEmail = rawEmail.trim();
     final mailUri = ExternalLinks.mail(trimmedEmail);
     final uniLogo = _nonEmptyOrNull(universityLogo);
     final campusImg = _nonEmptyOrNull(campusImage);

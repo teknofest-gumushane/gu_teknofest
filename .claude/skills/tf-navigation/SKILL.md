@@ -19,7 +19,7 @@ Kurallar `CLAUDE.md §5`; adres tablosu `docs/architecture.md §6`; genel sayfan
 8. **`Navigator.push` yok** (HC12); geçiş `XRoute(...).go(context)`.
 9. **Bilinmeyen adres** → `NotFoundView`.
 10. **Temiz adresler:** `usePathUrlStrategy`; adreste `#` yok.
-11. Açılır pencereler (Takıma Katıl formu, görsel pencereleri) için tabloda adres tanımlı değildir; adres gerekiyorsa önce sor.
+11. Genel sayfanın açılır pencereleri (Takıma Katıl formu, görsel pencereleri) için tabloda adres tanımlı değildir; adres gerekiyorsa önce sor. Admin paneli formları ve başvuru ayrıntısı ise adreslidir (D-42).
 
 ## Yeni rota ekleme sırası
 

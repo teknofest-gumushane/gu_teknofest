@@ -36,6 +36,12 @@ abstract final class TfIcons {
   static const TfIconData arrowBack = TfMaterialIconData(
     Icons.arrow_back_rounded,
   );
+  static const TfIconData add = TfMaterialIconData(Icons.add_rounded);
+  static const TfIconData edit = TfMaterialIconData(Icons.edit_outlined);
+  static const TfIconData delete = TfMaterialIconData(
+    Icons.delete_outline_rounded,
+  );
+  static const TfIconData restore = TfMaterialIconData(Icons.restore_rounded);
   static const TfIconData search = TfMaterialIconData(Icons.search_rounded);
   static const TfIconData check = TfMaterialIconData(Icons.check_rounded);
   static const TfIconData comingSoon = TfMaterialIconData(
@@ -74,4 +80,19 @@ abstract final class TfIcons {
   static const TfIconData visibilityOff = TfMaterialIconData(
     Icons.visibility_off_outlined,
   );
+  static const TfIconData dashboard = TfMaterialIconData(
+    Icons.dashboard_outlined,
+  );
+  static const TfIconData event = TfMaterialIconData(Icons.event_outlined);
+  static const TfIconData photoLibrary = TfMaterialIconData(
+    Icons.photo_library_outlined,
+  );
+  static const TfIconData assignment = TfMaterialIconData(
+    Icons.assignment_outlined,
+  );
+  static const TfIconData settings = TfMaterialIconData(
+    Icons.settings_outlined,
+  );
+  static const TfIconData logout = TfMaterialIconData(Icons.logout_rounded);
+  static const TfIconData public = TfMaterialIconData(Icons.public_rounded);
 }

@@ -127,4 +127,10 @@ abstract final class FirestoreFields {
 
   /// Başvuranın kendini tanıttığı metin (isteğe bağlı).
   static const String about = 'about';
+
+  /// Başvuran KVKK aydınlatma metnini onayladı mı.
+  static const String kvkkAccepted = 'kvkkAccepted';
+
+  /// Onaylanan KVKK aydınlatma metninin sürümü.
+  static const String kvkkVersion = 'kvkkVersion';
 }

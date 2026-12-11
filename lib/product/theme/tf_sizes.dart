@@ -9,6 +9,9 @@ abstract final class TfSizes {
   /// Hero istatistik kartının en fazla genişliği.
   static const double heroStatsMaxWidth = 720;
 
+  /// Admin form içeriklerinin en fazla genişliği.
+  static const double formMaxWidth = 720;
+
   /// Üst bar logosu, sayfa başında.
   static const double headerLogoLarge = 72;
 
@@ -28,6 +31,9 @@ abstract final class TfSizes {
 
   /// Çekmece menü genişliği.
   static const double drawerWidth = 320;
+
+  /// Masaüstü admin yan menü genişliği.
+  static const double adminSideNavWidth = 256;
 
   /// "Yakında" kartının en fazla genişliği.
   static const double comingSoonMaxWidth = 480;

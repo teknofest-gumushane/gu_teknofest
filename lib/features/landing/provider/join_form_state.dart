@@ -23,6 +23,12 @@ enum JoinFormField {
 
   /// Kendinizden kısaca bahsedin (isteğe bağlı).
   about,
+
+  /// KVKK açık rıza onay kutusu (metin alanı değil).
+  kvkkConsent;
+
+  /// Bu alan metin girişi mi.
+  bool get isText => this != JoinFormField.kvkkConsent;
 }
 
 /// Takıma Katıl başvuru formunun doğrulama ve gönderim durumu.

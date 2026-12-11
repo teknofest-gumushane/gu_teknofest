@@ -75,18 +75,21 @@ void main() {
       expect(base, isNot(base.copyWith(clearLinkedinUrl: true)));
     });
 
-    test('assets/mock/club_info.json yeni alanlar olmadan okunur', () {
-      final json = readRepoJson('assets/mock/club_info.json');
+    test(
+      'assets/mock/club_info.json iletişim ve sosyal medya alanlarıyla okunur',
+      () {
+        final json = readRepoJson('assets/mock/club_info.json');
 
-      final model = ClubInfoModel.fromJson(json);
+        final model = ClubInfoModel.fromJson(json);
 
-      expect(model.memberCount, greaterThan(0));
-      expect(model.contactEmail, isNull);
-      expect(model.instagramUrl, isNull);
-      expect(model.whatsappUrl, isNull);
-      expect(model.youtubeUrl, isNull);
-      expect(model.linkedinUrl, isNull);
-    });
+        expect(model.memberCount, greaterThan(0));
+        expect(model.contactEmail, isNotEmpty);
+        expect(model.instagramUrl, isNotEmpty);
+        expect(model.whatsappUrl, isNotEmpty);
+        expect(model.youtubeUrl, isNotEmpty);
+        expect(model.linkedinUrl, isNotEmpty);
+      },
+    );
   });
 
   group('ProjectModel', () {
@@ -223,11 +226,46 @@ void main() {
         department: 'Örnek Bölüm',
         email: 'ornek@example.com',
         phone: '+90 000 000 00 00',
+        kvkkAccepted: true,
+        kvkkVersion: 'taslak',
       );
       final json = model.toJson();
 
       expect(json.containsKey(FirestoreFields.about), isFalse);
+      expect(json[FirestoreFields.kvkkAccepted], isTrue);
+      expect(json[FirestoreFields.kvkkVersion], 'taslak');
       expect(JoinApplicationModel.fromJson(json, id: 'b01'), model);
+    });
+
+    test('eski başvuru kaydında KVKK alanları yoksa false / null okunur ve '
+        'eşitlik ile copyWith yeni alanları kapsar', () {
+      final legacy = JoinApplicationModel.fromJson(const {
+        FirestoreFields.firstName: 'Ad',
+        FirestoreFields.lastName: 'Soyad',
+        FirestoreFields.classYear: '2. sınıf',
+        FirestoreFields.department: 'Örnek Bölüm',
+        FirestoreFields.email: 'ornek@example.com',
+        FirestoreFields.phone: '+905550000000',
+      }, id: 'b02');
+
+      expect(legacy.kvkkAccepted, isFalse);
+      expect(legacy.kvkkVersion, isNull);
+
+      final withConsent = legacy.copyWith(
+        kvkkAccepted: true,
+        kvkkVersion: '2026-12-10',
+      );
+      expect(withConsent.kvkkAccepted, isTrue);
+      expect(withConsent.kvkkVersion, '2026-12-10');
+      expect(withConsent, isNot(equals(legacy)));
+      expect(
+        withConsent,
+        isNot(equals(withConsent.copyWith(kvkkVersion: 'taslak'))),
+      );
+      expect(
+        withConsent.copyWith(clearKvkkVersion: true).kvkkVersion,
+        isNull,
+      );
     });
   });
 }

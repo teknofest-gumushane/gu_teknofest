@@ -3,6 +3,17 @@ import 'package:gu_teknofest/features/landing/provider/join_form_state.dart';
 import 'package:gu_teknofest/product/form/form_field_error.dart';
 
 void main() {
+  group('JoinFormField', () {
+    test('kvkkConsent metin alanı değildir, diğer alanlar metin alanıdır', () {
+      expect(JoinFormField.kvkkConsent.isText, isFalse);
+      for (final field in JoinFormField.values) {
+        if (field != JoinFormField.kvkkConsent) {
+          expect(field.isText, isTrue, reason: field.name);
+        }
+      }
+    });
+  });
+
   group('JoinFormState', () {
     test('varsayılan değerler boş ve beklemede değildir', () {
       const state = JoinFormState();

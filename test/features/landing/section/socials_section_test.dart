@@ -1,13 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get_it/get_it.dart';
+import 'package:gu_teknofest/core/di/project_dependency.dart';
+import 'package:gu_teknofest/features/landing/view/section/hero_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/socials_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/social_account.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
+import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
+import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
+import '../../../fakes/fake_club_info_repository.dart';
 import '../../../helpers/pump_app.dart';
 import '../../../helpers/tf_test_sizes.dart';
 
@@ -18,15 +28,36 @@ const Map<SocialAccount, String> _allUrls = {
   SocialAccount.linkedin: 'https://example.com/linkedin',
 };
 
+const _fullClubInfo = ClubInfoModel(
+  instagramUrl: 'https://example.com/instagram',
+  whatsappUrl: 'https://example.com/whatsapp',
+  youtubeUrl: 'https://example.com/youtube',
+  linkedinUrl: 'https://example.com/linkedin',
+);
+
+const FirestoreResult<ClubInfoModel> _failure = FirebaseFailure(
+  FirestoreError.unavailable,
+);
+
 void main() {
   late AppLocalizations l10n;
+  late FakeClubInfoRepository fake;
 
   setUpAll(() async => l10n = await loadL10n());
 
-  group('SocialsSection', () {
+  Future<void> registerClubInfo(FirestoreResult<ClubInfoModel> result) async {
+    await ProjectDependency.reset();
+    fake = FakeClubInfoRepository(result);
+    GetIt.I.registerSingleton<ClubInfoRepository>(fake);
+    addTearDown(ProjectDependency.reset);
+  }
+
+  group('SocialsSection · urls parametresi', () {
     testWidgets(
       'dört adres doluyken dört buton sabit sırada ve doğru etiketlerle görünür',
       (tester) async {
+        await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
+
         await tester.pumpApp(
           Scaffold(
             body: SingleChildScrollView(
@@ -35,6 +66,7 @@ void main() {
           ),
         );
 
+        expect(fake.fetchCount, 0);
         expect(find.byType(TfComingSoon), findsNothing);
         expect(find.byType(TfIconButton), findsNWidgets(4));
 
@@ -162,30 +194,6 @@ void main() {
     });
 
     testWidgets(
-      'varsayılanlarla adresi girilen hesapların butonları görünür',
-      (tester) async {
-        await tester.pumpApp(
-          const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
-        );
-
-        expect(find.byType(TfComingSoon), findsNothing);
-        expect(find.byType(TfEmptyState), findsNothing);
-
-        final activeAccounts = SocialAccount.values
-            .where((account) => account.defaultUrl.trim().isNotEmpty)
-            .toList();
-        expect(activeAccounts, isNotEmpty);
-        expect(
-          find.byType(TfIconButton),
-          findsNWidgets(activeAccounts.length),
-        );
-        for (final account in activeAccounts) {
-          expect(find.byTooltip(account.label(l10n)), findsOneWidget);
-        }
-      },
-    );
-
-    testWidgets(
       'tüm adresler boşken buton yok ve socialsEmptyTitle görünür',
       (tester) async {
         await tester.pumpApp(
@@ -227,15 +235,137 @@ void main() {
 
       expect(opened, [Uri.parse(_allUrls[SocialAccount.instagram]!)]);
     });
+  });
 
-    for (final size in TfTestSizes.all) {
-      testWidgets('taşma yok — $size', (tester) async {
+  group('SocialsSection · kulüp bilgisinden okuma', () {
+    testWidgets('dört adres doluyken dört buton görünür', (tester) async {
+      await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
+
+      await tester.pumpApp(
+        const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
+      );
+
+      expect(fake.fetchCount, 1);
+      expect(find.byType(TfComingSoon), findsNothing);
+      expect(find.byType(TfEmptyState), findsNothing);
+      expect(find.byType(TfIconButton), findsNWidgets(4));
+      for (final account in SocialAccount.values) {
+        expect(find.byTooltip(account.label(l10n)), findsOneWidget);
+      }
+    });
+
+    testWidgets('biri null biri geçersizse yalnızca iki buton görünür', (
+      tester,
+    ) async {
+      await registerClubInfo(
+        const FirebaseSuccess(
+          ClubInfoModel(
+            instagramUrl: 'https://example.com/instagram',
+            youtubeUrl: '::',
+            linkedinUrl: 'https://example.com/linkedin',
+          ),
+        ),
+      );
+
+      await tester.pumpApp(
+        const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
+      );
+
+      expect(find.byType(TfIconButton), findsNWidgets(2));
+      expect(find.byTooltip(l10n.socialsOpenInstagram), findsOneWidget);
+      expect(find.byTooltip(l10n.socialsOpenLinkedin), findsOneWidget);
+      expect(find.byTooltip(l10n.socialsOpenWhatsapp), findsNothing);
+      expect(find.byTooltip(l10n.socialsOpenYoutube), findsNothing);
+    });
+
+    testWidgets('kulüp bilgisinde hiç adres yoksa socialsEmptyTitle görünür', (
+      tester,
+    ) async {
+      await registerClubInfo(const FirebaseSuccess(ClubInfoModel()));
+
+      await tester.pumpApp(
+        const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
+      );
+
+      expect(find.byType(TfIconButton), findsNothing);
+      expect(find.byType(TfEmptyState), findsOneWidget);
+      expect(find.text(l10n.socialsEmptyTitle), findsOneWidget);
+    });
+
+    testWidgets('okuma sürerken TfLoadingState görünür', (tester) async {
+      await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
+      final completer = Completer<FirestoreResult<ClubInfoModel>>();
+      fake.pending = completer;
+
+      await tester.pumpApp(
+        const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
+        settle: false,
+      );
+      await tester.pump();
+
+      expect(find.byType(TfLoadingState), findsOneWidget);
+      expect(find.byType(TfIconButton), findsNothing);
+
+      completer.complete(const FirebaseSuccess(_fullClubInfo));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(TfLoadingState), findsNothing);
+      expect(find.byType(TfIconButton), findsNWidgets(4));
+    });
+
+    testWidgets(
+      'okuma hatasında socialsErrorMessage ve Tekrar dene görünür; '
+      'Tekrar dene yeniden okur',
+      (tester) async {
+        await registerClubInfo(_failure);
+
+        await tester.pumpApp(
+          const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
+        );
+
+        expect(fake.fetchCount, 1);
+        expect(find.byType(TfErrorState), findsOneWidget);
+        expect(find.text(l10n.socialsErrorMessage), findsOneWidget);
+
+        fake.result = const FirebaseSuccess(_fullClubInfo);
+        await tester.tap(find.widgetWithText(TfButton, l10n.commonRetry));
+        await tester.pumpAndSettle();
+
+        expect(fake.fetchCount, 2);
+        expect(find.byType(TfErrorState), findsNothing);
+        expect(find.byType(TfIconButton), findsNWidgets(4));
+      },
+    );
+
+    testWidgets(
+      'HeroSection ile birlikte açıldığında kulüp bilgisi tek kez okunur',
+      (tester) async {
+        await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
+
         await tester.pumpApp(
           Scaffold(
             body: SingleChildScrollView(
-              child: SocialsSection(urls: _allUrls, onOpen: (_) async => true),
+              child: Column(
+                children: [
+                  HeroSection(onJoin: () {}, onSectionSelected: (_) {}),
+                  const SocialsSection(),
+                ],
+              ),
             ),
           ),
+        );
+
+        expect(fake.fetchCount, 1);
+        expect(find.byType(TfIconButton), findsNWidgets(4));
+      },
+    );
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('taşma yok — $size', (tester) async {
+        await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
+
+        await tester.pumpApp(
+          const Scaffold(body: SingleChildScrollView(child: SocialsSection())),
           size: size,
         );
 

@@ -10,15 +10,19 @@ import 'package:material_ui/material_ui.dart';
 /// [JoinFormDialog]'un denetleyicilerini, odak düğümlerini ve gönderim akışını
 /// yönetir.
 mixin JoinFormMixin on ConsumerState<JoinFormDialog> {
-  /// Her form alanı için metin denetleyicisi.
+  /// Metin girişi olan form alanları için metin denetleyicisi.
   final Map<JoinFormField, TextEditingController> controllers = {
-    for (final field in JoinFormField.values) field: TextEditingController(),
+    for (final field in JoinFormField.values)
+      if (field.isText) field: TextEditingController(),
   };
 
   /// Her form alanı için odak düğümü.
   final Map<JoinFormField, FocusNode> focusNodes = {
     for (final field in JoinFormField.values) field: FocusNode(),
   };
+
+  /// KVKK açık rıza onay kutusu işaretli mi.
+  bool kvkkConsent = false;
 
   /// [field] alanının metin denetleyicisi.
   TextEditingController controllerOf(JoinFormField field) =>
@@ -54,6 +58,14 @@ mixin JoinFormMixin on ConsumerState<JoinFormDialog> {
     ref.read(joinFormViewModelProvider.notifier).clearError(field);
   }
 
+  /// KVKK açık rıza kutusu değiştiğinde durumu günceller ve hatasını temizler.
+  void onConsentChanged(bool value) {
+    setState(() => kvkkConsent = value);
+    ref
+        .read(joinFormViewModelProvider.notifier)
+        .clearError(JoinFormField.kvkkConsent);
+  }
+
   /// Formu doğrular ve gönderir; doğrulama hatası varsa ilk hatalı alana
   /// odaklanır.
   Future<void> onSubmit() async {
@@ -66,6 +78,7 @@ mixin JoinFormMixin on ConsumerState<JoinFormDialog> {
       email: controllerOf(JoinFormField.email).text,
       phone: controllerOf(JoinFormField.phone).text,
       about: controllerOf(JoinFormField.about).text,
+      kvkkAccepted: kvkkConsent,
     );
     if (!mounted) return;
     final errors = ref.read(joinFormViewModelProvider).errors;
