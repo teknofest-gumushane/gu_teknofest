@@ -42,6 +42,10 @@ abstract final class TfIcons {
     Icons.delete_outline_rounded,
   );
   static const TfIconData restore = TfMaterialIconData(Icons.restore_rounded);
+  static const TfIconData calendar = TfMaterialIconData(
+    Icons.calendar_today_outlined,
+  );
+  static const TfIconData schedule = TfMaterialIconData(Icons.schedule_rounded);
   static const TfIconData search = TfMaterialIconData(Icons.search_rounded);
   static const TfIconData check = TfMaterialIconData(Icons.check_rounded);
   static const TfIconData comingSoon = TfMaterialIconData(

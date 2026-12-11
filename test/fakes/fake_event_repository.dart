@@ -23,6 +23,13 @@ final class FakeEventRepository implements EventRepository {
   /// [fetchDeletedEvents] çağrı sayısı.
   int fetchDeletedCount = 0;
 
+  FirestoreResult<EventModel>? saveResult;
+  final List<EventModel> savedItems = [];
+  FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
+  FirestoreResult<void> restoreResult = const FirebaseSuccess(null);
+  final List<String> softDeletedIds = [];
+  final List<String> restoredIds = [];
+
   @override
   Future<FirestoreResult<List<EventModel>>> fetchEvents() async {
     fetchCount++;
@@ -41,14 +48,23 @@ final class FakeEventRepository implements EventRepository {
   }
 
   @override
-  Future<FirestoreResult<EventModel>> saveEvent(EventModel item) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<EventModel>> saveEvent(EventModel item) async {
+    savedItems.add(item);
+    return saveResult ??
+        FirebaseSuccess(
+          item.id.isEmpty ? item.copyWith(id: 'etkinlik-test') : item,
+        );
+  }
 
   @override
-  Future<FirestoreResult<void>> softDeleteEvent(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> softDeleteEvent(String id) async {
+    softDeletedIds.add(id);
+    return softDeleteResult;
+  }
 
   @override
-  Future<FirestoreResult<void>> restoreEvent(String id) =>
-      throw UnimplementedError();
+  Future<FirestoreResult<void>> restoreEvent(String id) async {
+    restoredIds.add(id);
+    return restoreResult;
+  }
 }
