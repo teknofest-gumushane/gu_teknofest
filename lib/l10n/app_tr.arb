@@ -306,6 +306,51 @@
     "description": "Yükleniyor durumundaki butonun ekran okuyucu etiketi.",
     "placeholders": { "label": { "type": "String", "example": "Başvuruyu gönder" } }
   },
+  "imageUploadPick": "Görsel seç",
+  "@imageUploadPick": { "description": "Görsel yükleme alanında görsel yokken dosya seçme düğmesi." },
+  "imageUploadChange": "Görseli değiştir",
+  "@imageUploadChange": { "description": "Görsel yükleme alanında görsel varken yenisini seçme düğmesi." },
+  "imageUploadRemove": "Görseli kaldır",
+  "@imageUploadRemove": { "description": "Görsel yükleme alanında görseli kayıttan çıkaran düğme; dosya silinmez." },
+  "imageUploadEmpty": "Görsel seçilmedi.",
+  "@imageUploadEmpty": { "description": "Görsel yükleme alanında görsel yokken önizlemede gösterilen metin." },
+  "imageUploadHint": "JPEG, PNG ya da WebP; en çok {maxMb} MB.",
+  "@imageUploadHint": {
+    "description": "Görsel yükleme alanının altındaki tür ve boyut ipucu.",
+    "placeholders": { "maxMb": { "type": "int", "example": "5" } }
+  },
+  "imageUploadProgress": "Yükleniyor: {percent}",
+  "@imageUploadProgress": {
+    "description": "Görsel yüklenirken gösterilen ilerleme metni.",
+    "placeholders": { "percent": { "type": "String", "example": "%45" } }
+  },
+  "imageUploadErrorTooLarge": "Görsel {maxMb} MB'tan küçük olmalı.",
+  "@imageUploadErrorTooLarge": {
+    "description": "Seçilen görsel boyut sınırını aştığında gösterilen hata.",
+    "placeholders": { "maxMb": { "type": "int", "example": "5" } }
+  },
+  "imageUploadErrorInvalidType": "Yalnızca JPEG, PNG ya da WebP görsel yüklenebilir.",
+  "@imageUploadErrorInvalidType": { "description": "Seçilen dosya desteklenmeyen türde olduğunda gösterilen hata." },
+  "imageUploadErrorUnreadable": "Seçilen dosya okunamadı.",
+  "@imageUploadErrorUnreadable": { "description": "Seçilen dosya okunamadığında gösterilen hata." },
+  "imageUploadErrorUnauthorized": "Görsel yükleme izniniz yok. Yönetici hesabıyla giriş yaptığınızdan emin olun.",
+  "@imageUploadErrorUnauthorized": { "description": "Storage kuralları yüklemeyi reddettiğinde gösterilen hata." },
+  "imageUploadErrorFailed": "Görsel yüklenemedi. Lütfen tekrar deneyin.",
+  "@imageUploadErrorFailed": { "description": "Görsel yükleme diğer bir nedenle başarısız olduğunda gösterilen hata." },
+  "imageBatchPending": "Sırada",
+  "@imageBatchPending": { "description": "Toplu görsel yüklemede sırada bekleyen satırın durumu." },
+  "imageBatchDone": "Yüklendi",
+  "@imageBatchDone": { "description": "Toplu görsel yüklemede yüklenen satırın durumu." },
+  "imageBatchSummary": "{done, plural, =0{Hiç görsel yüklenmedi.} other{{done} görsel yüklendi.}} {failed, plural, =0{} other{{failed} görsel yüklenemedi.}}",
+  "@imageBatchSummary": {
+    "description": "Toplu görsel yükleme bitince gösterilen özet.",
+    "placeholders": { "done": { "type": "int", "example": "3" }, "failed": { "type": "int", "example": "1" } }
+  },
+  "imageBatchTruncated": "En çok {max} görsel seçilebilir; ilk {max} görsel yüklendi.",
+  "@imageBatchTruncated": {
+    "description": "Toplu seçim görsel sınırında kesildiğinde gösterilen bilgi.",
+    "placeholders": { "max": { "type": "int", "example": "10" } }
+  },
   "viewerPrevious": "Önceki görsel",
   "@viewerPrevious": { "description": "Görsel penceresinde önceki görsele geçme düğmesi." },
   "viewerNext": "Sonraki görsel",

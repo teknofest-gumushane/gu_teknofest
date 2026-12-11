@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/core/di/project_dependency_mixin.dart';
 import 'package:gu_teknofest/core/env/app_environment.dart';
+import 'package:gu_teknofest/product/image/image_file_picker.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../../fakes/fake_firebase_services.dart';
@@ -40,6 +41,8 @@ void main() {
         GetIt.I<ImageUploadRepository>(),
         isA<MockImageUploadRepository>(),
       );
+      expect(GetIt.I.isRegistered<ImageFilePicker>(), isTrue);
+      expect(GetIt.I<ImageFilePicker>(), isA<ImagePickerFilePicker>());
     },
   );
 
@@ -92,6 +95,7 @@ void main() {
         GetIt.I<ImageUploadRepository>(),
         isA<FirebaseImageUploadRepository>(),
       );
+      expect(GetIt.I<ImageFilePicker>(), isA<ImagePickerFilePicker>());
     },
   );
 

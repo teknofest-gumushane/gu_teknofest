@@ -64,7 +64,9 @@ gu_teknofest/
 │   │   ├── theme/                tf_colors, tf_spacing, tf_radius, tf_sizes, tf_typography, tf_shadows,
 │   │   │                         tf_gradients, tf_motion, tf_breakpoints, tf_theme, tf_theme_extension
 │   │   ├── icon/                 tf_icons.dart, tf_icon.dart
-│   │   ├── image/                image_source_view_model.dart, image_source_state.dart (D-29)
+│   │   ├── image/                image_source_view_model.dart, image_source_state.dart (D-29);
+│   │   │                         yükleme: image_file_picker, image_upload_view_model, image_upload_state,
+│   │   │                         image_upload_error(_x), image_batch_entry (D-46)
 │   │   ├── extension/            *_x.dart (güncel liste klasörde)
 │   │   ├── form/                 form_field_error.dart
 │   │   ├── mixin/                external_link_mixin, form_validation_mixin

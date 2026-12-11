@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:gu_teknofest/product/image/image_file_picker.dart';
 import 'package:tf_data/tf_data.dart';
 
 /// View model'lerin bağımlılıklara eriştiği yer. View ve widget dosyalarında
@@ -34,6 +35,9 @@ mixin ProjectDependencyMixin {
   /// Görsel yükleme (D-46).
   ImageUploadRepository get imageUploadRepository =>
       GetIt.I<ImageUploadRepository>();
+
+  /// Görsel dosyası seçici (image_picker, D-15).
+  ImageFilePicker get imageFilePicker => GetIt.I<ImageFilePicker>();
 
   /// Yönetici oturum ve kimlik doğrulama repository'si.
   AuthRepository get authRepository => GetIt.I<AuthRepository>();

@@ -3,6 +3,7 @@ import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/constants/app_constants.dart';
 import 'package:gu_teknofest/core/constants/app_durations.dart';
 import 'package:gu_teknofest/core/env/app_environment.dart';
+import 'package:gu_teknofest/product/image/image_file_picker.dart';
 import 'package:tf_data/tf_data.dart';
 
 /// Servis ve repository kayıtları (GetIt). Hangi uygulamanın kaydedileceğine
@@ -33,7 +34,8 @@ abstract final class ProjectDependency {
     );
     GetIt.I
       ..registerSingleton<AppClock>(clock)
-      ..registerSingleton<LoginThrottle>(LoginThrottle(clock));
+      ..registerSingleton<LoginThrottle>(LoginThrottle(clock))
+      ..registerSingleton<ImageFilePicker>(ImagePickerFilePicker());
 
     if (useFirebase && backend != null) {
       GetIt.I
