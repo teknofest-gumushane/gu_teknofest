@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Çalışan yerel Firebase emülatörlerine örnek veri ve test hesapları yükler.
+# Çalışan yerel Firebase emülatörlerine örnek veri, test hesapları ve demo görselleri yükler.
 #
-#   bash tool/seed_emulator.sh    # assets/mock/*.json ve admin_accounts.json'ı yükler
+#   bash tool/seed_emulator.sh    # assets/mock/*.json, admin_accounts.json ve firebase/demo/images/
 #
-# Önce ayrı terminalde `bash tool/emulators.sh` çalıştırılmalıdır.
+# Önce ayrı terminalde `bash tool/emulators.sh` çalıştırılmalıdır. Görseller Storage
+# emülatörüne klasördeki yollarıyla yüklenir (kaynak ve lisanslar: firebase/demo/KAYNAKLAR.md).
 # Betik yalnızca `demo-` önekli proje kimliği ve yerel adres (127.0.0.1 / localhost) ile
 # çalışır; hiçbir belgeyi silmez (tekrar çalıştırılabilir) ve şifreleri çıktıya yazmaz.
 # Gerekenler: Node.js 22+ ve curl (ayrıntı: CONTRIBUTING.md).
@@ -15,7 +16,7 @@ HUB_URL="http://127.0.0.1:4400/emulators"
 
 while [ $# -gt 0 ]; do
   case "$1" in
-    -h|--help) sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "bilinmeyen argüman: $1" >&2; exit 2 ;;
   esac
 done

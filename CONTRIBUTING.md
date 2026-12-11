@@ -43,12 +43,16 @@ emülatörlerinde) çalıştıracaksan kur (D-40, D-43):
 
 ```bash
 bash tool/emulators.sh               # 1. terminal: Firestore, Auth, Storage ve arayüz (http://127.0.0.1:4000)
-bash tool/seed_emulator.sh           # 2. terminal: örnek veriyi ve test hesaplarını yükle (tekrar çalıştırılabilir)
+bash tool/seed_emulator.sh           # 2. terminal: örnek veriyi, test hesaplarını ve demo görsellerini yükle (tekrar çalıştırılabilir)
 bash tool/dev.sh --env emulator      # 2. terminal: uygulamayı emülatöre bağlı aç
 ```
 
 Emülatördeki test hesapları sahte veri kipindekilerle aynıdır ve tek kaynak olarak
 `assets/mock/admin_accounts.json` dosyasında durur (bir yönetici, bir yönetici olmayan hesap).
+Proje kapakları, galeri ve geçmiş etkinlik görselleri `firebase/demo/images/` altındadır; klasör
+yapısı Storage yoluyla aynıdır ve tohumlama bunları Storage emülatörüne yükler. Fotoğraflar
+yalnız CC0 / kamu malı lisanslıdır; kaynak, yazar ve lisans `firebase/demo/KAYNAKLAR.md`
+içinde listelenir. Yeni görsel eklerken JSON'daki yolla aynı adı kullan ve listeyi güncelle.
 Yalnızca güvenlik kuralı ve tohumlama testlerini çalıştırmak için: `(cd firebase && npm test)`.
 
 Emülatör verisi `firebase/emulator-data/` altına kaydedilir ve git'e girmez; temiz başlangıç
