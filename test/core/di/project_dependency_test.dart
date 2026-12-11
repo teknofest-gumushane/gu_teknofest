@@ -80,7 +80,7 @@ void main() {
   );
 
   test(
-    'ENV=emulator backend ile içerik ve oturum Firebase, başvuru ve görsel sahte',
+    'ENV=emulator backend ile içerik, oturum ve başvuru Firebase; görsel sahte',
     () async {
       final backend = FirebaseBackend(
         firestore: FakeFirestoreService(),
@@ -102,7 +102,7 @@ void main() {
       expect(GetIt.I<AuthRepository>(), isA<FirebaseAuthRepository>());
       expect(
         GetIt.I<JoinApplicationRepository>(),
-        isA<MockJoinApplicationRepository>(),
+        isA<FirebaseJoinApplicationRepository>(),
       );
       expect(GetIt.I<ImageUrlRepository>(), isA<MockImageUrlRepository>());
     },

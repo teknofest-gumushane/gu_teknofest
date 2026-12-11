@@ -41,9 +41,6 @@ abstract final class ProjectDependency {
     GetIt.I
       ..registerSingleton<AppClock>(clock)
       ..registerSingleton<LoginThrottle>(LoginThrottle(clock))
-      ..registerSingleton<JoinApplicationRepository>(
-        MockJoinApplicationRepository(source, clock: clock),
-      )
       ..registerSingleton<ImageUrlRepository>(const MockImageUrlRepository());
 
     if (useFirebase && backend != null) {
@@ -62,6 +59,9 @@ abstract final class ProjectDependency {
         )
         ..registerSingleton<GalleryRepository>(
           FirebaseGalleryRepository(backend.firestore, backend.auth),
+        )
+        ..registerSingleton<JoinApplicationRepository>(
+          FirebaseJoinApplicationRepository(backend.firestore, backend.auth),
         )
         ..registerSingleton<AuthRepository>(
           FirebaseAuthRepository(backend.auth, backend.firestore),
@@ -82,6 +82,9 @@ abstract final class ProjectDependency {
         )
         ..registerSingleton<GalleryRepository>(
           MockGalleryRepository(source, clock: clock),
+        )
+        ..registerSingleton<JoinApplicationRepository>(
+          MockJoinApplicationRepository(source, clock: clock),
         )
         ..registerSingleton<AuthRepository>(
           MockAuthRepository(

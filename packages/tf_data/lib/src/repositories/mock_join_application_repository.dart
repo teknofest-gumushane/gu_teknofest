@@ -40,6 +40,17 @@ final class MockJoinApplicationRepository implements JoinApplicationRepository {
              ),
        );
 
+  /// Canlı başvuruların sırası: `createdAt` azalan (en yeni önce), `null` en
+  /// sonda.
+  static int compare(JoinApplicationModel a, JoinApplicationModel b) {
+    final left = a.createdAt;
+    final right = b.createdAt;
+    if (left == null && right == null) return 0;
+    if (left == null) return 1;
+    if (right == null) return -1;
+    return right.compareTo(left);
+  }
+
   final MockCollection<JoinApplicationModel> _items;
 
   @override
@@ -57,12 +68,7 @@ final class MockJoinApplicationRepository implements JoinApplicationRepository {
   Future<FirestoreResult<List<JoinApplicationModel>>> fetchApplications() =>
       _items.guard(() async {
         final items = await _items.live();
-        return items..sort((a, b) {
-          final left = a.createdAt;
-          final right = b.createdAt;
-          if (left == null || right == null) return 0;
-          return right.compareTo(left);
-        });
+        return items..sort(compare);
       });
 
   @override

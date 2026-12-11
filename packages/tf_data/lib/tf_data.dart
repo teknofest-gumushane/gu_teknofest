@@ -40,6 +40,7 @@ export 'src/repositories/firebase_auth_repository.dart';
 export 'src/repositories/firebase_club_info_repository.dart';
 export 'src/repositories/firebase_event_repository.dart';
 export 'src/repositories/firebase_gallery_repository.dart';
+export 'src/repositories/firebase_join_application_repository.dart';
 export 'src/repositories/firebase_member_repository.dart';
 export 'src/repositories/firebase_project_repository.dart';
 export 'src/repositories/firestore_payloads.dart';

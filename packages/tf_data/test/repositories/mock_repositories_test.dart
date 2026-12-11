@@ -554,5 +554,43 @@ void main() {
         );
       },
     );
+
+    test(
+      'MockJoinApplicationRepository.compare en yeni önce, null createdAt sona',
+      () {
+        JoinApplicationModel app(String id, DateTime? createdAt) =>
+            JoinApplicationModel(
+              id: id,
+              firstName: 'Örnek',
+              lastName: 'Başvuran',
+              classYear: '2. sınıf',
+              department: 'Bilgisayar Mühendisliği',
+              email: 'ornek@example.com',
+              phone: '+905321234567',
+              createdAt: createdAt,
+            );
+
+        final items = [
+          app('null-1', null),
+          app('eski', DateTime.utc(2026, 10, 2)),
+          app('null-2', null),
+          app('yeni', DateTime.utc(2026, 10, 5)),
+        ]..sort(MockJoinApplicationRepository.compare);
+
+        expect(items.map((a) => a.id).toList(), [
+          'yeni',
+          'eski',
+          'null-1',
+          'null-2',
+        ]);
+        expect(
+          MockJoinApplicationRepository.compare(
+            app('a', null),
+            app('b', null),
+          ),
+          0,
+        );
+      },
+    );
   });
 }

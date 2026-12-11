@@ -55,8 +55,7 @@ dependencies:
 
   # ── Firebase (backend fazı) ────────────────────────────────────────────────
   firebase_core: ^4.15.2 # Firebase başlatma (lib/core/bootstrap/firebase_bootstrap.dart)
-  # Backend fazında `flutter pub add` ile eklenecek:
-  #   firebase_app_check   herkese açık form ve okuma uçları için bot/spam koruması
+  firebase_app_check: ^0.4.9 # herkese açık form ve okuma uçları için bot/spam koruması (D-16)
   # Firestore / Auth / Storage doğrudan buraya eklenmez; packages/tf_data içinde yaşar.
 
 dev_dependencies:
