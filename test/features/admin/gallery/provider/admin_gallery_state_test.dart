@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gu_teknofest/features/admin/gallery/provider/admin_gallery_state.dart';
+import 'package:gu_teknofest/product/image/image_batch_entry.dart';
 import 'package:tf_data/tf_data.dart';
 
 void main() {
@@ -8,6 +9,7 @@ void main() {
     imagePath: 'gallery/g1/foto.jpg',
     title: 'Örnek Görsel',
   );
+  const entry = ImageBatchEntry(name: 'foto.png');
 
   group('AdminGalleryState', () {
     test('varsayılan değerler boştur', () {
@@ -19,6 +21,8 @@ void main() {
       expect(state.isError, isFalse);
       expect(state.hasFetched, isFalse);
       expect(state.busyIds, isEmpty);
+      expect(state.uploads, isEmpty);
+      expect(state.isUploading, isFalse);
     });
 
     test('copyWith her alanı ayrı ayrı günceller ve diğerlerini korur', () {
@@ -47,9 +51,19 @@ void main() {
       final busy = fetched.copyWith(busyIds: const {'g1'});
       expect(busy.busyIds, const {'g1'});
       expect(busy.items, const [sample]);
+      expect(busy.uploads, isEmpty);
+
+      final withUploads = busy.copyWith(uploads: const [entry]);
+      expect(withUploads.uploads, const [entry]);
+      expect(withUploads.isUploading, isFalse);
+      expect(withUploads.busyIds, const {'g1'});
+
+      final uploading = withUploads.copyWith(isUploading: true);
+      expect(uploading.isUploading, isTrue);
+      expect(uploading.uploads, const [entry]);
     });
 
-    test('eşitlik altı alanın tamamını karşılaştırır', () {
+    test('eşitlik sekiz alanın tamamını karşılaştırır', () {
       const a = AdminGalleryState(
         items: [sample],
         showDeleted: true,
@@ -57,6 +71,8 @@ void main() {
         isError: true,
         hasFetched: true,
         busyIds: {'g1'},
+        uploads: [entry],
+        isUploading: true,
       );
       const b = AdminGalleryState(
         items: [sample],
@@ -65,6 +81,8 @@ void main() {
         isError: true,
         hasFetched: true,
         busyIds: {'g1'},
+        uploads: [entry],
+        isUploading: true,
       );
 
       expect(a, equals(b));
@@ -74,6 +92,8 @@ void main() {
       expect(a, isNot(equals(a.copyWith(isError: false))));
       expect(a, isNot(equals(a.copyWith(hasFetched: false))));
       expect(a, isNot(equals(a.copyWith(busyIds: const {}))));
+      expect(a, isNot(equals(a.copyWith(uploads: const []))));
+      expect(a, isNot(equals(a.copyWith(isUploading: false))));
     });
   });
 }

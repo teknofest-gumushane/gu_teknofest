@@ -7,6 +7,7 @@ import 'package:gu_teknofest/core/session/session_state.dart';
 import 'package:gu_teknofest/features/admin/gallery/view/admin_gallery_item_form_view.dart';
 import 'package:gu_teknofest/features/admin/gallery/view/admin_gallery_view.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/image/image_batch_entry.dart';
 import 'package:gu_teknofest/product/navigation/app_router.dart';
 import 'package:gu_teknofest/product/navigation/routes/admin_routes.dart';
 import 'package:gu_teknofest/product/navigation/routes/app_routes.dart';
@@ -17,6 +18,7 @@ import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
+import 'package:gu_teknofest/product/widget/tf_image_batch_progress.dart';
 import 'package:gu_teknofest/product/widget/tf_list_row.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
@@ -25,6 +27,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../../../../fakes/fake_gallery_repository.dart';
+import '../../../../fakes/fake_image_file_picker.dart';
+import '../../../../fakes/fake_image_upload_repository.dart';
 import '../../../../helpers/pump_app.dart';
 import '../../../../helpers/tf_test_sizes.dart';
 
@@ -52,9 +56,14 @@ const _deletedItems = [
   ),
 ];
 
+Finder _addButton(AppLocalizations l10n) =>
+    find.widgetWithText(TfButton, l10n.adminGalleryAdd);
+
 void main() {
   late AppLocalizations l10n;
   late FakeGalleryRepository fake;
+  late FakeImageFilePicker picker;
+  late FakeImageUploadRepository upload;
 
   setUpAll(() async {
     await preloadAdminRoutes();
@@ -67,6 +76,11 @@ void main() {
       ..deletedResult = const FirebaseSuccess(_deletedItems);
     await GetIt.I.unregister<GalleryRepository>();
     GetIt.I.registerSingleton<GalleryRepository>(fake);
+    picker = FakeImageFilePicker();
+    await registerFakeImageFilePicker(picker);
+    upload = FakeImageUploadRepository();
+    await GetIt.I.unregister<ImageUploadRepository>();
+    GetIt.I.registerSingleton<ImageUploadRepository>(upload);
   });
 
   Future<void> pumpAdminGalleryRoute(
@@ -111,12 +125,13 @@ void main() {
   group('AdminGalleryView · durumlar', () {
     testWidgets(
       'dolu durumda önizleme, başlık (boşsa Başlıksız görsel), sıra rozeti ve '
-      'bilgi satırı görünür; yeni görsel butonu yoktur',
+      'Görsel ekle butonu görünür; eski bilgi satırı yoktur',
       (tester) async {
         await tester.pumpApp(const Scaffold(body: AdminGalleryView()));
 
-        expect(find.byType(TfButton), findsNothing);
-        expect(find.text(l10n.adminGalleryAddLater), findsOneWidget);
+        expect(_addButton(l10n), findsOneWidget);
+        expect(find.text(l10n.adminGalleryEmptyDescription), findsNothing);
+        expect(find.byType(TfImageBatchProgress), findsNothing);
         expect(find.byType(TfListRow), findsNWidgets(2));
         expect(find.byType(TfNetworkImage), findsNWidgets(2));
         expect(find.text('Takım hazırlık fotoğrafı.'), findsOneWidget);
@@ -188,7 +203,7 @@ void main() {
     );
 
     testWidgets(
-      'boş canlı listede adminGalleryEmptyTitle ve bilgi açıklaması görünür',
+      'boş canlı listede adminGalleryEmptyTitle ve yeni açıklama görünür',
       (tester) async {
         fake.result = const FirebaseSuccess([]);
 
@@ -196,8 +211,62 @@ void main() {
 
         final empty = tester.widget<TfEmptyState>(find.byType(TfEmptyState));
         expect(empty.title, l10n.adminGalleryEmptyTitle);
-        expect(empty.description, l10n.adminGalleryAddLater);
+        expect(empty.description, l10n.adminGalleryEmptyDescription);
         expect(empty.actionLabel, isNull);
+      },
+    );
+  });
+
+  group('AdminGalleryView · görsel ekleme', () {
+    testWidgets(
+      'Görsel ekle → ilerleme listesi → özet bildirimi; bitince liste '
+      'kapatılabilir',
+      (tester) async {
+        picker.images = [
+          samplePng(name: 'atolye.png'),
+          sampleJpeg(name: 'yaris.jpg'),
+        ];
+        final completer = Completer<StorageResult<String>>();
+        upload.pending = completer;
+        await tester.pumpApp(const Scaffold(body: AdminGalleryView()));
+
+        await tester.tap(_addButton(l10n));
+        await tester.pump();
+        await tester.pump();
+
+        final progress = tester.widget<TfImageBatchProgress>(
+          find.byType(TfImageBatchProgress),
+        );
+        expect(progress.entries.map((entry) => entry.status), [
+          ImageBatchStatus.uploading,
+          ImageBatchStatus.pending,
+        ]);
+        expect(progress.onClose, isNull);
+        expect(tester.widget<TfButton>(_addButton(l10n)).isLoading, isTrue);
+
+        completer.complete(
+          FirebaseSuccess(
+            const ImageOwner.gallery(
+              'gorsel-taslak',
+            ).pathFor(FakeImageUploadRepository.defaultFileName),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(fake.createdItems, hasLength(2));
+        expect(find.text(l10n.imageBatchSummary(2, 0).trim()), findsOneWidget);
+        final done = tester.widget<TfImageBatchProgress>(
+          find.byType(TfImageBatchProgress),
+        );
+        expect(
+          done.entries.map((entry) => entry.status),
+          everyElement(ImageBatchStatus.done),
+        );
+        expect(done.onClose, isNotNull);
+
+        await tester.tap(find.byTooltip(l10n.commonClose));
+        await tester.pumpAndSettle();
+        expect(find.byType(TfImageBatchProgress), findsNothing);
       },
     );
   });
@@ -276,6 +345,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(fake.fetchDeletedCount, 1);
+        expect(_addButton(l10n), findsNothing);
         final row = tester.widget<TfListRow>(find.byType(TfListRow));
         expect(row.isMuted, isTrue);
         expect(find.text(l10n.commonDeletedBadge), findsOneWidget);
@@ -324,7 +394,7 @@ void main() {
     });
 
     testWidgets(
-      'Tab sırası Silinenleri göster ardından satır düğmelerine gider; '
+      'Tab sırası Silinenleri göster, Görsel ekle ve satır düğmeleri; '
       'önizleme ekran okuyucuda ayrı öğe değildir',
       (tester) async {
         final semantics = tester.ensureSemantics();
@@ -349,11 +419,15 @@ void main() {
           expect(thumbSemantics.id, rowSemantics.id);
           expect(thumbSemantics.flagsCollection.isImage, isFalse);
 
-          // İlk odaklanabilir öğe Silinenleri göster, ardından 1. satır düzenle
-          // ve sil düğmeleri.
+          // İlk odaklanabilir öğe Silinenleri göster, ardından Görsel ekle,
+          // sonra 1. satır düzenle ve sil düğmeleri.
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
           expect(isFocusedAncestor(tester, find.byType(TfSwitch)), isTrue);
+
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          expect(isFocusedAncestor(tester, _addButton(l10n)), isTrue);
 
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
@@ -390,7 +464,8 @@ void main() {
 
     for (final size in TfTestSizes.all) {
       testWidgets(
-        'uzun başlık ve açıklamayla taşma yok — ${size.width.toInt()} px',
+        'uzun başlık, açıklama ve yükleme satırıyla taşma yok — '
+        '${size.width.toInt()} px',
         (tester) async {
           fake.result = const FirebaseSuccess([
             GalleryItemModel(
@@ -406,13 +481,25 @@ void main() {
             ),
           ]);
 
+          picker.images = [
+            samplePng(
+              name:
+                  'gumushane-universitesi-teknofest-otonom-arac-yarismasi-'
+                  'hazirlik-kampi-final-fotografi.png',
+            ),
+          ];
+          upload.result = const FirebaseFailure(StorageError.sizeLimit);
+
           await tester.pumpApp(
             const Scaffold(body: AdminGalleryView()),
             size: size,
           );
+          await tester.tap(_addButton(l10n));
+          await tester.pumpAndSettle();
 
           expect(tester.takeException(), isNull);
           expect(find.byType(TfListRow), findsOneWidget);
+          expect(find.byType(TfImageBatchProgress), findsOneWidget);
         },
       );
     }

@@ -7,18 +7,16 @@ import 'package:gu_teknofest/features/admin/gallery/view/mixin/admin_gallery_for
 import 'package:gu_teknofest/features/admin/shell/view/admin_page_frame.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
-import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/form/form_field_error_x.dart';
-import 'package:gu_teknofest/product/theme/tf_radius.dart';
-import 'package:gu_teknofest/product/theme/tf_sizes.dart';
-import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:gu_teknofest/product/image/image_upload_view_model.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_form_scaffold.dart';
+import 'package:gu_teknofest/product/widget/tf_image_upload_field.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
-import 'package:gu_teknofest/product/widget/tf_network_image.dart';
 import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:tf_data/tf_data.dart';
 
 /// Admin galeri öğesi düzenleme sayfası (`/admin/gallery/:id/edit`, #70).
 class AdminGalleryItemFormView extends ConsumerStatefulWidget {
@@ -74,6 +72,8 @@ class _AdminGalleryItemFormViewState
     }
 
     final enabled = !state.isSaving;
+    final owner = ImageOwner.gallery(original.id);
+    final isImageBusy = ref.watch(imageUploadViewModelProvider(owner)).isBusy;
     final trimmedTitle = original.title.trim();
     final placeholderLabel = trimmedTitle.isEmpty
         ? l10n.adminGalleryUntitled
@@ -82,12 +82,18 @@ class _AdminGalleryItemFormViewState
     return TfFormScaffold(
       isSubmitting: state.isSaving,
       errorMessage: state.isError ? l10n.commonSaveFailed : null,
-      onSubmit: () => unawaited(onSave()),
+      onSubmit: isImageBusy ? null : () => unawaited(onSave()),
       onCancel: onCancel,
       children: [
-        _GalleryPreview(
-          imagePath: original.imagePath,
+        TfImageUploadField(
+          owner: owner,
+          path: state.imagePath,
+          label: l10n.adminGalleryFormImage,
           placeholderLabel: placeholderLabel,
+          enabled: enabled,
+          onChanged: ref
+              .read(adminGalleryFormViewModelProvider.notifier)
+              .setImagePath,
         ),
         TfTextField(
           label: l10n.adminGalleryFormTitle,
@@ -119,43 +125,6 @@ class _AdminGalleryItemFormViewState
           textInputAction: TextInputAction.done,
           enabled: enabled,
           onChanged: (_) => onFieldChanged(AdminGalleryField.displayOrder),
-        ),
-      ],
-    );
-  }
-}
-
-class _GalleryPreview extends StatelessWidget {
-  const _GalleryPreview({
-    required this.imagePath,
-    required this.placeholderLabel,
-  });
-
-  final String imagePath;
-  final String placeholderLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final tf = context.tf;
-    final l10n = context.l10n;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: TfSizes.stateMaxWidth),
-          child: TfNetworkImage(
-            path: imagePath,
-            placeholderLabel: placeholderLabel,
-            aspectRatio: TfSizes.galleryAspectRatio,
-            borderRadius: TfRadius.mdAll,
-          ),
-        ),
-        TfGap.h8,
-        Text(
-          l10n.formImageUploadLater,
-          style: tf.text.caption.copyWith(color: tf.colors.textMuted),
         ),
       ],
     );
