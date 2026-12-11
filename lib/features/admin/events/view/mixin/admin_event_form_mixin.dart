@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gu_teknofest/core/constants/app_durations.dart';
 import 'package:gu_teknofest/features/admin/events/provider/admin_event_form_state.dart';
 import 'package:gu_teknofest/features/admin/events/provider/admin_event_form_view_model.dart';
 import 'package:gu_teknofest/features/admin/events/view/admin_event_form_view.dart';
@@ -87,16 +88,29 @@ mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
         .appClock
         .nowUtc();
     final base = now.inIstanbul;
+    final today = DateTime.utc(base.year, base.month, base.day);
+    final initial = selectedDate ?? DateTime(base.year, base.month, base.day);
+    var firstDate = _calendarDay(
+      today.subtract(AppDurations.eventPickerRange),
+    );
+    var lastDate = _calendarDay(today.add(AppDurations.eventPickerRange));
+    // Aralık dışındaki eski ya da çok ileri bir kayıt seçiciyi bozmasın.
+    if (initial.isBefore(firstDate)) firstDate = initial;
+    if (initial.isAfter(lastDate)) lastDate = initial;
     final picked = await showDatePicker(
       context: context,
-      initialDate: selectedDate ?? DateTime(base.year, base.month, base.day),
-      firstDate: DateTime(base.year - 10, base.month, base.day),
-      lastDate: DateTime(base.year + 10, base.month, base.day),
+      initialDate: initial,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
     if (picked == null || !mounted) return;
     setState(() => selectedDate = picked);
     onFieldChanged(AdminEventField.date);
   }
+
+  /// Takvim günü (yerel gece yarısı) olarak [utcDay]'in yıl / ay / günü.
+  DateTime _calendarDay(DateTime utcDay) =>
+      DateTime(utcDay.year, utcDay.month, utcDay.day);
 
   Future<void> pickTime() async {
     final picked = await showTimePicker(
@@ -137,6 +151,10 @@ mixin AdminEventFormMixin on ConsumerState<AdminEventFormView> {
       state.errors,
       AdminEventField.values,
     );
-    if (first != null) focusNodeOf(first).requestFocus();
+    if (first == null) return;
+    // Tarih ve saat düğümleri seçici düğmesini sarar; odak içindeki düğmeye
+    // verilir. Metin alanlarında düğümün kendisi odaklanır.
+    final node = focusNodeOf(first);
+    (node.traversalDescendants.firstOrNull ?? node).requestFocus();
   }
 }

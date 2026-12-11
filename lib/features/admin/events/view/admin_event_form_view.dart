@@ -57,6 +57,7 @@ class _AdminEventFormViewState extends ConsumerState<AdminEventFormView>
         onRetry: () => unawaited(onRetryLoad()),
       );
     }
+    if (state.isLoading) return const TfLoadingState();
     if (state.isNotFound) {
       return TfEmptyState(
         title: l10n.commonRecordNotFound,
@@ -64,7 +65,7 @@ class _AdminEventFormViewState extends ConsumerState<AdminEventFormView>
         onAction: onCancel,
       );
     }
-    if (state.isLoading || !isInitialized) return const TfLoadingState();
+    if (!isInitialized) return const TfLoadingState();
     final enabled = !state.isSaving;
     return TfFormScaffold(
       isSubmitting: state.isSaving,
@@ -96,6 +97,8 @@ class _AdminEventFormViewState extends ConsumerState<AdminEventFormView>
           minute: selectedMinute,
           dateError: state.errors[AdminEventField.date]?.message(l10n),
           timeError: state.errors[AdminEventField.time]?.message(l10n),
+          dateFocusNode: focusNodeOf(AdminEventField.date),
+          timeFocusNode: focusNodeOf(AdminEventField.time),
           enabled: enabled,
           onDate: pickDate,
           onTime: pickTime,
@@ -146,6 +149,8 @@ class _DateTimeFields extends StatelessWidget {
     required this.minute,
     required this.dateError,
     required this.timeError,
+    required this.dateFocusNode,
+    required this.timeFocusNode,
     required this.enabled,
     required this.onDate,
     required this.onTime,
@@ -156,28 +161,48 @@ class _DateTimeFields extends StatelessWidget {
   final int? minute;
   final String? dateError;
   final String? timeError;
+  final FocusNode dateFocusNode;
+  final FocusNode timeFocusNode;
   final bool enabled;
   final VoidCallback onDate;
   final VoidCallback onTime;
+
+  /// Seçilen gün İstanbul takvimindedir; gösterim cihaz saat diliminden
+  /// bağımsız olsun diye önce UTC'ye çevrilir (D-34).
+  String? get _dateText {
+    final day = date;
+    if (day == null) return null;
+    return TfDateTimeX.istanbulToUtc(day.year, day.month, day.day).trLongDate;
+  }
+
+  /// Seçilen saat İstanbul duvar saatidir. Gün yalnızca biçimlendirme için
+  /// gerekir; seçilmediyse herhangi bir gün aynı sonucu verir (sabit UTC+3).
+  String? get _timeText {
+    final h = hour;
+    final m = minute;
+    if (h == null || m == null) return null;
+    final day = date ?? DateTime.utc(0);
+    return TfDateTimeX.istanbulToUtc(day.year, day.month, day.day, h, m).trTime;
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final dateButton = _PickerField(
       label: l10n.adminEventFormDate,
-      text: date?.trLongDate ?? l10n.adminEventFormPickDate,
+      text: _dateText ?? l10n.adminEventFormPickDate,
       errorText: dateError,
       icon: TfIcons.calendar,
+      focusNode: dateFocusNode,
       enabled: enabled,
       onPressed: onDate,
     );
     final timeButton = _PickerField(
       label: l10n.adminEventFormTime,
-      text: hour == null || minute == null
-          ? l10n.adminEventFormPickTime
-          : '${hour!.toString().padLeft(2, '0')}:${minute!.toString().padLeft(2, '0')}',
+      text: _timeText ?? l10n.adminEventFormPickTime,
       errorText: timeError,
       icon: TfIcons.schedule,
+      focusNode: timeFocusNode,
       enabled: enabled,
       onPressed: onTime,
     );
@@ -201,6 +226,7 @@ class _PickerField extends StatelessWidget {
     required this.text,
     required this.errorText,
     required this.icon,
+    required this.focusNode,
     required this.enabled,
     required this.onPressed,
   });
@@ -209,6 +235,10 @@ class _PickerField extends StatelessWidget {
   final String text;
   final String? errorText;
   final TfIconData icon;
+
+  /// İlk hatalı alana odaklanmak için; düğümün kendisi Tab sırasında durak
+  /// değildir, odak içindeki düğmeye geçirilir.
+  final FocusNode focusNode;
   final bool enabled;
   final VoidCallback onPressed;
 
@@ -220,12 +250,16 @@ class _PickerField extends StatelessWidget {
       children: [
         Text(label, style: tf.text.label.copyWith(color: tf.colors.deep)),
         TfGap.h8,
-        TfButton(
-          label: text,
-          icon: icon,
-          variant: TfButtonVariant.secondary,
-          expand: true,
-          onPressed: enabled ? onPressed : null,
+        Focus(
+          focusNode: focusNode,
+          skipTraversal: true,
+          child: TfButton(
+            label: text,
+            icon: icon,
+            variant: TfButtonVariant.secondary,
+            expand: true,
+            onPressed: enabled ? onPressed : null,
+          ),
         ),
         if (errorText != null) ...[
           TfGap.h4,
