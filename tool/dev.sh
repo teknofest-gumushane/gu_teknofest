@@ -10,6 +10,7 @@
 #
 # ENV değeri uygulamaya --dart-define=ENV=<değer> ile geçer; lib/core/env/app_environment.dart okur.
 # --env emulator: http://127.0.0.1:4400/emulators yanıt vermiyorsa uyarıyla durur.
+# --env prod: kökte .env.prod varsa --dart-define-from-file=.env.prod eklenir; yoksa App Check kapalı uyarısı yazar.
 # Çalışırken: r = hot reload, R = hot restart, q = çık.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -23,7 +24,7 @@ while [ $# -gt 0 ]; do
     --env) ENV_NAME="${2:-}"; shift 2 || { echo "--env değer ister" >&2; exit 2; } ;;
     --port) PORT="${2:-}"; shift 2 || { echo "--port değer ister" >&2; exit 2; } ;;
     --server) DEVICE="web-server"; shift ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) EXTRA+=("$1"); shift ;;
   esac
 done
@@ -47,6 +48,13 @@ if [ "$ENV_NAME" = "emulator" ]; then
 fi
 
 ARGS=(-d "$DEVICE" "--dart-define=ENV=$ENV_NAME")
+if [ "$ENV_NAME" = "prod" ]; then
+  if [ -f "$ROOT/.env.prod" ]; then
+    ARGS+=("--dart-define-from-file=.env.prod")
+  else
+    echo "uyarı: .env.prod bulunamadı; App Check kapalı derlenecek (.env.example dosyasından kopyalayabilirsin)." >&2
+  fi
+fi
 [ -n "$PORT" ] && ARGS+=("--web-port=$PORT")
 [ "$DEVICE" = "web-server" ] && ARGS+=("--web-hostname=0.0.0.0")
 

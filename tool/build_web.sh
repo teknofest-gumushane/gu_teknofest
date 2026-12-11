@@ -8,6 +8,7 @@
 #
 # Çıktı build/web altındadır ve commit edilmez. Yerelde bakmak için:
 #   (cd build/web && python3 -m http.server 8080)   → http://localhost:8080
+# ENV=prod: kökte .env.prod varsa --dart-define-from-file=.env.prod eklenir; yoksa App Check kapalı uyarısı yazar.
 # Çıkış kodu: 0 başarılı, sıfırdan farklı = başarısız adım.
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -20,7 +21,7 @@ while [ $# -gt 0 ]; do
     --env) ENV_NAME="${2:-}"; shift 2 || { echo "--env değer ister" >&2; exit 2; } ;;
     --base-href) BASE_HREF="${2:-}"; shift 2 || { echo "--base-href değer ister" >&2; exit 2; } ;;
     --no-codegen) CODEGEN=0; shift ;;
-    -h|--help) sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "bilinmeyen argüman: $1" >&2; exit 2 ;;
   esac
 done
@@ -36,8 +37,17 @@ esac
 
 if [ "$CODEGEN" = 1 ]; then bash tool/codegen.sh; fi
 
+BUILD_ARGS=(build web --release "--dart-define=ENV=$ENV_NAME" --base-href "$BASE_HREF")
+if [ "$ENV_NAME" = "prod" ]; then
+  if [ -f "$ROOT/.env.prod" ]; then
+    BUILD_ARGS+=("--dart-define-from-file=.env.prod")
+  else
+    echo "uyarı: .env.prod bulunamadı; App Check kapalı derlenecek (.env.example dosyasından kopyalayabilirsin)." >&2
+  fi
+fi
+
 echo "== flutter build web (ENV=$ENV_NAME, base-href=$BASE_HREF)"
-flutter build web --release "--dart-define=ENV=$ENV_NAME" --base-href "$BASE_HREF"
+flutter "${BUILD_ARGS[@]}"
 
 SIZE="$(du -sh build/web | cut -f1)"
 JS="$(du -h build/web/main.dart.js 2>/dev/null | cut -f1)"

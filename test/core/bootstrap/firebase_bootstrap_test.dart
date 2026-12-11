@@ -137,6 +137,83 @@ void main() {
       expect(backend, isNull);
       expect(connectCalls, isEmpty);
     });
+
+    test(
+      'prod: recaptchaSiteKey doluysa initializeApp ardından App Check '
+      'etkinleşir',
+      () async {
+        final activatedKeys = <String>[];
+        await FirebaseBootstrap.initialize(
+          AppEnv.production,
+          initializeApp: recordingInitializer,
+          connect: recordingConnector,
+          recaptchaSiteKey: 'site-key-123',
+          activateAppCheckFn: (key) async {
+            callOrder.add('activateAppCheck');
+            activatedKeys.add(key);
+          },
+        );
+
+        expect(callOrder, ['initializeApp', 'activateAppCheck']);
+        expect(activatedKeys, ['site-key-123']);
+      },
+    );
+  });
+
+  group('FirebaseBootstrap.activateAppCheck', () {
+    test(
+      'prod + dolu anahtar → activate bir kez aynı anahtarla ve true',
+      () async {
+        final calls = <String>[];
+
+        final activated = await FirebaseBootstrap.activateAppCheck(
+          AppEnv.production,
+          siteKey: 'recaptcha-site-key',
+          activate: (key) async => calls.add(key),
+        );
+
+        expect(activated, isTrue);
+        expect(calls, ['recaptcha-site-key']);
+      },
+    );
+
+    test('prod + boş anahtar → çağrı yok ve false', () async {
+      final calls = <String>[];
+
+      final activatedEmpty = await FirebaseBootstrap.activateAppCheck(
+        AppEnv.production,
+        siteKey: '',
+        activate: (key) async => calls.add(key),
+      );
+      final activatedSpaces = await FirebaseBootstrap.activateAppCheck(
+        AppEnv.production,
+        siteKey: '   ',
+        activate: (key) async => calls.add(key),
+      );
+
+      expect(activatedEmpty, isFalse);
+      expect(activatedSpaces, isFalse);
+      expect(calls, isEmpty);
+    });
+
+    test('emulator ve mock → dolu anahtarla bile çağrı yok ve false', () async {
+      final calls = <String>[];
+
+      final emulatorResult = await FirebaseBootstrap.activateAppCheck(
+        AppEnv.emulator,
+        siteKey: 'recaptcha-site-key',
+        activate: (key) async => calls.add(key),
+      );
+      final mockResult = await FirebaseBootstrap.activateAppCheck(
+        AppEnv.mock,
+        siteKey: 'recaptcha-site-key',
+        activate: (key) async => calls.add(key),
+      );
+
+      expect(emulatorResult, isFalse);
+      expect(mockResult, isFalse);
+      expect(calls, isEmpty);
+    });
   });
 
   group('FirebaseBootstrap.emulatorOptions ve yapılandırma paritesi', () {

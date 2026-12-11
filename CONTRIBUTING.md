@@ -53,6 +53,20 @@ Yalnızca güvenlik kuralı ve tohumlama testlerini çalıştırmak için: `(cd 
 Emülatör verisi `firebase/emulator-data/` altına kaydedilir ve git'e girmez; temiz başlangıç
 için `bash tool/emulators.sh --no-import` kullanılır. Gerçek Firebase hesabı gerekmez (D-40).
 
+### Gizli değerler ve `.env.prod`
+
+reCAPTCHA site anahtarı gibi ortam değerleri depoya **hiçbir zaman commit edilmez** (D-45).
+Canlı (`ENV=prod`) derleme veya çalıştırma yapacaksan kökteki şablonu kopyalayıp değerleri
+yerelde doldur:
+
+```bash
+cp .env.example .env.prod
+```
+
+`.env.prod` `.gitignore` ile yok sayılır (`tool/dev.sh --env prod` ve `tool/build_web.sh`
+dosya varsa `--dart-define-from-file=.env.prod` olarak okur; yoksa App Check kapalı uyarısıyla
+devam eder). `mock` ve `emulator` kiplerinde bu dosya okunmaz.
+
 ## Akış: issue → dal → PR
 
 Her iş bir issue ile başlar, kendi dalında yürür ve bir PR ile `main`'e girer.

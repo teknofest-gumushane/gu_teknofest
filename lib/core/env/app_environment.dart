@@ -21,6 +21,12 @@ abstract final class AppEnvironment {
   /// Derleme sırasında verilen ham `ENV` değeri.
   static const String rawEnv = String.fromEnvironment('ENV');
 
+  /// reCAPTCHA v3 site anahtarı (`--dart-define-from-file=.env.prod`);
+  /// verilmediyse boş.
+  static const String recaptchaSiteKey = String.fromEnvironment(
+    'RECAPTCHA_SITE_KEY',
+  );
+
   /// Geçerli ortam.
   static AppEnv get current => parse(rawEnv);
 
