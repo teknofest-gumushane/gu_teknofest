@@ -5,6 +5,7 @@ import 'package:tf_data/src/models/gallery_item_model.dart';
 import 'package:tf_data/src/repositories/gallery_repository.dart';
 import 'package:tf_data/src/repositories/mock_collection.dart';
 import 'package:tf_data/src/repositories/mock_data_source.dart';
+import 'package:tf_data/src/repositories/repository_helpers.dart';
 
 /// [GalleryRepository]'nin sahte uygulaması: `gallery.json` okur, yazmalar bellekte
 /// kalır.
@@ -69,6 +70,23 @@ final class MockGalleryRepository implements GalleryRepository {
     return saved == null
         ? const FirebaseFailure(FirestoreError.notFound)
         : FirebaseSuccess(saved);
+  }
+
+  @override
+  String newGalleryItemId() => _items.newId();
+
+  @override
+  Future<FirestoreResult<GalleryItemModel>> createGalleryItem(
+    GalleryItemModel item,
+  ) async {
+    if (RepositoryHelpers.rejectInvalidIds<GalleryItemModel>({'id': item.id})
+        case final rejected?) {
+      return rejected;
+    }
+    final created = await _items.create(item);
+    return created == null
+        ? const FirebaseFailure(FirestoreError.alreadyExists)
+        : FirebaseSuccess(created);
   }
 
   @override

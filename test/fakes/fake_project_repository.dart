@@ -38,6 +38,23 @@ final class FakeProjectRepository implements ProjectRepository {
   /// [saveProject] ile gönderilen tüm projeler.
   final List<ProjectModel> savedItems = [];
 
+  /// [newProjectId] çağrılarının döneceği kimlik.
+  String nextId = 'proje-taslak';
+
+  /// [newProjectId] çağrı sayısı.
+  int newIdCount = 0;
+
+  /// Bir sonraki [createProject] çağrısının döneceği sonuç; `null` ise gelen öğeyi
+  /// başarıyla döner.
+  FirestoreResult<ProjectModel>? createResult;
+
+  /// Verilirse bir sonraki [createProject] çağrısı bu tamamlayıcıyı bekler ve
+  /// ardından temizlenir.
+  Completer<FirestoreResult<ProjectModel>>? createPending;
+
+  /// [createProject] ile gönderilen tüm kayıtlar.
+  final List<ProjectModel> createdItems = [];
+
   /// Bir sonraki [softDeleteProject] çağrısının döneceği sonuç.
   FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
 
@@ -92,6 +109,25 @@ final class FakeProjectRepository implements ProjectRepository {
     if (custom != null) return custom;
     final stored = item.id.isEmpty ? item.copyWith(id: 'proje-test') : item;
     return FirebaseSuccess(stored);
+  }
+
+  @override
+  String newProjectId() {
+    newIdCount++;
+    return nextId;
+  }
+
+  @override
+  Future<FirestoreResult<ProjectModel>> createProject(ProjectModel item) async {
+    createdItems.add(item);
+    final completer = createPending;
+    if (completer != null) {
+      createPending = null;
+      return completer.future;
+    }
+    final custom = createResult;
+    if (custom != null) return custom;
+    return FirebaseSuccess(item);
   }
 
   @override

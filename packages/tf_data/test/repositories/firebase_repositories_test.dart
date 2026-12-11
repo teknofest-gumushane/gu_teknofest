@@ -304,6 +304,63 @@ void main() {
         expect(snap.data()![FirestoreFields.isDeleted], isFalse);
       },
     );
+
+    test('newProjectId belge yazmaz', () async {
+      final repo = FirebaseProjectRepository(firestore, adminAuth);
+
+      final id = repo.newProjectId();
+
+      expect(id, isNotEmpty);
+      final all = await db.collection(FirestoreCollections.projects).get();
+      expect(all.docs, isEmpty);
+    });
+
+    test(
+      'createProject belgeyi o kimlikle, createdBy ve isDeleted ile yazar',
+      () async {
+        final repo = FirebaseProjectRepository(firestore, adminAuth);
+        final id = repo.newProjectId();
+
+        final created = await repo.createProject(
+          ProjectModel(id: id, name: 'Yeni', imagePath: 'projects/$id/a.png'),
+        );
+
+        expect(created.dataOrNull!.id, id);
+        expect(created.dataOrNull!.createdBy, 'admin-1');
+        final snap = await db
+            .collection(FirestoreCollections.projects)
+            .doc(id)
+            .get();
+        final data = snap.data()!;
+        expect(data[FirestoreFields.createdBy], 'admin-1');
+        expect(data[FirestoreFields.isDeleted], isFalse);
+        expect(data[FirestoreFields.createdAt], isNotNull);
+      },
+    );
+
+    test(
+      'createProject oturumsuz unauthenticated, geçersiz kimlik invalidArgument',
+      () async {
+        expect(
+          (await FirebaseProjectRepository(
+                firestore,
+                guestAuth,
+              ).createProject(const ProjectModel(id: 'p1', name: 'Yeni')))
+              .errorOrNull,
+          FirestoreError.unauthenticated,
+        );
+        expect(
+          (await FirebaseProjectRepository(
+                firestore,
+                adminAuth,
+              ).createProject(const ProjectModel(id: 'a/b', name: 'Yeni')))
+              .errorOrNull,
+          FirestoreError.invalidArgument,
+        );
+        final all = await db.collection(FirestoreCollections.projects).get();
+        expect(all.docs, isEmpty);
+      },
+    );
   });
 
   group('FirebaseEventRepository', () {
@@ -710,6 +767,67 @@ void main() {
         );
         expect((await repo.restoreGalleryItem('g1')).isSuccess, isTrue);
         expect((await repo.fetchDeletedGalleryItems()).dataOrNull, isEmpty);
+      },
+    );
+
+    test('newGalleryItemId belge yazmaz', () async {
+      final repo = FirebaseGalleryRepository(firestore, adminAuth);
+
+      final id = repo.newGalleryItemId();
+
+      expect(id, isNotEmpty);
+      final all = await db.collection(FirestoreCollections.gallery).get();
+      expect(all.docs, isEmpty);
+    });
+
+    test(
+      'createGalleryItem belgeyi o kimlikle, createdBy ve isDeleted ile yazar',
+      () async {
+        final repo = FirebaseGalleryRepository(firestore, adminAuth);
+        final id = repo.newGalleryItemId();
+
+        final created = await repo.createGalleryItem(
+          GalleryItemModel(id: id, imagePath: 'gallery/$id/a.jpg'),
+        );
+
+        expect(created.dataOrNull!.id, id);
+        expect(created.dataOrNull!.createdBy, 'admin-1');
+        final snap = await db
+            .collection(FirestoreCollections.gallery)
+            .doc(id)
+            .get();
+        final data = snap.data()!;
+        expect(data[FirestoreFields.createdBy], 'admin-1');
+        expect(data[FirestoreFields.isDeleted], isFalse);
+        expect(data[FirestoreFields.createdAt], isNotNull);
+      },
+    );
+
+    test(
+      'createGalleryItem oturumsuz unauthenticated, geçersiz kimlik invalidArgument',
+      () async {
+        expect(
+          (await FirebaseGalleryRepository(
+                firestore,
+                guestAuth,
+              ).createGalleryItem(
+                const GalleryItemModel(id: 'g1', imagePath: 'gallery/1.jpg'),
+              ))
+              .errorOrNull,
+          FirestoreError.unauthenticated,
+        );
+        expect(
+          (await FirebaseGalleryRepository(
+                firestore,
+                adminAuth,
+              ).createGalleryItem(
+                const GalleryItemModel(id: 'a/b', imagePath: 'gallery/1.jpg'),
+              ))
+              .errorOrNull,
+          FirestoreError.invalidArgument,
+        );
+        final all = await db.collection(FirestoreCollections.gallery).get();
+        expect(all.docs, isEmpty);
       },
     );
 

@@ -40,6 +40,23 @@ final class FakeGalleryRepository implements GalleryRepository {
   /// [saveGalleryItem] ile gönderilen tüm galeri kayıtları.
   final List<GalleryItemModel> savedItems = [];
 
+  /// [newGalleryItemId] çağrılarının döneceği kimlik.
+  String nextId = 'gorsel-taslak';
+
+  /// [newGalleryItemId] çağrı sayısı.
+  int newIdCount = 0;
+
+  /// Bir sonraki [createGalleryItem] çağrısının döneceği sonuç; `null` ise gelen öğeyi
+  /// başarıyla döner.
+  FirestoreResult<GalleryItemModel>? createResult;
+
+  /// Verilirse bir sonraki [createGalleryItem] çağrısı bu tamamlayıcıyı bekler ve
+  /// ardından temizlenir.
+  Completer<FirestoreResult<GalleryItemModel>>? createPending;
+
+  /// [createGalleryItem] ile gönderilen tüm kayıtlar.
+  final List<GalleryItemModel> createdItems = [];
+
   /// Bir sonraki [softDeleteGalleryItem] çağrısının döneceği sonuç.
   FirestoreResult<void> softDeleteResult = const FirebaseSuccess(null);
 
@@ -94,6 +111,27 @@ final class FakeGalleryRepository implements GalleryRepository {
       return completer.future;
     }
     final custom = saveResult;
+    if (custom != null) return custom;
+    return FirebaseSuccess(item);
+  }
+
+  @override
+  String newGalleryItemId() {
+    newIdCount++;
+    return nextId;
+  }
+
+  @override
+  Future<FirestoreResult<GalleryItemModel>> createGalleryItem(
+    GalleryItemModel item,
+  ) async {
+    createdItems.add(item);
+    final completer = createPending;
+    if (completer != null) {
+      createPending = null;
+      return completer.future;
+    }
+    final custom = createResult;
     if (custom != null) return custom;
     return FirebaseSuccess(item);
   }

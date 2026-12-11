@@ -130,6 +130,64 @@ void main() {
         );
       },
     );
+
+    test('newProjectId art arda farklı kimlik verir', () {
+      final repository = repositoryOf([]);
+
+      final first = repository.newProjectId();
+      final second = repository.newProjectId();
+
+      expect(first, isNotEmpty);
+      expect(second, isNot(first));
+    });
+
+    test(
+      'createProject kaydı ayrılan kimlikle oluşturur ve damgalar',
+      () async {
+        final repository = repositoryOf([]);
+        final id = repository.newProjectId();
+
+        final created = await repository.createProject(
+          ProjectModel(id: id, name: 'Yeni'),
+        );
+        final fetched = (await repository.fetchProjects()).dataOrNull!.single;
+
+        expect(created.dataOrNull!.id, id);
+        expect(fetched.id, id);
+        expect(fetched.createdAt, now);
+      },
+    );
+
+    test(
+      'aynı kimlikle ikinci create alreadyExists; boş kimlik invalidArgument',
+      () async {
+        final repository = repositoryOf([]);
+        final item = ProjectModel(id: repository.newProjectId(), name: 'Yeni');
+
+        await repository.createProject(item);
+
+        expect(
+          (await repository.createProject(item)).errorOrNull,
+          FirestoreError.alreadyExists,
+        );
+        expect(
+          (await repository.createProject(
+            const ProjectModel(name: 'Boş'),
+          )).errorOrNull,
+          FirestoreError.invalidArgument,
+        );
+      },
+    );
+
+    test('save sonrası newProjectId kaydedilen kimlikle çakışmaz', () async {
+      final repository = repositoryOf([]);
+
+      final saved = await repository.saveProject(
+        const ProjectModel(name: 'Kaydedilen'),
+      );
+
+      expect(repository.newProjectId(), isNot(saved.dataOrNull!.id));
+    });
   });
 
   group('MockEventRepository', () {
@@ -198,6 +256,11 @@ void main() {
   });
 
   group('MockGalleryRepository · MockClubInfoRepository', () {
+    MockGalleryRepository galleryOf() => MockGalleryRepository(
+      _sourceOf({'gallery': <Object?>[]}),
+      clock: clock,
+    );
+
     test('galeri sıra numarasına göre gelir', () async {
       final repository = MockGalleryRepository(
         _sourceOf({
@@ -221,6 +284,68 @@ void main() {
 
       expect(result.dataOrNull!.map((g) => g.id), ['g01', 'g02']);
     });
+
+    test('newGalleryItemId art arda farklı kimlik verir', () {
+      final repository = galleryOf();
+
+      final first = repository.newGalleryItemId();
+      final second = repository.newGalleryItemId();
+
+      expect(first, isNotEmpty);
+      expect(second, isNot(first));
+    });
+
+    test(
+      'createGalleryItem kaydı ayrılan kimlikle oluşturur ve damgalar',
+      () async {
+        final repository = galleryOf();
+        final id = repository.newGalleryItemId();
+
+        final created = await repository.createGalleryItem(
+          GalleryItemModel(id: id, imagePath: 'gallery/$id/a.jpg'),
+        );
+        final fetched = (await repository.fetchGallery()).dataOrNull!.single;
+
+        expect(created.dataOrNull!.id, id);
+        expect(fetched.id, id);
+        expect(fetched.createdAt, now);
+      },
+    );
+
+    test(
+      'aynı kimlikle ikinci create alreadyExists; boş kimlik invalidArgument',
+      () async {
+        final repository = galleryOf();
+        final id = repository.newGalleryItemId();
+        final item = GalleryItemModel(id: id, imagePath: 'gallery/$id/a.jpg');
+
+        await repository.createGalleryItem(item);
+
+        expect(
+          (await repository.createGalleryItem(item)).errorOrNull,
+          FirestoreError.alreadyExists,
+        );
+        expect(
+          (await repository.createGalleryItem(
+            const GalleryItemModel(imagePath: 'gallery/bos.jpg'),
+          )).errorOrNull,
+          FirestoreError.invalidArgument,
+        );
+      },
+    );
+
+    test(
+      'save sonrası newGalleryItemId kaydedilen kimlikle çakışmaz',
+      () async {
+        final repository = galleryOf();
+
+        final saved = await repository.saveGalleryItem(
+          const GalleryItemModel(imagePath: 'gallery/kaydedilen.jpg'),
+        );
+
+        expect(repository.newGalleryItemId(), isNot(saved.dataOrNull!.id));
+      },
+    );
 
     test(
       'kulüp bilgisi okunur; kaydedilen değer sonraki okumada gelir',
