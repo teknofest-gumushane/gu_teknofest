@@ -90,6 +90,7 @@ Sayfa kenar boşluğu: mobil `s16`, tablet `s24`, masaüstü `s32`. Bölüm dike
 | `footerLogo` | 56 | Alt bilgideki üniversite logosunun en fazla yüksekliği |
 | `footerImageWidth` | 240 | Alt bilgideki kampüs görselinin en fazla genişliği |
 | `memberAvatar` | 96 | Ekibimiz üye kartındaki avatar çapı |
+| `adminThumbnail` | 96 | Admin galeri listesi satırındaki küçük görsel önizlemesinin genişliği |
 | `authCardMaxWidth` | 440 | Yönetici giriş kartının en fazla genişliği |
 
 ## Yazı — `context.tf.text.*` (`TfTypography`)
