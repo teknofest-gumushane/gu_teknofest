@@ -40,9 +40,16 @@ abstract final class Limits {
 
   // ── Görseller ────────────────────────────────────────────────────────
 
+  /// Yüklenebilen görselin en büyük boyutu, MB (arayüz metni için).
+  static const int imageMaxMegabytes = 5;
+
   /// Yüklenebilen bir görselin en büyük boyutu (5 MB). Proje, etkinlik,
   /// galeri, üye fotoğrafı ve logo için aynıdır.
-  static const int imageMaxBytes = 5 * 1024 * 1024;
+  static const int imageMaxBytes = imageMaxMegabytes * 1024 * 1024;
+
+  /// Tek seferde seçilip yüklenebilecek en çok görsel (galeri ve etkinlik
+  /// toplu yüklemesi).
+  static const int imageBatchMaxCount = 10;
 
   // ── Başvuru formu ────────────────────────────────────────────────────
 
