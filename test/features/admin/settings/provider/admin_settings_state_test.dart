@@ -24,6 +24,10 @@ void main() {
           AdminSettingsField.linkedinUrl.allowedHosts,
           const {'linkedin.com'},
         );
+        expect(
+          AdminSettingsField.nsosyalUrl.allowedHosts,
+          const {'nsosyal.com'},
+        );
         expect(AdminSettingsField.memberCount.allowedHosts, isEmpty);
         expect(AdminSettingsField.activeMemberCount.allowedHosts, isEmpty);
         expect(AdminSettingsField.projectCount.allowedHosts, isEmpty);

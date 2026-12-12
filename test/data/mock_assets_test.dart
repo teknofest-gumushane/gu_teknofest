@@ -21,6 +21,7 @@ void main() {
     expect(info.whatsappUrl, isNotEmpty);
     expect(info.youtubeUrl, isNotEmpty);
     expect(info.linkedinUrl, isNotEmpty);
+    expect(info.nsosyalUrl, isNotEmpty);
   });
 
   test('projects.json okunur; silinmiş kayıt listede yoktur', () async {

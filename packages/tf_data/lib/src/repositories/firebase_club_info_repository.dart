@@ -20,6 +20,7 @@ final class FirebaseClubInfoRepository implements ClubInfoRepository {
     FirestoreFields.whatsappUrl,
     FirestoreFields.youtubeUrl,
     FirestoreFields.linkedinUrl,
+    FirestoreFields.nsosyalUrl,
   };
 
   final FirestoreService _firestore;

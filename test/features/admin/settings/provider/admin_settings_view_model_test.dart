@@ -23,6 +23,7 @@ const _initialInfo = ClubInfoModel(
   whatsappUrl: 'https://wa.me/905550000000',
   youtubeUrl: 'https://youtube.com/@ornek',
   linkedinUrl: 'https://linkedin.com/company/ornek',
+  nsosyalUrl: 'https://nsosyal.com/ornek',
 );
 
 void main() {
@@ -55,6 +56,7 @@ void main() {
     String whatsappUrl = '',
     String youtubeUrl = '',
     String linkedinUrl = '',
+    String nsosyalUrl = '',
   }) => container
       .read(adminSettingsViewModelProvider.notifier)
       .save(
@@ -67,6 +69,7 @@ void main() {
         whatsappUrl: whatsappUrl,
         youtubeUrl: youtubeUrl,
         linkedinUrl: linkedinUrl,
+        nsosyalUrl: nsosyalUrl,
       );
 
   group('AdminSettingsViewModel · fetch', () {
@@ -150,6 +153,7 @@ void main() {
           whatsappUrl: 'https://ornek.test/w',
           youtubeUrl: 'https://ornek.test/y',
           linkedinUrl: 'https://ornek.test/l',
+          nsosyalUrl: 'https://ornek.test/n',
         );
         expect(container.read(adminSettingsViewModelProvider).errors, const {
           AdminSettingsField.contactEmail: FormFieldError.invalidEmail,
@@ -157,6 +161,7 @@ void main() {
           AdminSettingsField.whatsappUrl: FormFieldError.invalidFormat,
           AdminSettingsField.youtubeUrl: FormFieldError.invalidFormat,
           AdminSettingsField.linkedinUrl: FormFieldError.invalidFormat,
+          AdminSettingsField.nsosyalUrl: FormFieldError.invalidFormat,
         });
 
         await saveForm(instagramUrl: 'https://ornek.test/x');
@@ -172,6 +177,7 @@ void main() {
           whatsappUrl: 'https://chat.whatsapp.com/x',
           youtubeUrl: 'https://youtu.be/x',
           linkedinUrl: 'https://www.linkedin.com/company/ornek',
+          nsosyalUrl: 'https://nsosyal.com/ornek',
         );
         expect(container.read(adminSettingsViewModelProvider).errors, isEmpty);
         expect(fake.savedInfos, hasLength(1));
@@ -200,6 +206,7 @@ void main() {
         whatsappUrl: 'https://wa.me/905550000000',
         clearYoutubeUrl: true,
         clearLinkedinUrl: true,
+        clearNsosyalUrl: true,
       );
       fake.saveResult = FirebaseSuccess(savedFromRepo);
 
@@ -225,6 +232,7 @@ void main() {
       expect(sent.whatsappUrl, 'https://wa.me/905550000000');
       expect(sent.youtubeUrl, isNull);
       expect(sent.linkedinUrl, isNull);
+      expect(sent.nsosyalUrl, isNull);
 
       final state = container.read(adminSettingsViewModelProvider);
       expect(state.info, savedFromRepo);
@@ -259,6 +267,7 @@ void main() {
           whatsappUrl: _initialInfo.whatsappUrl!,
           youtubeUrl: _initialInfo.youtubeUrl!,
           linkedinUrl: _initialInfo.linkedinUrl!,
+          nsosyalUrl: _initialInfo.nsosyalUrl!,
         );
 
         expect(
@@ -280,6 +289,7 @@ void main() {
         whatsappUrl: _initialInfo.whatsappUrl!,
         youtubeUrl: _initialInfo.youtubeUrl!,
         linkedinUrl: _initialInfo.linkedinUrl!,
+        nsosyalUrl: _initialInfo.nsosyalUrl!,
       );
 
       final sent = fake.savedInfos.single;

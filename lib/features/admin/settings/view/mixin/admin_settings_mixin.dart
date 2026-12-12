@@ -78,6 +78,7 @@ mixin AdminSettingsMixin on ConsumerState<AdminSettingsView> {
     controllerOf(AdminSettingsField.whatsappUrl).text = info.whatsappUrl ?? '';
     controllerOf(AdminSettingsField.youtubeUrl).text = info.youtubeUrl ?? '';
     controllerOf(AdminSettingsField.linkedinUrl).text = info.linkedinUrl ?? '';
+    controllerOf(AdminSettingsField.nsosyalUrl).text = info.nsosyalUrl ?? '';
     setState(() => isApplicationOpen = info.isApplicationOpen);
   }
 
@@ -108,6 +109,7 @@ mixin AdminSettingsMixin on ConsumerState<AdminSettingsView> {
       whatsappUrl: controllerOf(AdminSettingsField.whatsappUrl).text,
       youtubeUrl: controllerOf(AdminSettingsField.youtubeUrl).text,
       linkedinUrl: controllerOf(AdminSettingsField.linkedinUrl).text,
+      nsosyalUrl: controllerOf(AdminSettingsField.nsosyalUrl).text,
     );
     if (!mounted) return;
     final state = ref.read(adminSettingsViewModelProvider);

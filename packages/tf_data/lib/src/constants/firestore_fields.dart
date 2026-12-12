@@ -75,6 +75,9 @@ abstract final class FirestoreFields {
   /// Kulübün LinkedIn adresi (isteğe bağlı, D-38).
   static const String linkedinUrl = 'linkedinUrl';
 
+  /// Kulübün NSosyal adresi (isteğe bağlı, D-38).
+  static const String nsosyalUrl = 'nsosyalUrl';
+
   // ── projects ─────────────────────────────────────────────────────────
 
   /// Proje etiketleri (metin listesi).

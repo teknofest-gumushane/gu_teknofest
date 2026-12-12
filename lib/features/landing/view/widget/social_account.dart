@@ -14,7 +14,10 @@ enum SocialAccount {
   youtube,
 
   /// LinkedIn sayfası.
-  linkedin;
+  linkedin,
+
+  /// NSosyal hesabı.
+  nsosyal;
 
   /// Hesabın kayıtlı marka ikonu.
   TfIconData get icon => switch (this) {
@@ -22,6 +25,7 @@ enum SocialAccount {
     SocialAccount.whatsapp => TfIcons.whatsapp,
     SocialAccount.youtube => TfIcons.youtube,
     SocialAccount.linkedin => TfIcons.linkedin,
+    SocialAccount.nsosyal => TfIcons.nsosyal,
   };
 
   /// [info] içindeki bu hesaba karşılık gelen adres; tanımlı değilse `null`.
@@ -30,6 +34,7 @@ enum SocialAccount {
     SocialAccount.whatsapp => info.whatsappUrl,
     SocialAccount.youtube => info.youtubeUrl,
     SocialAccount.linkedin => info.linkedinUrl,
+    SocialAccount.nsosyal => info.nsosyalUrl,
   };
 
   /// İpucu ve ekran okuyucu etiketi (yeni sekme bilgisiyle).
@@ -38,5 +43,6 @@ enum SocialAccount {
     SocialAccount.whatsapp => l10n.socialsOpenWhatsapp,
     SocialAccount.youtube => l10n.socialsOpenYoutube,
     SocialAccount.linkedin => l10n.socialsOpenLinkedin,
+    SocialAccount.nsosyal => l10n.socialsOpenNsosyal,
   };
 }

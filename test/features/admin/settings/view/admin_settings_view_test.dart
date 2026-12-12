@@ -37,6 +37,7 @@ final _fullInfo = ClubInfoModel(
   whatsappUrl: 'https://wa.me/905550000000',
   youtubeUrl: 'https://youtube.com/@ornek',
   linkedinUrl: 'https://linkedin.com/company/ornek',
+  nsosyalUrl: 'https://nsosyal.com/ornek',
 );
 
 Finder _fieldByLabel(String label) => find.descendant(
@@ -95,7 +96,7 @@ void main() {
         try {
           await pumpSettings(tester);
 
-          expect(find.byType(TfTextField), findsNWidgets(8));
+          expect(find.byType(TfTextField), findsNWidgets(9));
           expect(
             _tfField(tester, l10n.adminSettingsMemberCount).controller?.text,
             '48',
@@ -130,6 +131,10 @@ void main() {
           expect(
             _tfField(tester, l10n.adminSettingsLinkedinUrl).controller?.text,
             'https://linkedin.com/company/ornek',
+          );
+          expect(
+            _tfField(tester, l10n.adminSettingsNsosyalUrl).controller?.text,
+            'https://nsosyal.com/ornek',
           );
 
           final sw = tester.widget<TfSwitch>(find.byType(TfSwitch));
@@ -187,7 +192,7 @@ void main() {
 
       completer.complete(FirebaseSuccess(_fullInfo));
       await tester.pumpAndSettle();
-      expect(find.byType(TfTextField), findsNWidgets(8));
+      expect(find.byType(TfTextField), findsNWidgets(9));
     });
 
     testWidgets('okuma hatasında TfErrorState görünür ve Tekrar dene yeniler', (
@@ -206,7 +211,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(clubInfoRepo.fetchCount, 2);
-      expect(find.byType(TfTextField), findsNWidgets(8));
+      expect(find.byType(TfTextField), findsNWidgets(9));
       expect(
         _tfField(tester, l10n.adminSettingsMemberCount).controller?.text,
         '48',
@@ -257,6 +262,7 @@ void main() {
       expect(saved.activeMemberCount, 35);
       expect(saved.isApplicationOpen, isFalse);
       expect(saved.youtubeUrl, isNull);
+      expect(saved.nsosyalUrl, 'https://nsosyal.com/ornek');
       expect(
         find.text(
           l10n.adminSettingsLastUpdated(
@@ -495,6 +501,7 @@ void main() {
         l10n.adminSettingsWhatsappUrl,
         l10n.adminSettingsYoutubeUrl,
         l10n.adminSettingsLinkedinUrl,
+        l10n.adminSettingsNsosyalUrl,
       ];
 
       await tester.tap(_fieldByLabel(statLabels.first));
