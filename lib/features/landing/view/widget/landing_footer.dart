@@ -86,7 +86,7 @@ class LandingFooter extends ConsumerWidget {
     ];
 
     return ColoredBox(
-      color: colors.brandPurple,
+      color: colors.brandDark,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: TfSpacing.s48),
         child: TfMaxWidthBox(

@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 final class TfColors extends ThemeExtension<TfColors> {
   /// Renk kümesi oluşturur.
   const TfColors({
-    required this.brandPurple,
+    required this.brandDark,
     required this.primary,
     required this.deep,
     required this.accent,
@@ -28,32 +28,35 @@ final class TfColors extends ThemeExtension<TfColors> {
     required this.success,
   });
 
+  /// Hero gradyanının bitişindeki parlak mavi (yalnız gradyanda kullanılır).
+  static const Color heroGlow = Color(0xFF0721AC);
+
   /// Açık tema renkleri (şimdilik tek tema).
   static const TfColors light = TfColors(
-    brandPurple: Color(0xFF682D8B),
-    primary: Color(0xFF2F97C1),
-    deep: Color(0xFF1B3C73),
-    accent: Color(0xFFF47A1F),
-    surface: Color(0xFFF8F9FA),
+    brandDark: Color(0xFF0A0E2E),
+    primary: Color(0xFF1D3FD1),
+    deep: Color(0xFF0E137A),
+    accent: Color(0xFFE93820),
+    surface: Color(0xFFEEF6FA),
     card: Color(0xFFFFFFFF),
-    text: Color(0xFF0F172A),
-    textMuted: Color(0xB31B3C73),
-    textSubtle: Color(0x991B3C73),
+    text: Color(0xFF0A0F2C),
+    textMuted: Color(0xB30E137A),
+    textSubtle: Color(0x990E137A),
     onBrand: Color(0xFFFFFFFF),
     onBrandMuted: Color(0xCCFFFFFF),
-    headerBackground: Color(0xF2682D8B),
-    border: Color(0x332F97C1),
-    divider: Color(0xFFE2E8F0),
+    headerBackground: Color(0xF20A0E2E),
+    border: Color(0x331D3FD1),
+    divider: Color(0xFFDCE7F0),
     glass: Color(0x1AFFFFFF),
     glassBorder: Color(0x4DFFFFFF),
-    scrim: Color(0xCC0F172A),
-    shadow: Color(0x592B4F87),
+    scrim: Color(0xCC090A18),
+    shadow: Color(0x590E137A),
     danger: Color(0xFFDC2626),
     success: Color(0xFF16A34A),
   );
 
   /// Üst bar, alt bilgi, gradyan başlangıcı.
-  final Color brandPurple;
+  final Color brandDark;
 
   /// Butonlar, linkler, etiketler, odak çerçevesi.
   final Color primary;
@@ -79,13 +82,13 @@ final class TfColors extends ThemeExtension<TfColors> {
   /// Açıklama, ipucu (`deep` %60).
   final Color textSubtle;
 
-  /// Mor / gradyan üstündeki metin.
+  /// Koyu zemin / gradyan üstündeki metin.
   final Color onBrand;
 
-  /// Mor üstünde ikincil metin, menü linkleri (%80).
+  /// Koyu zemin üstünde ikincil metin, menü linkleri (%80).
   final Color onBrandMuted;
 
-  /// Yapışkan üst bar (`brandPurple` %95).
+  /// Yapışkan üst bar (`brandDark` %95).
   final Color headerBackground;
 
   /// Kart ve alan kenarlıkları (`primary` %20).
@@ -94,7 +97,7 @@ final class TfColors extends ThemeExtension<TfColors> {
   /// Ayırıcı çizgiler.
   final Color divider;
 
-  /// Mor üstündeki yarı saydam yüzeyler (%10).
+  /// Koyu zemin üstündeki yarı saydam yüzeyler (%10).
   final Color glass;
 
   /// Bunların kenarlığı (%30).
@@ -114,7 +117,7 @@ final class TfColors extends ThemeExtension<TfColors> {
 
   @override
   TfColors copyWith({
-    Color? brandPurple,
+    Color? brandDark,
     Color? primary,
     Color? deep,
     Color? accent,
@@ -135,7 +138,7 @@ final class TfColors extends ThemeExtension<TfColors> {
     Color? danger,
     Color? success,
   }) => TfColors(
-    brandPurple: brandPurple ?? this.brandPurple,
+    brandDark: brandDark ?? this.brandDark,
     primary: primary ?? this.primary,
     deep: deep ?? this.deep,
     accent: accent ?? this.accent,
@@ -161,7 +164,7 @@ final class TfColors extends ThemeExtension<TfColors> {
   TfColors lerp(TfColors? other, double t) {
     if (other == null) return this;
     return TfColors(
-      brandPurple: Color.lerp(brandPurple, other.brandPurple, t) ?? brandPurple,
+      brandDark: Color.lerp(brandDark, other.brandDark, t) ?? brandDark,
       primary: Color.lerp(primary, other.primary, t) ?? primary,
       deep: Color.lerp(deep, other.deep, t) ?? deep,
       accent: Color.lerp(accent, other.accent, t) ?? accent,

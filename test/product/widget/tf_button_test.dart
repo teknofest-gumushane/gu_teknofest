@@ -187,7 +187,7 @@ void main() {
     ) async {
       await tester.pumpApp(
         ColoredBox(
-          color: colors.brandPurple,
+          color: colors.brandDark,
           child: Center(
             child: TfButton(
               label: l10n.navProjects,
@@ -309,7 +309,7 @@ void main() {
       for (final variant in TfButtonVariant.values) {
         await tester.pumpApp(
           ColoredBox(
-            color: colors.brandPurple,
+            color: colors.brandDark,
             child: Center(
               child: TfButton(
                 label: l10n.navJoin,

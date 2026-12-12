@@ -1,35 +1,35 @@
 # Token Eşlemesi
 
 Arayüzdeki her renk, boşluk, ölçü ve süre bir token'dır; ekran koduna sayı ya da renk yazılmaz
-(`CLAUDE.md` §6). Değerlerin kaynağı referans sitenin analizidir ([`analiz.md`](analiz.md) §5).
+(`CLAUDE.md` §6). Değerlerin kaynağı [`analiz.md`](analiz.md) §5'tir (renkler D-50: TEKNOFEST renk dili).
 Token'lar `lib/product/theme/` içinde tanımlıdır. Yeni token eklerken bu tabloyu da güncelle.
 
 ## Renkler — `context.tf.colors.*` (`TfColors`)
 
 | Token | Değer | Kullanım |
 |---|---|---|
-| `brandPurple` | `#682D8B` | Üst bar, alt bilgi, gradyan başlangıcı |
-| `primary` | `#2F97C1` | Butonlar, linkler, etiketler, odak çerçevesi |
-| `deep` | `#1B3C73` | Başlıklar, koyu metin, gradyan bitişi |
-| `accent` | `#F47A1F` | Bölüm üst etiketleri, üzerine gelme, rozetler |
-| `surface` | `#F8F9FA` | Sayfa arka planı |
+| `brandDark` | `#0A0E2E` | Üst bar, alt bilgi, gradyan başlangıcı |
+| `primary` | `#1D3FD1` | Butonlar, linkler, etiketler, odak çerçevesi |
+| `deep` | `#0E137A` | Başlıklar, koyu metin, gradyan ortası |
+| `accent` | `#E93820` | Bölüm üst etiketleri, üzerine gelme, rozetler |
+| `surface` | `#EEF6FA` | Sayfa arka planı |
 | `card` | `#FFFFFF` | Kartlar, pencereler, çekmece |
-| `text` | `#0F172A` | Gövde metni |
-| `textMuted` | `#1B3C73` %70 | İkincil metin |
-| `textSubtle` | `#1B3C73` %60 | Açıklama, ipucu |
-| `onBrand` | `#FFFFFF` | Mor / gradyan üstündeki metin |
-| `onBrandMuted` | `#FFFFFF` %80 | Mor üstünde ikincil metin, menü linkleri |
-| `headerBackground` | `#682D8B` %95 | Yapışkan üst bar |
-| `border` | `#2F97C1` %20 | Kart ve alan kenarlıkları |
-| `divider` | `#E2E8F0` | Ayırıcı çizgiler |
-| `glass` | `#FFFFFF` %10 | Mor üstündeki yarı saydam yüzeyler |
+| `text` | `#0A0F2C` | Gövde metni |
+| `textMuted` | `#0E137A` %70 | İkincil metin |
+| `textSubtle` | `#0E137A` %60 | Açıklama, ipucu |
+| `onBrand` | `#FFFFFF` | Koyu zemin / gradyan üstündeki metin |
+| `onBrandMuted` | `#FFFFFF` %80 | Koyu zemin üstünde ikincil metin, menü linkleri |
+| `headerBackground` | `#0A0E2E` %95 | Yapışkan üst bar |
+| `border` | `#1D3FD1` %20 | Kart ve alan kenarlıkları |
+| `divider` | `#DCE7F0` | Ayırıcı çizgiler |
+| `glass` | `#FFFFFF` %10 | Koyu zemin üstündeki yarı saydam yüzeyler |
 | `glassBorder` | `#FFFFFF` %30 | Bunların kenarlığı |
-| `scrim` | `#0F172A` %80 | Pencere ve çekmece arkası karartma |
-| `shadow` | `#2B4F87` %35 | Yumuşak gölge rengi |
+| `scrim` | `#090A18` %80 | Pencere ve çekmece arkası karartma |
+| `shadow` | `#0E137A` %35 | Yumuşak gölge rengi |
 | `danger` | `#DC2626` | Hata durumu |
 | `success` | `#16A34A` | Başarı durumu |
 
-Hero gradyanı: `TfGradients.hero` — sol üstten sağ alta `brandPurple → primary → deep`.
+Hero gradyanı: `TfGradients.hero` — sol üstten sağ alta `brandDark → deep → TfColors.heroGlow` (`#0721AC`, yalnız gradyanda).
 
 ## Boşluk — `TfSpacing.*`
 

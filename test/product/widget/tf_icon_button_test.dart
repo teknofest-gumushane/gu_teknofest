@@ -199,7 +199,7 @@ void main() {
     ) async {
       await tester.pumpApp(
         ColoredBox(
-          color: colors.brandPurple,
+          color: colors.brandDark,
           child: Center(
             child: TfIconButton(
               icon: TfIcons.menu,

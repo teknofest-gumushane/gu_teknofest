@@ -44,7 +44,7 @@ class AdminDrawer extends StatelessWidget {
 
     return Drawer(
       width: TfSizes.drawerWidth,
-      backgroundColor: colors.brandPurple,
+      backgroundColor: colors.brandDark,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
