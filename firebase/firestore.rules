@@ -221,7 +221,8 @@ service cloud.firestore {
           'instagramUrl',
           'whatsappUrl',
           'youtubeUrl',
-          'linkedinUrl'
+          'linkedinUrl',
+          'nsosyalUrl'
         ])
         && isOptionalString(d, 'logoPath')
         && 'memberCount' in d && isIntInRange(d.memberCount, 0, limitStatMax())
@@ -233,7 +234,8 @@ service cloud.firestore {
         && isOptionalHttpsUrl(d, 'instagramUrl')
         && isOptionalHttpsUrl(d, 'whatsappUrl')
         && isOptionalHttpsUrl(d, 'youtubeUrl')
-        && isOptionalHttpsUrl(d, 'linkedinUrl');
+        && isOptionalHttpsUrl(d, 'linkedinUrl')
+        && isOptionalHttpsUrl(d, 'nsosyalUrl');
     }
 
     function isApplicationsOpen() {

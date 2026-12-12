@@ -26,7 +26,10 @@ enum AdminSettingsField {
   youtubeUrl,
 
   /// LinkedIn sayfa adresi.
-  linkedinUrl;
+  linkedinUrl,
+
+  /// NSosyal hesap adresi.
+  nsosyalUrl;
 
   /// Sosyal medya alanlarında izin verilen hostlar; diğer alanlarda boş küme.
   Set<String> get allowedHosts => switch (this) {
@@ -34,6 +37,7 @@ enum AdminSettingsField {
     AdminSettingsField.whatsappUrl => const {'wa.me', 'whatsapp.com'},
     AdminSettingsField.youtubeUrl => const {'youtube.com', 'youtu.be'},
     AdminSettingsField.linkedinUrl => const {'linkedin.com'},
+    AdminSettingsField.nsosyalUrl => const {'nsosyal.com'},
     AdminSettingsField.memberCount ||
     AdminSettingsField.activeMemberCount ||
     AdminSettingsField.projectCount ||

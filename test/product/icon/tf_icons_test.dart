@@ -12,6 +12,7 @@ const _svgIcons = <String, TfIconData>{
   'whatsapp': TfIcons.whatsapp,
   'youtube': TfIcons.youtube,
   'linkedin': TfIcons.linkedin,
+  'nsosyal': TfIcons.nsosyal,
 };
 
 void main() {

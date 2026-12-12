@@ -26,6 +26,7 @@ const Map<SocialAccount, String> _allUrls = {
   SocialAccount.whatsapp: 'https://example.com/whatsapp',
   SocialAccount.youtube: 'https://example.com/youtube',
   SocialAccount.linkedin: 'https://example.com/linkedin',
+  SocialAccount.nsosyal: 'https://example.com/nsosyal',
 };
 
 const _fullClubInfo = ClubInfoModel(
@@ -33,6 +34,7 @@ const _fullClubInfo = ClubInfoModel(
   whatsappUrl: 'https://example.com/whatsapp',
   youtubeUrl: 'https://example.com/youtube',
   linkedinUrl: 'https://example.com/linkedin',
+  nsosyalUrl: 'https://example.com/nsosyal',
 );
 
 const FirestoreResult<ClubInfoModel> _failure = FirebaseFailure(
@@ -54,7 +56,7 @@ void main() {
 
   group('SocialsSection · urls parametresi', () {
     testWidgets(
-      'dört adres doluyken dört buton sabit sırada ve doğru etiketlerle görünür',
+      'beş adres doluyken beş buton sabit sırada ve doğru etiketlerle görünür',
       (tester) async {
         await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
 
@@ -68,13 +70,14 @@ void main() {
 
         expect(fake.fetchCount, 0);
         expect(find.byType(TfComingSoon), findsNothing);
-        expect(find.byType(TfIconButton), findsNWidgets(4));
+        expect(find.byType(TfIconButton), findsNWidgets(5));
 
         final expectedLabels = [
           l10n.socialsOpenInstagram,
           l10n.socialsOpenWhatsapp,
           l10n.socialsOpenYoutube,
           l10n.socialsOpenLinkedin,
+          l10n.socialsOpenNsosyal,
         ];
 
         final positions = <double>[];
@@ -100,6 +103,7 @@ void main() {
                 SocialAccount.whatsapp: '',
                 SocialAccount.youtube: 'https://example.com/youtube',
                 SocialAccount.linkedin: 'https://example.com/linkedin',
+                SocialAccount.nsosyal: 'https://example.com/nsosyal',
               },
               onOpen: (_) async => true,
             ),
@@ -107,11 +111,12 @@ void main() {
         ),
       );
 
-      expect(find.byType(TfIconButton), findsNWidgets(3));
+      expect(find.byType(TfIconButton), findsNWidgets(4));
       expect(find.byTooltip(l10n.socialsOpenWhatsapp), findsNothing);
       expect(find.byTooltip(l10n.socialsOpenInstagram), findsOneWidget);
       expect(find.byTooltip(l10n.socialsOpenYoutube), findsOneWidget);
       expect(find.byTooltip(l10n.socialsOpenLinkedin), findsOneWidget);
+      expect(find.byTooltip(l10n.socialsOpenNsosyal), findsOneWidget);
     });
 
     testWidgets('geçersiz adresin butonu çizilmez', (tester) async {
@@ -124,6 +129,7 @@ void main() {
                 SocialAccount.whatsapp: '::',
                 SocialAccount.youtube: 'https://example.com/youtube',
                 SocialAccount.linkedin: 'https://example.com/linkedin',
+                SocialAccount.nsosyal: 'https://example.com/nsosyal',
               },
               onOpen: (_) async => true,
             ),
@@ -131,7 +137,7 @@ void main() {
         ),
       );
 
-      expect(find.byType(TfIconButton), findsNWidgets(3));
+      expect(find.byType(TfIconButton), findsNWidgets(4));
       expect(find.byTooltip(l10n.socialsOpenWhatsapp), findsNothing);
     });
 
@@ -238,7 +244,7 @@ void main() {
   });
 
   group('SocialsSection · kulüp bilgisinden okuma', () {
-    testWidgets('dört adres doluyken dört buton görünür', (tester) async {
+    testWidgets('beş adres doluyken beş buton görünür', (tester) async {
       await registerClubInfo(const FirebaseSuccess(_fullClubInfo));
 
       await tester.pumpApp(
@@ -248,7 +254,7 @@ void main() {
       expect(fake.fetchCount, 1);
       expect(find.byType(TfComingSoon), findsNothing);
       expect(find.byType(TfEmptyState), findsNothing);
-      expect(find.byType(TfIconButton), findsNWidgets(4));
+      expect(find.byType(TfIconButton), findsNWidgets(5));
       for (final account in SocialAccount.values) {
         expect(find.byTooltip(account.label(l10n)), findsOneWidget);
       }
@@ -310,7 +316,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(TfLoadingState), findsNothing);
-      expect(find.byType(TfIconButton), findsNWidgets(4));
+      expect(find.byType(TfIconButton), findsNWidgets(5));
     });
 
     testWidgets(
@@ -333,7 +339,7 @@ void main() {
 
         expect(fake.fetchCount, 2);
         expect(find.byType(TfErrorState), findsNothing);
-        expect(find.byType(TfIconButton), findsNWidgets(4));
+        expect(find.byType(TfIconButton), findsNWidgets(5));
       },
     );
 
@@ -356,7 +362,7 @@ void main() {
         );
 
         expect(fake.fetchCount, 1);
-        expect(find.byType(TfIconButton), findsNWidgets(4));
+        expect(find.byType(TfIconButton), findsNWidgets(5));
       },
     );
 
@@ -369,7 +375,7 @@ void main() {
           size: size,
         );
 
-        expect(find.byType(TfIconButton), findsNWidgets(4));
+        expect(find.byType(TfIconButton), findsNWidgets(5));
         expect(tester.takeException(), isNull);
       });
     }

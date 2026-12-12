@@ -58,6 +58,7 @@ void main() {
           whatsappUrl: 'https://chat.whatsapp.com/ornek',
           youtubeUrl: 'https://youtube.com/@ornek',
           linkedinUrl: 'https://linkedin.com/company/ornek',
+          nsosyalUrl: 'https://nsosyal.com/ornek',
         );
 
         final saved = await repo.saveClubInfo(initial);
@@ -74,6 +75,7 @@ void main() {
         expect(fetched.whatsappUrl, 'https://chat.whatsapp.com/ornek');
         expect(fetched.youtubeUrl, 'https://youtube.com/@ornek');
         expect(fetched.linkedinUrl, 'https://linkedin.com/company/ornek');
+        expect(fetched.nsosyalUrl, 'https://nsosyal.com/ornek');
         expect(fetched.updatedAt, isNotNull);
 
         final cleared = fetched.copyWith(
@@ -83,6 +85,7 @@ void main() {
           clearWhatsappUrl: true,
           clearYoutubeUrl: true,
           clearLinkedinUrl: true,
+          clearNsosyalUrl: true,
         );
         expect((await repo.saveClubInfo(cleared)).isSuccess, isTrue);
 
@@ -93,6 +96,7 @@ void main() {
         expect(afterClear.whatsappUrl, isNull);
         expect(afterClear.youtubeUrl, isNull);
         expect(afterClear.linkedinUrl, isNull);
+        expect(afterClear.nsosyalUrl, isNull);
       },
     );
   });

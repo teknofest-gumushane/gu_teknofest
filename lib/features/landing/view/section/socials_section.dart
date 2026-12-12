@@ -14,8 +14,8 @@ import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Sosyal medya bölümü: kulübün Instagram, WhatsApp, YouTube ve LinkedIn
-/// hesaplarına giden yuvarlak ikon butonları.
+/// Sosyal medya bölümü: kulübün Instagram, WhatsApp, YouTube, LinkedIn ve
+/// NSosyal hesaplarına giden yuvarlak ikon butonları.
 ///
 /// [urls] verilmezse adresler `clubInfoViewModelProvider`'dan okunur. Adresi
 /// boş ya da geçersiz olan hesaplar gizlenir; hiç geçerli adres yoksa bölüm

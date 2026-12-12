@@ -13,11 +13,11 @@
   },
   {
     "id": "e02",
-    "name": "Proje Yazma Atölyesi",
-    "description": "Yarışma başvurularında istenen proje özet ve ön tasarım raporlarının nasıl hazırlanacağını örneklerle çalıştığımız uygulamalı atölye.",
-    "eventTime": "2026-10-22T11:00:00Z",
-    "location": "Gümüşhane Üniversitesi Bağlarbaşı Yerleşkesi",
-    "place": "Kütüphane Konferans Salonu",
+    "name": "DevFest Trabzon’a katılım",
+    "description": "Kulüp üyelerimiz için DevFest Trabzon’a toplu katılım organize ettik.",
+    "eventTime": "2026-11-01T11:00:00Z",
+    "location": "Trabzon",
+    "place": "",
     "images": [
       { "path": "events/e02/20261022T120000Z_00000000000000a1.jpg", "title": "Takımlar rapor taslağı üzerinde çalışıyor" },
       { "path": "events/e02/20261022T120500Z_00000000000000a2.jpg", "title": "Fikirler yapışkan notlarla planlandı" },
@@ -29,10 +29,10 @@
   },
   {
     "id": "e03",
-    "name": "Teknopark Teknik Gezisi",
-    "description": "Teknoparktaki Ar-Ge firmalarının üretim hatlarını ve laboratuvarlarını yerinde gördüğümüz, mühendislerle sohbet ettiğimiz teknik gezi.",
-    "eventTime": "2026-09-30T07:00:00Z",
-    "location": "Teknopark Yerleşkesi",
+    "name": "DOKKAF’a katılım",
+    "description": "Öğrencilerin Doğu Karadeniz Kariyer Fuarı’na katılımı için ulaşım organize ettik.",
+    "eventTime": "2026-04-21T07:00:00Z",
+    "location": "Karadeniz Teknik Üniversitesi, Trabzon",
     "place": "",
     "images": [
       { "path": "events/e03/20260930T080000Z_00000000000000a4.jpg", "title": "Üretim hattındaki endüstriyel robot kol" },
@@ -45,10 +45,10 @@
   },
   {
     "id": "e04",
-    "name": "TEKNOFEST Yarışma Bilgilendirme Sunumu",
-    "description": "Bu yılın yarışma kategorilerini, başvuru takvimini ve takım kurma sürecini anlattığımız çevrim içi sunum. Kayıt bağlantısı kulüp duyurularında paylaşıldı.",
-    "eventTime": "2026-09-12T17:00:00Z",
-    "location": "Çevrim içi",
+    "name": "NSosyal tanıtım standı",
+    "description": "10–12 Mart tarihlerinde kampüste NSosyal tanıtım standı çalışması yürüttük.",
+    "eventTime": "2026-03-10T17:00:00Z",
+    "location": "Gümüşhane Üniversitesi",
     "place": "",
     "images": [
       { "path": "events/e04/20260912T180000Z_00000000000000a7.jpg", "title": "Yarışma kategorilerinin anlatımı" },

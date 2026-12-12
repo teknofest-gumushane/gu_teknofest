@@ -25,6 +25,7 @@ final class ClubInfoModel extends Equatable {
     this.whatsappUrl,
     this.youtubeUrl,
     this.linkedinUrl,
+    this.nsosyalUrl,
   });
 
   /// Firestore belge verisinden üretir.
@@ -76,6 +77,10 @@ final class ClubInfoModel extends Equatable {
   @JsonKey(name: FirestoreFields.linkedinUrl)
   final String? linkedinUrl;
 
+  /// Kulübün NSosyal hesap adresi; tanımlı değilse `null`.
+  @JsonKey(name: FirestoreFields.nsosyalUrl)
+  final String? nsosyalUrl;
+
   /// Firestore'a yazılacak harita.
   Map<String, Object?> toJson() => _$ClubInfoModelToJson(this);
 
@@ -99,6 +104,8 @@ final class ClubInfoModel extends Equatable {
     bool clearYoutubeUrl = false,
     String? linkedinUrl,
     bool clearLinkedinUrl = false,
+    String? nsosyalUrl,
+    bool clearNsosyalUrl = false,
   }) => ClubInfoModel(
     logoPath: clearLogoPath ? null : (logoPath ?? this.logoPath),
     memberCount: memberCount ?? this.memberCount,
@@ -115,6 +122,7 @@ final class ClubInfoModel extends Equatable {
     whatsappUrl: clearWhatsappUrl ? null : (whatsappUrl ?? this.whatsappUrl),
     youtubeUrl: clearYoutubeUrl ? null : (youtubeUrl ?? this.youtubeUrl),
     linkedinUrl: clearLinkedinUrl ? null : (linkedinUrl ?? this.linkedinUrl),
+    nsosyalUrl: clearNsosyalUrl ? null : (nsosyalUrl ?? this.nsosyalUrl),
   );
 
   @override
@@ -130,5 +138,6 @@ final class ClubInfoModel extends Equatable {
     whatsappUrl,
     youtubeUrl,
     linkedinUrl,
+    nsosyalUrl,
   ];
 }

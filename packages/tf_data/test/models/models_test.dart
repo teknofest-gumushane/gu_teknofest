@@ -22,6 +22,7 @@ void main() {
       expect(model.whatsappUrl, isNull);
       expect(model.youtubeUrl, isNull);
       expect(model.linkedinUrl, isNull);
+      expect(model.nsosyalUrl, isNull);
     });
 
     test('iletişim ve sosyal medya alanları fromJson / toJson gidiş-dönüş '
@@ -36,6 +37,7 @@ void main() {
         FirestoreFields.whatsappUrl: 'https://wa.me/905550000000',
         FirestoreFields.youtubeUrl: 'https://youtube.com/@ornek',
         FirestoreFields.linkedinUrl: 'https://linkedin.com/company/ornek',
+        FirestoreFields.nsosyalUrl: 'https://nsosyal.com/ornek',
       };
 
       final model = ClubInfoModel.fromJson(json);
@@ -46,6 +48,7 @@ void main() {
       expect(model.whatsappUrl, 'https://wa.me/905550000000');
       expect(model.youtubeUrl, 'https://youtube.com/@ornek');
       expect(model.linkedinUrl, 'https://linkedin.com/company/ornek');
+      expect(model.nsosyalUrl, 'https://nsosyal.com/ornek');
       expect(ClubInfoModel.fromJson(encoded), model);
     });
 
@@ -58,6 +61,7 @@ void main() {
         whatsappUrl: 'https://wa.me/905550000000',
         youtubeUrl: 'https://youtube.com/@ornek',
         linkedinUrl: 'https://linkedin.com/company/ornek',
+        nsosyalUrl: 'https://nsosyal.com/ornek',
       );
 
       expect(base.copyWith(clearLogoPath: true).logoPath, isNull);
@@ -67,12 +71,14 @@ void main() {
       expect(base.copyWith(clearWhatsappUrl: true).whatsappUrl, isNull);
       expect(base.copyWith(clearYoutubeUrl: true).youtubeUrl, isNull);
       expect(base.copyWith(clearLinkedinUrl: true).linkedinUrl, isNull);
+      expect(base.copyWith(clearNsosyalUrl: true).nsosyalUrl, isNull);
 
       expect(base, isNot(base.copyWith(contactEmail: 'baska@example.com')));
       expect(base, isNot(base.copyWith(clearInstagramUrl: true)));
       expect(base, isNot(base.copyWith(clearWhatsappUrl: true)));
       expect(base, isNot(base.copyWith(clearYoutubeUrl: true)));
       expect(base, isNot(base.copyWith(clearLinkedinUrl: true)));
+      expect(base, isNot(base.copyWith(clearNsosyalUrl: true)));
     });
 
     test(
@@ -88,6 +94,7 @@ void main() {
         expect(model.whatsappUrl, isNotEmpty);
         expect(model.youtubeUrl, isNotEmpty);
         expect(model.linkedinUrl, isNotEmpty);
+        expect(model.nsosyalUrl, isNotEmpty);
       },
     );
   });

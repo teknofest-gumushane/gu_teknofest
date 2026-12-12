@@ -13,6 +13,7 @@ void main() {
         SocialAccount.whatsapp,
         SocialAccount.youtube,
         SocialAccount.linkedin,
+        SocialAccount.nsosyal,
       ]);
     });
 
@@ -23,6 +24,7 @@ void main() {
         whatsappUrl: 'https://example.com/whatsapp',
         youtubeUrl: 'https://example.com/youtube',
         linkedinUrl: 'https://example.com/linkedin',
+        nsosyalUrl: 'https://example.com/nsosyal',
       );
 
       expect(SocialAccount.instagram.icon, TfIcons.instagram);
@@ -40,6 +42,10 @@ void main() {
       expect(SocialAccount.linkedin.icon, TfIcons.linkedin);
       expect(SocialAccount.linkedin.urlIn(info), info.linkedinUrl);
       expect(SocialAccount.linkedin.label(l10n), l10n.socialsOpenLinkedin);
+
+      expect(SocialAccount.nsosyal.icon, TfIcons.nsosyal);
+      expect(SocialAccount.nsosyal.urlIn(info), info.nsosyalUrl);
+      expect(SocialAccount.nsosyal.label(l10n), l10n.socialsOpenNsosyal);
     });
 
     test('urlIn kulüp bilgisinde alan null ise null döner', () {

@@ -75,6 +75,7 @@ abstract final class TfIcons {
   static const TfIconData whatsapp = TfSvgIconData('assets/icons/whatsapp.svg');
   static const TfIconData youtube = TfSvgIconData('assets/icons/youtube.svg');
   static const TfIconData linkedin = TfSvgIconData('assets/icons/linkedin.svg');
+  static const TfIconData nsosyal = TfSvgIconData('assets/icons/nsosyal.svg');
   static const TfIconData email = TfMaterialIconData(
     Icons.mail_outline_rounded,
   );

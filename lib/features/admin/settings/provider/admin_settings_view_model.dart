@@ -51,6 +51,7 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
     required String whatsappUrl,
     required String youtubeUrl,
     required String linkedinUrl,
+    required String nsosyalUrl,
   }) async {
     if (state.isSaving) return;
 
@@ -99,6 +100,10 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
         linkedinUrl,
         allowedHosts: AdminSettingsField.linkedinUrl.allowedHosts,
       ),
+      AdminSettingsField.nsosyalUrl: () => webUrlError(
+        nsosyalUrl,
+        allowedHosts: AdminSettingsField.nsosyalUrl.allowedHosts,
+      ),
     });
 
     if (errors.isNotEmpty) {
@@ -121,6 +126,7 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
     final nextWhatsapp = _optionalTrimmed(whatsappUrl);
     final nextYoutube = _optionalTrimmed(youtubeUrl);
     final nextLinkedin = _optionalTrimmed(linkedinUrl);
+    final nextNsosyal = _optionalTrimmed(nsosyalUrl);
 
     final nextInfo = base.copyWith(
       memberCount: parseInt(memberCount),
@@ -137,6 +143,8 @@ final class AdminSettingsViewModel extends _$AdminSettingsViewModel
       clearYoutubeUrl: nextYoutube == null,
       linkedinUrl: nextLinkedin,
       clearLinkedinUrl: nextLinkedin == null,
+      nsosyalUrl: nextNsosyal,
+      clearNsosyalUrl: nextNsosyal == null,
       logoPath: state.logoPath,
       clearLogoPath: state.logoPath == null,
     );

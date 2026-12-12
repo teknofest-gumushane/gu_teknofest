@@ -24,7 +24,7 @@ Site üç parçadan oluşuyor:
 | Etkinlikler | Solda yaklaşanlar (boş durum mesajıyla), sağda kendi içinde kaydırılan geçmiş listesi (tarih, ad, saat · konum - mekan, açıklama) | API |
 | Galeri | 3 sütunlu görsel ızgarası, üzerine gelince başlık | API |
 | Ekibimiz | Üye kartları (foto, ad, ünvan, açıklama), "Ekibe Katıl" butonu, e-posta linki | API |
-| Sosyal medya | 4 ikon buton: Instagram, WhatsApp, YouTube, LinkedIn (yeni sekmede açılır) | Sabit |
+| Sosyal medya | 5 ikon buton: Instagram, WhatsApp, YouTube, LinkedIn, NSosyal (yeni sekmede açılır) | Sabit |
 | Alt bilgi | Üniversite ve kulüp logoları, kampüs görseli, adres, e-posta, telif satırı, bilgilendirme notu | Sabit |
 
 Izgara sütunları: 640px altı 1, 640px+ 2, 1024px+ 3.

@@ -749,6 +749,7 @@ describe('clubInfo kuralları', () => {
             whatsappUrl: 'https://chat.whatsapp.com/ornek',
             youtubeUrl: 'https://youtube.com/@ornek',
             linkedinUrl: makeHttpsUrlOfLength(LIMITS.shortTextMax),
+            nsosyalUrl: 'https://nsosyal.com/ornek',
           }),
         ),
       );
@@ -776,6 +777,12 @@ describe('clubInfo kuralları', () => {
           validClubInfoPayload({
             linkedinUrl: makeHttpsUrlOfLength(LIMITS.shortTextMax + 1),
           }),
+        ),
+      );
+      await assertFails(
+        setDoc(
+          doc(db, 'clubInfo', 'main'),
+          validClubInfoPayload({ nsosyalUrl: 'http://nsosyal.com/ornek' }),
         ),
       );
     });

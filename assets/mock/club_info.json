@@ -1,12 +1,13 @@
 {
-  "memberCount": 48,
+  "memberCount": 181,
   "activeMemberCount": 21,
   "projectCount": 3,
   "isApplicationOpen": true,
-  "updatedAt": "2026-11-01T09:00:00Z",
-  "contactEmail": "iletisim@example.com",
-  "instagramUrl": "https://example.com/instagram",
+  "updatedAt": "2026-12-10T09:00:00Z",
+  "contactEmail": "gsu@teknofestkulubu.org",
+  "instagramUrl": "https://www.instagram.com/teknofest.gsu/",
   "whatsappUrl": "https://example.com/whatsapp",
   "youtubeUrl": "https://example.com/youtube",
-  "linkedinUrl": "https://example.com/linkedin"
+  "linkedinUrl": "https://example.com/linkedin",
+  "nsosyalUrl": "https://example.com/nsosyal"
 }

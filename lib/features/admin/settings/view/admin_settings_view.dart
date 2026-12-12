@@ -198,6 +198,13 @@ class _AdminSettingsViewState extends ConsumerState<AdminSettingsView>
             label: l10n.adminSettingsLinkedinUrl,
             hint: l10n.adminSettingsUrlHint,
             keyboardType: TextInputType.url,
+          ),
+          TfGap.h16,
+          buildField(
+            AdminSettingsField.nsosyalUrl,
+            label: l10n.adminSettingsNsosyalUrl,
+            hint: l10n.adminSettingsUrlHint,
+            keyboardType: TextInputType.url,
             textInputAction: TextInputAction.done,
           ),
         ],
