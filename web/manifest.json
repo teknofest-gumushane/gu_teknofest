@@ -1,11 +1,11 @@
 {
-    "name": "Gümüşhane Üniversitesi Teknofest Kulübü",
-    "short_name": "GÜ Teknofest",
+    "name": "Gümüşhane Üniversitesi TEKNOFEST Kulübü",
+    "short_name": "GÜ TEKNOFEST",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#F8F9FA",
     "theme_color": "#682D8B",
-    "description": "Gümüşhane Üniversitesi Teknofest Kulübü: projeler, etkinlikler ve ekip.",
+    "description": "Gümüşhane Üniversitesi TEKNOFEST Kulübü: projeler, etkinlikler ve ekip.",
     "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
