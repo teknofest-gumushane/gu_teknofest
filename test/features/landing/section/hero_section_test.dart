@@ -12,10 +12,12 @@ import 'package:gu_teknofest/product/extension/string_x.dart';
 import 'package:gu_teknofest/product/theme/tf_breakpoints.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
-import 'package:gu_teknofest/product/widget/tf_card.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_horizon_glow.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
+import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
@@ -63,28 +65,26 @@ void main() {
       expect(find.text(l10n.heroEyebrow.trUpper()), findsOneWidget);
       expect(find.text(l10n.heroTitle), findsOneWidget);
       expect(find.text(l10n.heroSubtitle), findsOneWidget);
-      expect(find.text(l10n.heroStatsBadge), findsOneWidget);
+      expect(find.text(l10n.heroStatsBadge.trUpper()), findsOneWidget);
 
-      expect(find.text(l10n.heroStatMembers), findsOneWidget);
+      expect(find.text(l10n.heroStatMembers.trUpper()), findsOneWidget);
       expect(find.text('48'), findsOneWidget);
-      expect(find.text(l10n.heroStatActiveMembers), findsOneWidget);
+      expect(find.text(l10n.heroStatActiveMembers.trUpper()), findsOneWidget);
       expect(find.text('21'), findsOneWidget);
-      expect(find.text(l10n.heroStatProjects), findsOneWidget);
+      expect(find.text(l10n.heroStatProjects.trUpper()), findsOneWidget);
       expect(find.text('3'), findsOneWidget);
-      expect(find.text(l10n.heroStatApplications), findsOneWidget);
+      expect(find.text(l10n.heroStatApplications.trUpper()), findsOneWidget);
       expect(find.text(l10n.heroApplicationsOpen), findsOneWidget);
 
       expect(find.byType(TfComingSoon), findsNothing);
-      final card = tester.widget<TfCard>(
-        find.descendant(
-          of: find.byType(HeroStatsCard),
-          matching: find.byType(TfCard),
-        ),
-      );
-      expect(card.glass, isTrue);
+      // Cam kart kalktı: istatistikler tam genişlikte, tek satırda.
       expect(
         tester.getSize(find.byType(HeroStatsCard)).width,
-        lessThanOrEqualTo(TfSizes.heroStatsMaxWidth),
+        greaterThan(TfSizes.proseMaxWidth),
+      );
+      expect(
+        find.byKey(const ValueKey('hero-stat-live-dot')),
+        findsOneWidget,
       );
     });
 
@@ -102,6 +102,7 @@ void main() {
 
       expect(find.text(l10n.heroApplicationsClosed), findsOneWidget);
       expect(find.text(l10n.heroApplicationsOpen), findsNothing);
+      expect(find.byKey(const ValueKey('hero-stat-live-dot')), findsNothing);
     });
 
     testWidgets('proje sayısı sıfır olduğunda 0 gösterilir', (tester) async {
@@ -116,7 +117,7 @@ void main() {
       );
       await tester.pumpApp(buildHero());
 
-      expect(find.text(l10n.heroStatProjects), findsOneWidget);
+      expect(find.text(l10n.heroStatProjects.trUpper()), findsOneWidget);
       expect(find.text('0'), findsOneWidget);
     });
 
@@ -218,8 +219,11 @@ void main() {
       );
       expect(primaryButton.variant, TfButtonVariant.primary);
       expect(primaryButton.onBrand, isTrue);
-      expect(secondaryButton.variant, TfButtonVariant.secondary);
-      expect(secondaryButton.onBrand, isTrue);
+      expect(primaryButton.size, TfButtonSize.large);
+      expect(primaryButton.glow, isTrue);
+      expect(primaryButton.trailingIcon, isNotNull);
+      expect(secondaryButton.variant, TfButtonVariant.ghost);
+      expect(secondaryButton.size, TfButtonSize.large);
 
       await tester.tap(find.text(l10n.navJoin));
       await tester.pump();
@@ -344,12 +348,18 @@ void main() {
           expect(secondaryRect.top, greaterThanOrEqualTo(primaryRect.bottom));
           expect(primaryRect.width, secondaryRect.width);
 
-          final members = tester.getTopLeft(find.text(l10n.heroStatMembers));
-          final active = tester.getTopLeft(
-            find.text(l10n.heroStatActiveMembers),
+          final members = tester.getTopLeft(
+            find.text(l10n.heroStatMembers.trUpper()),
           );
-          final projects = tester.getTopLeft(find.text(l10n.heroStatProjects));
-          final apps = tester.getTopLeft(find.text(l10n.heroStatApplications));
+          final active = tester.getTopLeft(
+            find.text(l10n.heroStatActiveMembers.trUpper()),
+          );
+          final projects = tester.getTopLeft(
+            find.text(l10n.heroStatProjects.trUpper()),
+          );
+          final apps = tester.getTopLeft(
+            find.text(l10n.heroStatApplications.trUpper()),
+          );
 
           expect(members.dy, active.dy);
           expect(active.dx, greaterThan(members.dx));
@@ -384,12 +394,18 @@ void main() {
           expect(primaryRect.top, secondaryRect.top);
           expect(secondaryRect.left, greaterThan(primaryRect.right));
 
-          final members = tester.getTopLeft(find.text(l10n.heroStatMembers));
-          final active = tester.getTopLeft(
-            find.text(l10n.heroStatActiveMembers),
+          final members = tester.getTopLeft(
+            find.text(l10n.heroStatMembers.trUpper()),
           );
-          final projects = tester.getTopLeft(find.text(l10n.heroStatProjects));
-          final apps = tester.getTopLeft(find.text(l10n.heroStatApplications));
+          final active = tester.getTopLeft(
+            find.text(l10n.heroStatActiveMembers.trUpper()),
+          );
+          final projects = tester.getTopLeft(
+            find.text(l10n.heroStatProjects.trUpper()),
+          );
+          final apps = tester.getTopLeft(
+            find.text(l10n.heroStatApplications.trUpper()),
+          );
 
           expect(members.dy, active.dy);
           expect(active.dy, projects.dy);
@@ -401,5 +417,107 @@ void main() {
         },
       );
     }
+  });
+
+  group('HeroSection · uzay görünümü', () {
+    testWidgets('yıldızlar, ufuk ışıması ve büyük yay çizilir', (tester) async {
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(buildHero(), size: TfTestSizes.wide);
+
+      final hero = find.byType(HeroSection);
+      expect(
+        find.descendant(of: hero, matching: find.byType(TfStarField)),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: hero, matching: find.byType(TfHorizonGlow)),
+        findsOneWidget,
+      );
+      // Yay halkası + yörünge kompozisyonu.
+      expect(
+        find.descendant(of: hero, matching: find.byType(TfOrbitRings)),
+        findsNWidgets(2),
+      );
+    });
+
+    for (final size in [TfTestSizes.desktop, TfTestSizes.wide]) {
+      testWidgets('$size: logo yörüngesi sağda görünür', (tester) async {
+        await registerFake(const FirebaseSuccess(sampleInfo));
+        await tester.pumpApp(buildHero(), size: size);
+
+        final orbit = find.byKey(const ValueKey('hero-orbit'));
+        expect(orbit, findsOneWidget);
+        final orbitRect = tester.getRect(orbit);
+        expect(orbitRect.width, lessThanOrEqualTo(TfSizes.heroOrbitMaxSize));
+        expect(orbitRect.width, orbitRect.height);
+        expect(
+          orbitRect.left,
+          greaterThan(tester.getTopRight(find.text(l10n.heroTitle)).dx),
+        );
+      });
+    }
+
+    for (final size in [TfTestSizes.mobile, TfTestSizes.tablet]) {
+      testWidgets('$size: logo yörüngesi gizlenir', (tester) async {
+        await registerFake(const FirebaseSuccess(sampleInfo));
+        await tester.pumpApp(buildHero(), size: size);
+
+        expect(find.byKey(const ValueKey('hero-orbit')), findsNothing);
+      });
+    }
+
+    testWidgets('en az ekran yüksekliği eksi üst bar payı kadar uzundur', (
+      tester,
+    ) async {
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(buildHero(), size: TfTestSizes.wide);
+
+      expect(
+        tester.getSize(find.byType(HeroSection)).height,
+        greaterThanOrEqualTo(
+          TfTestSizes.wide.height - TfSizes.heroHeaderAllowance,
+        ),
+      );
+    });
+
+    testWidgets('başlık ekran okuyucuya başlık olarak bildirilir', (
+      tester,
+    ) async {
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpApp(buildHero());
+
+        expect(
+          tester.getSemantics(find.text(l10n.heroTitle)),
+          matchesSemantics(label: l10n.heroTitle, isHeader: true),
+        );
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('hareket azaltılmışsa içerik baştan görünür', (tester) async {
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: buildHero(),
+          ),
+        ),
+        settle: false,
+      );
+      await tester.pump();
+
+      final opacities = tester.widgetList<FadeTransition>(
+        find.descendant(
+          of: find.byType(HeroSection),
+          matching: find.byType(FadeTransition),
+        ),
+      );
+      expect(opacities, isNotEmpty);
+      expect(opacities.every((fade) => fade.opacity.value == 1), isTrue);
+    });
   });
 }

@@ -1,14 +1,18 @@
-import 'dart:math' as math;
-
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
+import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_footer.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/extension/build_context_x.dart';
+import 'package:gu_teknofest/product/extension/string_x.dart';
 import 'package:gu_teknofest/product/icon/tf_icon.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_external_link.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +26,24 @@ import '../../../helpers/tf_test_sizes.dart';
 const _sampleAddress = 'Örnek adres, Gümüşhane';
 const _sampleEmail = 'ornek@example.com';
 const _sampleNote = 'Örnek bilgilendirme notu.';
+
+void _ignoreSection(LandingSectionId _) {}
+
+Widget _fullFooter({
+  ValueChanged<LandingSectionId> onSectionSelected = _ignoreSection,
+  VoidCallback? onBackToTop,
+}) => Scaffold(
+  body: SingleChildScrollView(
+    child: LandingFooter(
+      year: 2026,
+      address: _sampleAddress,
+      contactEmail: _sampleEmail,
+      note: _sampleNote,
+      onSectionSelected: onSectionSelected,
+      onBackToTop: onBackToTop,
+    ),
+  ),
+);
 
 void main() {
   late AppLocalizations l10n;
@@ -63,7 +85,7 @@ void main() {
 
           expect(find.byType(TfLogo), findsOneWidget);
           expect(
-            find.text('${l10n.brandUniversity} ${l10n.brandName}'),
+            find.text(l10n.footerBrandFull),
             findsOneWidget,
           );
           expect(find.text(l10n.footerAddress), findsOneWidget);
@@ -185,12 +207,17 @@ void main() {
 
         expect(find.byType(TfLogo), findsOneWidget);
         expect(
-          find.text('${l10n.brandUniversity} ${l10n.brandName}'),
+          find.text(l10n.footerBrandFull),
           findsOneWidget,
         );
         expect(find.text(l10n.footerCopyright('2026')), findsOneWidget);
         expect(find.byType(TfExternalLink), findsNothing);
-        expect(find.byType(TfIcon), findsNothing);
+        // Yalnızca "Sayfanın başına git" okunun ikonu vardır.
+        final icon = tester.widget<TfIcon>(find.byType(TfIcon));
+        expect(icon.icon, TfIcons.arrowForward);
+        expect(find.text(l10n.navHome), findsOneWidget);
+        // Menü sütunu yalnız onSectionSelected verilince çizilir.
+        expect(find.text(l10n.navMenuTitle.trUpper()), findsNothing);
         // Yalnızca TfLogo içindeki görsel vardır; ek görsel çizilmez.
         expect(find.byType(Image), findsOneWidget);
       },
@@ -239,8 +266,10 @@ void main() {
       );
 
       expect(find.text(_sampleAddress), findsOneWidget);
-      final icon = tester.widget<TfIcon>(find.byType(TfIcon));
-      expect(icon.icon, TfIcons.location);
+      final icons = tester
+          .widgetList<TfIcon>(find.byType(TfIcon))
+          .map((icon) => icon.icon);
+      expect(icons, containsAll([TfIcons.location, TfIcons.arrowForward]));
       expect(find.byType(TfExternalLink), findsNothing);
       // Görsel bloğu çizilmez (yalnızca TfLogo'nun görseli).
       expect(find.byType(Image), findsOneWidget);
@@ -322,97 +351,98 @@ void main() {
     );
 
     for (final size in const [TfTestSizes.desktop, TfTestSizes.wide]) {
-      testWidgets('hepsi doluyken masaüstünde üç blok yan yana — $size', (
+      testWidgets('hepsi doluyken masaüstünde dört sütun yan yana — $size', (
         tester,
       ) async {
         final semantics = tester.ensureSemantics();
         try {
-          await tester.pumpApp(
-            const Scaffold(
-              body: SingleChildScrollView(
-                child: LandingFooter(
-                  year: 2026,
-                  address: _sampleAddress,
-                  contactEmail: _sampleEmail,
-                  note: _sampleNote,
-                ),
-              ),
-            ),
-            size: size,
+          await tester.pumpApp(_fullFooter(), size: size);
+
+          final identity = tester.getTopLeft(find.byType(TfLogo));
+          final menu = tester.getTopLeft(
+            find.text(l10n.navMenuTitle.trUpper()),
+          );
+          final contact = tester.getTopLeft(find.text(_sampleAddress));
+          final media = tester.getTopLeft(
+            find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
           );
 
-          final brandText = '${l10n.brandUniversity} ${l10n.brandName}';
-          final identityTop = math.min(
-            tester.getTopLeft(find.byType(TfLogo)).dy,
-            tester.getTopLeft(find.text(brandText)).dy,
-          );
-          final contactTop = tester.getTopLeft(find.text(_sampleAddress)).dy;
-          final mediaTop = tester
-              .getTopLeft(
-                find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
-              )
-              .dy;
-
-          expect(contactTop, identityTop);
-          expect(mediaTop, identityTop);
-
-          // Soldan sağa sıralıdırlar.
-          expect(
-            tester.getTopLeft(find.text(_sampleAddress)).dx,
-            greaterThan(tester.getTopLeft(find.byType(TfLogo)).dx),
-          );
-          expect(
-            tester
-                .getTopLeft(
-                  find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
-                )
-                .dx,
-            greaterThan(tester.getTopLeft(find.text(_sampleAddress)).dx),
-          );
+          // Sütunlar soldan sağa sıralı ve aynı satırda başlar.
+          expect(menu.dx, greaterThan(identity.dx));
+          expect(contact.dx, greaterThan(menu.dx));
+          expect(media.dx, greaterThan(contact.dx));
+          for (final top in [menu.dy, contact.dy, media.dy]) {
+            expect((top - identity.dy).abs(), lessThan(TfSizes.footerPlate));
+          }
         } finally {
           semantics.dispose();
         }
       });
     }
 
-    for (final size in const [TfTestSizes.mobile, TfTestSizes.tablet]) {
-      testWidgets('hepsi doluyken dar ekranda üç blok alt alta — $size', (
-        tester,
-      ) async {
-        final semantics = tester.ensureSemantics();
-        try {
-          await tester.pumpApp(
-            const Scaffold(
-              body: SingleChildScrollView(
-                child: LandingFooter(
-                  year: 2026,
-                  address: _sampleAddress,
-                  contactEmail: _sampleEmail,
-                  note: _sampleNote,
-                ),
-              ),
-            ),
-            size: size,
-          );
+    testWidgets('tablette iki sütun: kimlik + menü, iletişim + görseller', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpApp(_fullFooter(), size: TfTestSizes.tablet);
 
-          final identityBottom = tester.getBottomLeft(find.byType(TfLogo)).dy;
-          final contactTop = tester.getTopLeft(find.text(_sampleAddress)).dy;
-          final contactBottom = tester
-              .getBottomLeft(find.byType(TfExternalLink))
-              .dy;
-          final mediaTop = tester
-              .getTopLeft(
-                find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
-              )
-              .dy;
+        final identity = tester.getTopLeft(find.byType(TfLogo));
+        final menu = tester.getTopLeft(find.text(l10n.navMenuTitle.trUpper()));
+        final contact = tester.getTopLeft(find.text(_sampleAddress));
+        final media = tester.getTopLeft(
+          find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
+        );
 
-          expect(contactTop, greaterThanOrEqualTo(identityBottom));
-          expect(mediaTop, greaterThanOrEqualTo(contactBottom));
-        } finally {
-          semantics.dispose();
-        }
-      });
-    }
+        final menuColumn = tester.getTopLeft(
+          find.byKey(const ValueKey('landing-footer-heading-bar')),
+        );
+        final contactColumn = tester.getTopLeft(
+          find.byWidgetPredicate(
+            (widget) => widget is TfIcon && widget.icon == TfIcons.location,
+          ),
+        );
+
+        // İlk satır: kimlik solda, menü sağda.
+        expect(menuColumn.dx, greaterThan(identity.dx));
+        expect(menu.dy, lessThan(identity.dy + TfSizes.footerPlate));
+        // İkinci satır: iletişim kimliğin, görseller menünün altında.
+        expect(contactColumn.dx, closeTo(identity.dx, 1));
+        expect(contact.dy, greaterThan(identity.dy + TfSizes.footerPlate));
+        expect(media.dx, closeTo(menuColumn.dx, 1));
+        expect(media.dy, closeTo(contactColumn.dy, TfSizes.iconSm));
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('telefonda sütunlar alt alta', (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpApp(_fullFooter(), size: TfTestSizes.mobile);
+
+        final identityBottom = tester.getBottomLeft(find.byType(TfLogo)).dy;
+        final menuTop = tester
+            .getTopLeft(find.text(l10n.navMenuTitle.trUpper()))
+            .dy;
+        final menuBottom = tester.getBottomLeft(find.text(l10n.navSocials)).dy;
+        final contactTop = tester.getTopLeft(find.text(_sampleAddress)).dy;
+        final contactBottom = tester
+            .getBottomLeft(find.byType(TfExternalLink))
+            .dy;
+        final mediaTop = tester
+            .getTopLeft(
+              find.bySemanticsLabel(l10n.footerUniversityLogoSemantics),
+            )
+            .dy;
+
+        expect(menuTop, greaterThan(identityBottom));
+        expect(contactTop, greaterThan(menuBottom));
+        expect(mediaTop, greaterThanOrEqualTo(contactBottom));
+      } finally {
+        semantics.dispose();
+      }
+    });
 
     for (final size in TfTestSizes.all) {
       testWidgets('uzun adres ve notla taşma yok — $size', (tester) async {
@@ -432,6 +462,7 @@ void main() {
                 address: longAddress,
                 contactEmail: 'uzun.iletisim.adresi@example.com',
                 note: longNote,
+                onSectionSelected: _ignoreSection,
               ),
             ),
           ),
@@ -440,6 +471,232 @@ void main() {
 
         expect(find.text(longAddress), findsOneWidget);
         expect(find.text(longNote), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('LandingFooter · uzay görünümü', () {
+    testWidgets('üstte ışık çizgisi ve brandDark zemin', (tester) async {
+      await tester.pumpApp(_fullFooter());
+
+      final line = find.byKey(const ValueKey('landing-footer-light-line'));
+      expect(line, findsOneWidget);
+      expect(tester.getSize(line).height, TfSizes.accentBarThickness);
+      expect(
+        tester.getTopLeft(line).dy,
+        tester.getTopLeft(find.byType(LandingFooter)).dy,
+      );
+      final box = tester.widget<DecoratedBox>(
+        find
+            .descendant(
+              of: find.byType(LandingFooter),
+              matching: find.byType(DecoratedBox),
+            )
+            .first,
+      );
+      final context = tester.element(find.byType(LandingFooter));
+      expect(
+        (box.decoration as BoxDecoration).color,
+        context.tf.colors.brandDark,
+      );
+    });
+
+    testWidgets('menü başlığı kırmızı çizgiyle ve altı link sırayla görünür', (
+      tester,
+    ) async {
+      await tester.pumpApp(_fullFooter());
+
+      expect(find.text(l10n.navMenuTitle.trUpper()), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('landing-footer-heading-bar')),
+        findsOneWidget,
+      );
+      double? previous;
+      for (final id in LandingSectionId.menu) {
+        final link = find.byKey(ValueKey('landing-footer-link-${id.name}'));
+        expect(link, findsOneWidget);
+        expect(
+          find.descendant(of: link, matching: find.text(id.label(l10n))),
+          findsOneWidget,
+        );
+        final top = tester.getTopLeft(link).dy;
+        if (previous != null) expect(top, greaterThan(previous));
+        previous = top;
+      }
+    });
+
+    testWidgets('menü linkine basınca ilgili bölüm bildirilir', (tester) async {
+      final selected = <LandingSectionId>[];
+      await tester.pumpApp(_fullFooter(onSectionSelected: selected.add));
+
+      await tester.tap(find.text(l10n.navGallery));
+      await tester.tap(find.text(l10n.navSocials));
+      await tester.pump();
+
+      expect(selected, [LandingSectionId.gallery, LandingSectionId.socials]);
+    });
+
+    testWidgets('menü linki klavyeyle odaklanır, çerçeve alır, Enter çalışır', (
+      tester,
+    ) async {
+      final selected = <LandingSectionId>[];
+      await tester.pumpApp(_fullFooter(onSectionSelected: selected.add));
+      final focusRing = find.byKey(
+        const ValueKey('landing-footer-link-focus'),
+      );
+      expect(focusRing, findsNothing);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(focusRing, findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('landing-footer-link-about')),
+          matching: focusRing,
+        ),
+        findsOneWidget,
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(selected, [LandingSectionId.about, LandingSectionId.about]);
+    });
+
+    testWidgets('menü linki üzerine gelince beyazlaşır', (tester) async {
+      await tester.pumpApp(_fullFooter());
+      final context = tester.element(find.byType(LandingFooter));
+      final colors = context.tf.colors;
+
+      Color? colorOf(String label) => tester
+          .widget<AnimatedDefaultTextStyle>(
+            find
+                .ancestor(
+                  of: find.text(label),
+                  matching: find.byType(AnimatedDefaultTextStyle),
+                )
+                .first,
+          )
+          .style
+          .color;
+
+      expect(colorOf(l10n.navAbout), colors.onBrandMuted);
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(gesture.removePointer);
+      await gesture.addPointer(location: Offset.zero);
+      await gesture.moveTo(tester.getCenter(find.text(l10n.navAbout)));
+      await tester.pumpAndSettle();
+
+      expect(colorOf(l10n.navAbout), colors.onBrand);
+    });
+
+    testWidgets('ekran okuyucu menü linklerini etiketli buton, menü '
+        'başlığını başlık olarak duyurur', (tester) async {
+      final semantics = tester.ensureSemantics();
+      try {
+        await tester.pumpApp(_fullFooter());
+
+        expect(
+          tester.getSemantics(
+            find.byKey(const ValueKey('landing-footer-link-team')),
+          ),
+          matchesSemantics(
+            label: l10n.navTeam,
+            isButton: true,
+            hasTapAction: true,
+            isFocusable: true,
+            hasFocusAction: true,
+          ),
+        );
+        expect(
+          tester.getSemantics(find.text(l10n.navMenuTitle.trUpper())),
+          matchesSemantics(label: l10n.navMenuTitle.trUpper(), isHeader: true),
+        );
+      } finally {
+        semantics.dispose();
+      }
+    });
+
+    testWidgets('"Sayfanın başına git" onBackToTop çağırır', (tester) async {
+      var calls = 0;
+      await tester.pumpApp(_fullFooter(onBackToTop: () => calls++));
+
+      final link = find.byKey(const ValueKey('landing-footer-back-to-top'));
+      expect(
+        tester.getSize(link).height,
+        greaterThanOrEqualTo(TfSizes.tapTarget),
+      );
+      await tester.tap(find.text(l10n.navHome));
+      await tester.pump();
+
+      expect(calls, 1);
+    });
+
+    testWidgets(
+      '"Sayfanın başına git" geri çağrı yokken kaydırma alanını başa alır',
+      (tester) async {
+        final controller = ScrollController();
+        addTearDown(controller.dispose);
+        await tester.pumpApp(
+          Scaffold(
+            body: SingleChildScrollView(
+              controller: controller,
+              child: const Column(
+                children: [
+                  SizedBox(height: TfSizes.drawerWidth * 4),
+                  LandingFooter(year: 2026),
+                ],
+              ),
+            ),
+          ),
+        );
+        controller.jumpTo(controller.position.maxScrollExtent);
+        await tester.pumpAndSettle();
+        expect(controller.offset, greaterThan(0));
+
+        await tester.tap(find.text(l10n.navHome));
+        await tester.pumpAndSettle();
+
+        expect(controller.offset, 0);
+      },
+    );
+
+    testWidgets('"Sayfanın başına git" üzerine gelince altı çizilir', (
+      tester,
+    ) async {
+      await tester.pumpApp(_fullFooter());
+      final context = tester.element(find.byType(LandingFooter));
+
+      TextStyle styleOf() => tester
+          .widget<AnimatedDefaultTextStyle>(
+            find
+                .ancestor(
+                  of: find.text(l10n.navHome),
+                  matching: find.byType(AnimatedDefaultTextStyle),
+                )
+                .first,
+          )
+          .style;
+
+      expect(styleOf().decoration, TextDecoration.none);
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(gesture.removePointer);
+      await gesture.addPointer(location: Offset.zero);
+      await gesture.moveTo(tester.getCenter(find.text(l10n.navHome)));
+      await tester.pumpAndSettle();
+
+      expect(styleOf().decoration, TextDecoration.underline);
+      expect(styleOf().decorationColor, context.tf.colors.accent);
+    });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('menüyle birlikte taşma yok — $size', (tester) async {
+        await tester.pumpApp(_fullFooter(), size: size);
+
+        expect(find.text(l10n.navSocials), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }

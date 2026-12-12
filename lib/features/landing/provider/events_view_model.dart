@@ -31,6 +31,12 @@ final class EventsViewModel extends _$EventsViewModel
     };
   }
 
+  /// Geçmiş etkinliklerin tamamını açar ("Tümünü göster").
+  void showAllPast() {
+    if (state.isPastExpanded) return;
+    state = state.copyWith(isPastExpanded: true);
+  }
+
   EventsState _splitEvents(List<EventModel> events) {
     final now = appClock.nowUtc();
     final upcoming = <EventModel>[];

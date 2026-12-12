@@ -92,7 +92,7 @@ void main() {
               child: Text(l10n.navProjects),
             ),
             TfCard(child: Text(long)),
-            TfCard(glass: true, child: Text(l10n.navTeam)),
+            TfCard(child: Text(l10n.navTeam)),
           ],
         ),
       ),

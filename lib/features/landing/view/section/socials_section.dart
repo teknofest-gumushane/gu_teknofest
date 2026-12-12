@@ -2,20 +2,30 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
+import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/widget/social_account.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
+import 'package:gu_teknofest/product/icon/tf_icons.dart';
 import 'package:gu_teknofest/product/mixin/external_link_mixin.dart';
+import 'package:gu_teknofest/product/theme/tf_decor.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sosyal medya bölümü: kulübün Instagram, WhatsApp, YouTube, LinkedIn ve
-/// NSosyal hesaplarına giden yuvarlak ikon butonları.
+/// NSosyal hesaplarına giden büyük kare ikon karoları.
+///
+/// Uzay görünümü (#123): deep tonlu bant, seyrek yıldızlar ve sağda dikeyde
+/// ortalı iki yörünge halkası. Masaüstünde başlık solda, karolar sağdadır;
+/// dar ekranda karolar başlığın altında beş sütunluk bir ızgaradadır.
 ///
 /// [urls] verilmezse adresler `clubInfoViewModelProvider`'dan okunur. Adresi
 /// boş ya da geçersiz olan hesaplar gizlenir; hiç geçerli adres yoksa bölüm
@@ -63,11 +73,26 @@ class _SocialsSectionState extends ConsumerState<SocialsSection>
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final body = _buildBody(context, l10n);
+    // Karolar masaüstünde başlığın sağına çıkar; durum mesajları (hata,
+    // yükleniyor, boş) her genişlikte başlığın altında tam genişliktedir.
+    final beside = context.isDesktop && body is _SocialTiles;
     return TfSectionFrame(
       eyebrow: l10n.socialsEyebrow,
       title: l10n.socialsTitle,
-      alternate: true,
-      child: _buildBody(context, l10n),
+      tone: TfSectionTone.deep,
+      number: LandingSectionId.socials.number,
+      pattern: TfSectionPattern.starsSparse,
+      patternSeed: LandingSectionId.socials.index,
+      trailing: beside ? body : null,
+      trailingMaxWidth: _SocialTiles.maxRowWidth,
+      backdrop: [
+        TfDecor.socialsRingOuter.positioned(TfOrbitRings.ring()),
+        TfDecor.socialsRingInner.positioned(
+          TfOrbitRings.ring(dashed: true, tone: TfOrbitTone.faint),
+        ),
+      ],
+      child: beside ? null : body,
     );
   }
 
@@ -85,13 +110,14 @@ class _SocialsSectionState extends ConsumerState<SocialsSection>
     if (clubState.isError && clubState.info == null) {
       return TfErrorState(
         message: l10n.socialsErrorMessage,
+        onBrand: true,
         onRetry: () =>
             unawaited(ref.read(clubInfoViewModelProvider.notifier).retry()),
       );
     }
     final info = clubState.info;
     if (info == null) {
-      return const TfLoadingState();
+      return const TfLoadingState(onBrand: true);
     }
     return _buildLinks(context, l10n, (account) => account.urlIn(info));
   }
@@ -111,17 +137,14 @@ class _SocialsSectionState extends ConsumerState<SocialsSection>
     }
 
     if (entries.isEmpty) {
-      return TfEmptyState(title: l10n.socialsEmptyTitle);
+      return TfEmptyState(title: l10n.socialsEmptyTitle, onBrand: true);
     }
-    return Wrap(
-      spacing: TfSpacing.s16,
-      runSpacing: TfSpacing.s16,
-      children: [
+    return _SocialTiles(
+      tiles: [
         for (final entry in entries)
-          TfIconButton(
+          (
             icon: entry.account.icon,
             label: entry.account.label(l10n),
-            filled: true,
             onPressed: () => unawaited(_handlePressed(context, entry.uri)),
           ),
       ],
@@ -135,5 +158,49 @@ class _SocialsSectionState extends ConsumerState<SocialsSection>
     ScaffoldMessenger.maybeOf(
       context,
     )?.showSnackBar(SnackBar(content: Text(context.l10n.linkOpenFailed)));
+  }
+}
+
+/// Sosyal medya karoları: beş sütunluk ızgara gibi dizilir. Karo kenarı
+/// satırın beş karoya bölünmesiyle bulunur ([TfSizes.tapTarget] –
+/// [TfSizes.socialTile]); bazı hesaplar gizlense de karo boyu değişmez.
+class _SocialTiles extends StatelessWidget {
+  const _SocialTiles({required this.tiles});
+
+  /// Izgaradaki sütun sayısı (hesap sayısı).
+  static const int columns = 5;
+
+  /// Masaüstünde karo satırının en geniş hâli.
+  static const double maxRowWidth =
+      TfSizes.socialTile * columns + TfSpacing.s16 * (columns - 1);
+
+  final List<({TfIconData icon, String label, VoidCallback onPressed})> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    final gap = context.isMobile ? TfSpacing.s10 : TfSpacing.s16;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth - gap * (columns - 1);
+        final side = (available / columns).clamp(
+          TfSizes.tapTarget,
+          TfSizes.socialTile,
+        );
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final tile in tiles)
+              TfIconButton(
+                icon: tile.icon,
+                label: tile.label,
+                tile: true,
+                tileSize: side,
+                onPressed: tile.onPressed,
+              ),
+          ],
+        );
+      },
+    );
   }
 }

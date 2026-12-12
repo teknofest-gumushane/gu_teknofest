@@ -12,6 +12,7 @@ import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_footer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Genel sayfa: yapışkan üst bar, alt alta bölümler ve alt bilgi. Tek
@@ -29,6 +30,7 @@ class _LandingViewState extends ConsumerState<LandingView>
   @override
   Widget build(BuildContext context) => Scaffold(
     key: scaffoldKey,
+    drawerScrimColor: context.tf.colors.scrim,
     endDrawer: context.isDesktop
         ? null
         : LandingDrawer(
@@ -67,7 +69,10 @@ class _LandingViewState extends ConsumerState<LandingView>
                   onJoin: onJoinPressed,
                 ),
                 SocialsSection(key: sectionKeys[LandingSectionId.socials]),
-                const LandingFooter(),
+                LandingFooter(
+                  onSectionSelected: onSectionSelected,
+                  onBackToTop: () => scrollToSection(LandingSectionId.hero),
+                ),
               ],
             ),
           ),

@@ -11,7 +11,7 @@ import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 /// İçeriği henüz yazılmamış bölümün yer tutucusu: "Bu bölüm yakında gelecek".
 /// Bölümü yazan kişi bunu gerçek içerikle değiştirir.
 class TfComingSoon extends StatelessWidget {
-  /// Yer tutucu oluşturur. [onBrand] mor / gradyan zemin içindir.
+  /// Yer tutucu oluşturur. [onBrand] koyu bant / gradyan zemin içindir.
   const TfComingSoon({this.onBrand = false, super.key});
 
   /// Koyu (marka) zemin üstünde mi.

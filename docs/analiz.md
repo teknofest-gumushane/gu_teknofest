@@ -29,6 +29,9 @@ Site üç parçadan oluşuyor:
 
 Izgara sütunları: 640px altı 1, 640px+ 2, 1024px+ 3.
 
+> Bölümler, içerik ve davranış bu tablodaki gibidir; görünüm (yerleşim, ölçüler, süslemeler) uzay
+> görünümüyle referans siteden ayrıldı (D-51, #123). Güncel değerler `token-map.md`'dedir.
+
 ## 2. Açılır pencereler ve yüzen parçalar
 
 ### Takıma Katıl formu
@@ -132,7 +135,8 @@ Orijinalde yaklaşan ve geçmiş etkinlikler ayrı tablolarda. Firestore'da tek 
 | Gövde metni | `#0A0F2C` | Varsayılan metin rengi |
 
 Renkler referans sitenin mor-turkuaz paletinden TEKNOFEST'in renk diline (teknofest.org: koyu uzay
-laciverti, parlak mavi, kırmızı-turuncu vurgu) çekildi (D-50, #121). Yerleşim ve ölçüler değişmedi.
+laciverti, parlak mavi, kırmızı-turuncu vurgu) çekildi (D-50, #121). Yerleşim ve ölçüler sonra uzay görünümüne geçti (D-51, #123); aşağıdaki yazı,
+köşe, gölge ve düzen ölçüleri referans sitenindir, güncel değerler `token-map.md`'dedir.
 
 - **Hero gradyanı:** sol üstten sağ alta `#0A0E2E` → `#0E137A` → `#0721AC`.
 - **Pencere arka planı:** koyu yarı saydam katman + bulanıklık.

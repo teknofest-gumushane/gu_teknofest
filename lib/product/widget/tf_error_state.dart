@@ -11,7 +11,7 @@ import 'package:gu_teknofest/product/widget/tf_button.dart';
 /// butonu.
 ///
 /// [message] verilmezse `context.l10n.commonErrorMessage` gösterilir.
-/// [onRetry] verilmezse buton çizilmez. [onBrand] mor / gradyan zemin içindir.
+/// [onRetry] verilmezse buton çizilmez. [onBrand] koyu bant / gradyan zemin içindir.
 class TfErrorState extends StatelessWidget {
   /// Hata görünümü oluşturur.
   const TfErrorState({

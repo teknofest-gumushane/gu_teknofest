@@ -171,6 +171,45 @@ void main() {
       expect(state.isError, isFalse);
     });
 
+    test(
+      'showAllPast geçmiş listeyi açar; yeniden okuma açık kalır ve tekrar '
+      'çağrı durumu değiştirmez',
+      () async {
+        fake.result = FirebaseSuccess([
+          for (var i = 0; i < EventsState.pastPreviewCount + 2; i++)
+            EventModel(
+              id: 'p$i',
+              name: 'Geçmiş $i',
+              eventTime: DateTime.utc(2026, 10, 20 - i, 12),
+            ),
+        ]);
+        final notifier = container.read(eventsViewModelProvider.notifier);
+        await notifier.fetch();
+
+        var state = container.read(eventsViewModelProvider);
+        expect(state.isPastExpanded, isFalse);
+        expect(state.hasHiddenPast, isTrue);
+        expect(state.visiblePast, hasLength(EventsState.pastPreviewCount));
+
+        notifier.showAllPast();
+        state = container.read(eventsViewModelProvider);
+        expect(state.isPastExpanded, isTrue);
+        expect(state.hasHiddenPast, isFalse);
+        expect(state.visiblePast, hasLength(EventsState.pastPreviewCount + 2));
+
+        final states = <EventsState>[];
+        container.listen(
+          eventsViewModelProvider,
+          (_, next) => states.add(next),
+        );
+        notifier.showAllPast();
+        expect(states, isEmpty);
+
+        await notifier.fetch();
+        expect(container.read(eventsViewModelProvider).isPastExpanded, isTrue);
+      },
+    );
+
     test('okuma sürerken container kapanırsa hata fırlatmaz', () async {
       final completer = Completer<FirestoreResult<List<EventModel>>>();
       fake.pending = completer;

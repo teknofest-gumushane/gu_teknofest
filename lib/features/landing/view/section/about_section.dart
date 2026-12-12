@@ -1,25 +1,33 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
+import 'package:gu_teknofest/features/landing/view/widget/about_checklist_card.dart';
+import 'package:gu_teknofest/features/landing/view/widget/about_step_card.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
+import 'package:gu_teknofest/product/extension/build_context_responsive_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
-import 'package:gu_teknofest/product/icon/tf_icon.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
-import 'package:gu_teknofest/product/theme/tf_sizes.dart';
+import 'package:gu_teknofest/product/theme/tf_decor.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
-import 'package:gu_teknofest/product/widget/tf_card.dart';
+import 'package:gu_teknofest/product/widget/tf_dashed.dart';
+import 'package:gu_teknofest/product/widget/tf_grid_pattern.dart';
+import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_responsive_grid.dart';
+import 'package:gu_teknofest/product/widget/tf_reveal.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 
-/// Hakkımızda bölümü: iki paragraf, beş maddelik onay listesi ve dört ikonlu
-/// kart (`docs/analiz.md` §1 "Hakkımızda"). İçerik sabittir, ARB'den gelir.
+/// Hakkımızda bölümü (`docs/analiz.md` §1 "Hakkımızda"), uzay görünümünde
+/// (#123) açık zeminde: "01 ── HAKKIMIZDA" başlığı; solda iki paragraf, sağda
+/// koyu yıldızlı kartta beş maddelik onay listesi (1024 px altında alt alta);
+/// altta dört kart numaralı adım dizisi (01 → 04), masaüstünde kesikli
+/// bağlantı çizgisiyle. Arkada nokta deseni ve büyük bir yörünge halkası.
+/// İçerik sabittir, ARB'den gelir.
 class AboutSection extends ConsumerWidget {
   /// Bölümü oluşturur.
   const AboutSection({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tf = context.tf;
-    final colors = tf.colors;
     final l10n = context.l10n;
 
     final bullets = [
@@ -30,7 +38,7 @@ class AboutSection extends ConsumerWidget {
       l10n.aboutBullet5,
     ];
 
-    final cards = [
+    final steps = [
       (
         icon: TfIcons.group,
         title: l10n.aboutCard1Title,
@@ -53,44 +61,49 @@ class AboutSection extends ConsumerWidget {
       ),
     ];
 
+    final isDesktop = context.isDesktop;
+
     return TfSectionFrame(
       eyebrow: l10n.aboutEyebrow,
       title: l10n.aboutTitle,
+      tone: TfSectionTone.surface,
+      number: LandingSectionId.about.number,
+      backdrop: [
+        TfDecor.aboutDots.positioned(const TfDotPattern()),
+        TfDecor.aboutRing.positioned(TfOrbitRings.ring(onLight: true)),
+      ],
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: TfSizes.proseMaxWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.aboutParagraph1,
-                  style: tf.text.bodyLarge.copyWith(color: colors.textMuted),
-                ),
-                TfGap.h16,
-                Text(
-                  l10n.aboutParagraph2,
-                  style: tf.text.bodyLarge.copyWith(color: colors.textMuted),
-                ),
-                TfGap.h32,
-                for (var i = 0; i < bullets.length; i++) ...[
-                  if (i > 0) TfGap.h12,
-                  _AboutBullet(text: bullets[i]),
-                ],
-              ],
-            ),
-          ),
-          TfGap.h48,
-          TfResponsiveGrid(
-            desktopColumns: 4,
+          _AboutIntro(bullets: bullets),
+          // CSS `clamp(40px, 5vw, 64px)` karşılığı.
+          if (isDesktop) TfGap.h64 else TfGap.h40,
+          Stack(
             children: [
-              for (final card in cards)
-                _AboutCard(
-                  icon: card.icon,
-                  title: card.title,
-                  body: card.body,
+              if (isDesktop)
+                // Kesikli bağlantı çizgisi: iki yandan kutu genişliğinin
+                // %6'sı kadar içeride biter; kartlar üstüne çizildiği için
+                // yalnız kart aralarında görünür.
+                const Positioned.fill(
+                  child: TfDashedLine(
+                    key: ValueKey('about-steps-connector'),
+                    top: AboutStepCard.connectorTop,
+                    insetFactor: TfDecor.stepConnectorInsetFactor,
+                  ),
                 ),
+              TfResponsiveGrid(
+                desktopColumns: 4,
+                spacing: isDesktop ? TfSpacing.s20 : TfSpacing.s16,
+                children: [
+                  for (var i = 0; i < steps.length; i++)
+                    AboutStepCard(
+                      icon: steps[i].icon,
+                      number: TfSectionFrame.formatNumber(i + 1),
+                      title: steps[i].title,
+                      body: steps[i].body,
+                    ),
+                ],
+              ),
             ],
           ),
         ],
@@ -99,66 +112,58 @@ class AboutSection extends ConsumerWidget {
   }
 }
 
-class _AboutBullet extends StatelessWidget {
-  const _AboutBullet({required this.text});
+/// Paragraflar ve onay listesi kartı: masaüstünde yan yana (1.1fr / .9fr),
+/// daha dar ekranda alt alta.
+class _AboutIntro extends StatelessWidget {
+  const _AboutIntro({required this.bullets});
 
-  final String text;
+  final List<String> bullets;
+
+  static const int _copyFlex = 11;
+  static const int _cardFlex = 9;
 
   @override
   Widget build(BuildContext context) {
-    final tf = context.tf;
-    final colors = tf.colors;
+    const copy = TfReveal(child: _AboutCopy());
+    final card = TfReveal(child: AboutChecklistCard(items: bullets));
+    if (!context.isDesktop) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [copy, TfGap.h32, card],
+      );
+    }
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: TfSpacing.s2),
-          child: TfIcon(TfIcons.check, color: colors.primary),
-        ),
-        TfGap.w12,
-        Expanded(
-          child: Text(
-            text,
-            style: tf.text.body.copyWith(color: colors.text),
-          ),
-        ),
+        const Expanded(flex: _copyFlex, child: copy),
+        const SizedBox(width: TfSpacing.s56),
+        Expanded(flex: _cardFlex, child: card),
       ],
     );
   }
 }
 
-class _AboutCard extends StatelessWidget {
-  const _AboutCard({
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
-
-  final TfIconData icon;
-  final String title;
-  final String body;
+class _AboutCopy extends StatelessWidget {
+  const _AboutCopy();
 
   @override
   Widget build(BuildContext context) {
     final tf = context.tf;
     final colors = tf.colors;
-    return TfCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TfIcon(icon, size: TfSizes.iconXl, color: colors.primary),
-          TfGap.h16,
-          Text(
-            title,
-            style: tf.text.title.copyWith(color: colors.deep),
-          ),
-          TfGap.h8,
-          Text(
-            body,
-            style: tf.text.bodySmall.copyWith(color: colors.textMuted),
-          ),
-        ],
-      ),
+    final l10n = context.l10n;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.aboutParagraph1,
+          style: tf.text.lead.copyWith(color: colors.text),
+        ),
+        const SizedBox(height: TfSpacing.s18),
+        Text(
+          l10n.aboutParagraph2,
+          style: tf.text.body.copyWith(color: colors.textMuted),
+        ),
+      ],
     );
   }
 }

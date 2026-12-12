@@ -6,7 +6,7 @@ import 'package:gu_teknofest/product/theme/tf_shadows.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 
-/// Ortak kart: açık zeminde beyaz, mor / gradyan zeminde cam görünümlü.
+/// Ortak kart: açık zeminde beyaz, ince kenarlıklı ve yumuşak gölgeli.
 ///
 /// [onTap] verilirse tıklanabilir olur: üzerine gelince [TfSizes.cardLift]
 /// kadar yükselir, Tab ile odaklanır, Enter ve Space ile çalışır, odakta
@@ -25,7 +25,6 @@ class TfCard extends StatefulWidget {
     required this.child,
     this.onTap,
     this.semanticLabel,
-    this.glass = false,
     this.padding = TfInsets.all24,
     super.key,
   }) : assert(
@@ -41,9 +40,6 @@ class TfCard extends StatefulWidget {
 
   /// Tıklanabilir kartın ekran okuyucu etiketi.
   final String? semanticLabel;
-
-  /// Mor / gradyan zemin için cam görünümü (gölgesiz).
-  final bool glass;
 
   /// İç boşluk.
   final EdgeInsetsGeometry padding;
@@ -77,20 +73,16 @@ class _TfCardState extends State<TfCard> {
       ),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: widget.glass ? colors.glass : colors.card,
+        color: colors.card,
         borderRadius: TfRadius.lgAll,
-        boxShadow: widget.glass ? null : TfShadows.soft,
+        boxShadow: TfShadows.soft,
       ),
       // Kenarlık içeriğin üstüne çizilir: kartın üstüne dayanan görsel
       // kenarlığı örtmez.
       foregroundDecoration: BoxDecoration(
         borderRadius: TfRadius.lgAll,
         border: Border.all(
-          color: focused
-              ? colors.primary
-              : widget.glass
-              ? colors.glassBorder
-              : colors.border,
+          color: focused ? colors.primary : colors.border,
           width: focused ? TfSizes.focusRing : TfSizes.borderThin,
         ),
       ),
