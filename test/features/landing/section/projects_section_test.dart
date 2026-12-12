@@ -4,16 +4,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
+import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/section/projects_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/project_card.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/string_x.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_horizon_glow.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
+import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
-import 'package:gu_teknofest/product/widget/tf_text_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
@@ -69,6 +73,9 @@ void main() {
   Widget wrapSection() =>
       const Scaffold(body: SingleChildScrollView(child: ProjectsSection()));
 
+  final searchField = find.byKey(ProjectsSection.searchFieldKey);
+  final noMatch = find.byKey(ProjectsSection.noMatchKey);
+
   Finder filterChip(String label) => find.byWidgetPredicate(
     (widget) =>
         widget is TfTag && widget.onSelected != null && widget.label == label,
@@ -86,12 +93,12 @@ void main() {
         expect(find.text(l10n.projectsEyebrow.trUpper()), findsOneWidget);
         expect(find.text(l10n.projectsTitle), findsOneWidget);
         expect(find.byType(ProjectCard), findsNWidgets(3));
-        final searchField = tester.widget<TfTextField>(
-          find.byType(TfTextField),
+        expect(searchField, findsOneWidget);
+        expect(
+          find.descendant(of: searchField, matching: find.byType(TextField)),
+          findsOneWidget,
         );
-        expect(searchField.label, l10n.projectsSearchLabel);
-        expect(searchField.hideLabel, isTrue);
-        expect(searchField.hint, l10n.projectsSearchHint);
+        expect(find.text(l10n.projectsSearchHint), findsOneWidget);
 
         // Kartlar repository sırasıyla.
         final cardNames = tester
@@ -244,16 +251,17 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(ProjectCard), findsNothing);
-        expect(find.byType(TfEmptyState), findsOneWidget);
+        expect(noMatch, findsOneWidget);
+        expect(find.byType(TfEmptyState), findsNothing);
         expect(find.text(l10n.projectsNoMatchTitle), findsOneWidget);
         expect(find.text(l10n.projectsClearFilters), findsOneWidget);
-        expect(find.byType(TfTextField), findsOneWidget);
+        expect(searchField, findsOneWidget);
         expect(filterChip('Web'), findsOneWidget);
 
         await tester.tap(find.text(l10n.projectsClearFilters));
         await tester.pumpAndSettle();
 
-        expect(find.byType(TfEmptyState), findsNothing);
+        expect(noMatch, findsNothing);
         expect(find.byType(ProjectCard), findsNWidgets(3));
         expect(
           tester.widget<TfTag>(filterChip(l10n.projectsFilterAll)).selected,
@@ -350,11 +358,11 @@ void main() {
       expect(find.byType(TfEmptyState), findsOneWidget);
       expect(find.text(l10n.projectsEmptyTitle), findsOneWidget);
       expect(find.byType(TfTag), findsNothing);
-      expect(find.byType(TfTextField), findsNothing);
+      expect(searchField, findsNothing);
     });
 
     testWidgets(
-      'çipler ve arama klavyeyle gezilir; seçili durum ekran okuyucuya bildirilir',
+      'arama ve çipler klavyeyle gezilir; seçili durum ekran okuyucuya bildirilir',
       (tester) async {
         await registerDependencies(FirebaseSuccess(sampleProjects));
         final semantics = tester.ensureSemantics();
@@ -378,7 +386,16 @@ void main() {
             findsOneWidget,
           );
 
-          // İlk Tab: Tümü çipi; ikinci Tab: Otonom çipi; Enter ile seçilir.
+          // Arama kutusu başlıkta, çiplerin önünde: ilk Tab arama kutusuna.
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+          expect(
+            FocusManager.instance.primaryFocus?.context
+                ?.findAncestorWidgetOfExactType<TextField>(),
+            isNotNull,
+          );
+
+          // İkinci Tab: Tümü çipi; üçüncü Tab: Otonom çipi; Enter ile seçilir.
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pump();
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -392,17 +409,6 @@ void main() {
           );
           expect(find.byType(ProjectCard), findsOneWidget);
           expect(find.text(projectAutonomous.name), findsOneWidget);
-
-          // Kalan çipleri geçip arama kutusuna Tab ile ulaşılır.
-          for (var i = 0; i < 5; i++) {
-            await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-            await tester.pump();
-          }
-          expect(
-            FocusManager.instance.primaryFocus?.context
-                ?.findAncestorWidgetOfExactType<TfTextField>(),
-            isNotNull,
-          );
         } finally {
           semantics.dispose();
         }
@@ -410,43 +416,161 @@ void main() {
     );
   });
 
+  group('ProjectsSection · uzay görünümü', () {
+    testWidgets(
+      'koyu bantta 02 numaralı başlık, ışık lekesi ve halka süsü çizilir',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess(sampleProjects));
+
+        await tester.pumpApp(wrapSection());
+
+        final frame = tester.widget<TfSectionFrame>(
+          find.byType(TfSectionFrame),
+        );
+        expect(frame.tone, TfSectionTone.dark);
+        expect(frame.number, LandingSectionId.projects.number);
+        expect(
+          find.descendant(
+            of: find.byType(TfSectionHeader),
+            matching: find.text('02'),
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.byKey(const ValueKey('tf-section-accent-bar')),
+          findsOneWidget,
+        );
+        expect(find.byType(TfGlowSpot), findsOneWidget);
+        expect(find.byType(TfOrbitRings), findsOneWidget);
+
+        // Çipler ve kart etiketleri koyu bant tonunda.
+        final tones = tester
+            .widgetList<TfTag>(find.byType(TfTag))
+            .map((tag) => tag.tone)
+            .toSet();
+        expect(tones, {TfTagTone.band});
+      },
+    );
+
+    testWidgets(
+      'kart numaraları tüm listedeki sırayı izler, süzünce değişmez',
+      (
+        tester,
+      ) async {
+        await registerDependencies(FirebaseSuccess(sampleProjects));
+
+        await tester.pumpApp(wrapSection());
+
+        final numbers = tester
+            .widgetList<ProjectCard>(find.byType(ProjectCard))
+            .map((card) => card.number)
+            .toList();
+        expect(numbers, [1, 2, 3]);
+
+        await tester.tap(filterChip('Web'));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.widget<ProjectCard>(find.byType(ProjectCard)).number,
+          3,
+        );
+        expect(find.text('03'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'hata, yükleniyor ve boş durumları koyu bant görünümünde çizilir',
+      (tester) async {
+        await registerDependencies(
+          const FirebaseFailure(FirestoreError.unavailable),
+        );
+        await tester.pumpApp(wrapSection());
+        expect(
+          tester.widget<TfErrorState>(find.byType(TfErrorState)).onBrand,
+          isTrue,
+        );
+        expect(searchField, findsNothing);
+
+        await registerDependencies(const FirebaseSuccess([]));
+        final completer = Completer<FirestoreResult<List<ProjectModel>>>();
+        fake.pending = completer;
+        await tester.pumpWidget(const SizedBox.shrink());
+        await tester.pumpApp(wrapSection(), settle: false);
+        expect(
+          tester.widget<TfLoadingState>(find.byType(TfLoadingState)).onBrand,
+          isTrue,
+        );
+        expect(searchField, findsNothing);
+        completer.complete(const FirebaseSuccess([]));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<TfEmptyState>(find.byType(TfEmptyState)).onBrand,
+          isTrue,
+        );
+      },
+    );
+  });
+
   group('ProjectsSection · responsive düzen, sütunlar ve taşma', () {
-    for (final size in [TfTestSizes.desktop, TfTestSizes.wide]) {
+    for (final size in [
+      TfTestSizes.tablet,
+      TfTestSizes.desktop,
+      TfTestSizes.wide,
+    ]) {
       testWidgets(
-        '${size.width.toInt()} px masaüstünde filtre ve arama yan yana, ızgara 3 sütunlu',
+        '${size.width.toInt()} px: arama başlığın sağında, çipler altta',
         (tester) async {
           await registerDependencies(FirebaseSuccess(sampleProjects));
 
           await tester.pumpApp(wrapSection(), size: size);
 
+          final titleRect = tester.getRect(find.text(l10n.projectsTitle));
+          final searchRect = tester.getRect(searchField);
           final allChipPos = tester.getTopLeft(
             filterChip(l10n.projectsFilterAll),
           );
-          final searchPos = tester.getTopLeft(find.byType(TfTextField));
-          expect(allChipPos.dx, lessThan(searchPos.dx));
-          expect(allChipPos.dy, searchPos.dy);
-
-          final card0 = tester.getTopLeft(find.byType(ProjectCard).at(0));
-          final card1 = tester.getTopLeft(find.byType(ProjectCard).at(1));
-          final card2 = tester.getTopLeft(find.byType(ProjectCard).at(2));
-          expect(card0.dy, card1.dy);
-          expect(card1.dy, card2.dy);
-          expect(card0.dx, lessThan(card1.dx));
-          expect(card1.dx, lessThan(card2.dx));
+          expect(searchRect.left, greaterThan(titleRect.right));
+          // Arama kutusu başlıkla alttan hizalı.
+          expect(
+            searchRect.bottom,
+            moreOrLessEquals(titleRect.bottom, epsilon: 12),
+          );
+          expect(allChipPos.dy, greaterThan(searchRect.bottom));
+          expect(
+            searchRect.width,
+            lessThanOrEqualTo(TfSizes.sectionTrailingMaxWidth),
+          );
+          expect(searchRect.height, TfSizes.searchFieldHeight);
         },
       );
     }
 
-    testWidgets('768 px tablette arama altta, ızgara 2 sütunlu', (
-      tester,
-    ) async {
+    for (final size in [TfTestSizes.desktop, TfTestSizes.wide]) {
+      testWidgets('${size.width.toInt()} px masaüstünde ızgara 3 sütunlu', (
+        tester,
+      ) async {
+        await registerDependencies(FirebaseSuccess(sampleProjects));
+
+        await tester.pumpApp(wrapSection(), size: size);
+
+        final card0 = tester.getTopLeft(find.byType(ProjectCard).at(0));
+        final card1 = tester.getTopLeft(find.byType(ProjectCard).at(1));
+        final card2 = tester.getTopLeft(find.byType(ProjectCard).at(2));
+        expect(card0.dy, card1.dy);
+        expect(card1.dy, card2.dy);
+        expect(card0.dx, lessThan(card1.dx));
+        expect(card1.dx, lessThan(card2.dx));
+        expect(
+          tester.getSize(find.byType(ProjectCard).at(0)).width,
+          greaterThanOrEqualTo(TfSizes.projectCardMinWidth),
+        );
+      });
+    }
+
+    testWidgets('768 px tablette ızgara 2 sütunlu', (tester) async {
       await registerDependencies(FirebaseSuccess(sampleProjects));
 
       await tester.pumpApp(wrapSection(), size: TfTestSizes.tablet);
-
-      final allChipPos = tester.getTopLeft(filterChip(l10n.projectsFilterAll));
-      final searchPos = tester.getTopLeft(find.byType(TfTextField));
-      expect(searchPos.dy, greaterThan(allChipPos.dy));
 
       final card0 = tester.getTopLeft(find.byType(ProjectCard).at(0));
       final card1 = tester.getTopLeft(find.byType(ProjectCard).at(1));
@@ -456,21 +580,29 @@ void main() {
       expect(card2.dy, greaterThan(card0.dy));
     });
 
-    testWidgets('320 px mobilde arama altta, ızgara 1 sütunlu', (tester) async {
-      await registerDependencies(FirebaseSuccess(sampleProjects));
+    testWidgets(
+      '320 px mobilde arama başlığın altında tam genişlikte, ızgara 1 sütunlu',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess(sampleProjects));
 
-      await tester.pumpApp(wrapSection(), size: TfTestSizes.mobile);
+        await tester.pumpApp(wrapSection(), size: TfTestSizes.mobile);
 
-      final allChipPos = tester.getTopLeft(filterChip(l10n.projectsFilterAll));
-      final searchPos = tester.getTopLeft(find.byType(TfTextField));
-      expect(searchPos.dy, greaterThan(allChipPos.dy));
+        final titleRect = tester.getRect(find.text(l10n.projectsTitle));
+        final searchRect = tester.getRect(searchField);
+        final allChipPos = tester.getTopLeft(
+          filterChip(l10n.projectsFilterAll),
+        );
+        expect(searchRect.top, greaterThan(titleRect.bottom));
+        expect(allChipPos.dy, greaterThan(searchRect.bottom));
+        expect(searchRect.left, titleRect.left);
 
-      final card0 = tester.getTopLeft(find.byType(ProjectCard).at(0));
-      final card1 = tester.getTopLeft(find.byType(ProjectCard).at(1));
-      final card2 = tester.getTopLeft(find.byType(ProjectCard).at(2));
-      expect(card1.dy, greaterThan(card0.dy));
-      expect(card2.dy, greaterThan(card1.dy));
-    });
+        final card0 = tester.getTopLeft(find.byType(ProjectCard).at(0));
+        final card1 = tester.getTopLeft(find.byType(ProjectCard).at(1));
+        final card2 = tester.getTopLeft(find.byType(ProjectCard).at(2));
+        expect(card1.dy, greaterThan(card0.dy));
+        expect(card2.dy, greaterThan(card1.dy));
+      },
+    );
 
     for (final size in TfTestSizes.all) {
       testWidgets('uzun içerikle taşma yok: ${size.width.toInt()} px', (

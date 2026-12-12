@@ -145,7 +145,9 @@ LandingView
 - Menü öğeleri rota değiştirmez; `LandingViewMixin` içindeki bölüm anahtarlarıyla ilgili bölüme kaydırır.
 - Bölüm kimlikleri tek yerde tanımlıdır: `LandingSectionId` (`hero`, `about`, `projects`, `events`,
   `gallery`, `team`, `socials`).
-- Her bölüm `TfSectionFrame` ile başlar. İçeriği yazılmamış bölüm `TfComingSoon` gösterir.
+- Her bölüm `TfSectionFrame` ile başlar; başlığını kendi düzeninde çizen hero başlıksız çerçeveyi
+  (`TfSectionFrame.bare`: zemin, desen, süsleme, iç boşluk, en fazla genişlik) kullanır (D-51).
+  İçeriği yazılmamış bölüm `TfComingSoon` gösterir.
 
 ## 5. Responsive
 

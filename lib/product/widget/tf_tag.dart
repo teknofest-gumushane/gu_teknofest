@@ -1,9 +1,20 @@
-import 'package:flutter/widgets.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/theme/tf_motion.dart';
 import 'package:gu_teknofest/product/theme/tf_radius.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// [TfTag] zemin tonu.
+enum TfTagTone {
+  /// Açık zemin (varsayılan).
+  light,
+
+  /// Uzay görünümü koyu bant: düz etiket mavi hap (`primary` %30 zemin,
+  /// %70 kenarlık, beyaz yazı); çip saydam, ince beyaz çerçeveli, seçiliyken
+  /// beyaz zemin + deep yazı.
+  band,
+}
 
 /// Hap biçimli etiket.
 ///
@@ -18,7 +29,7 @@ class TfTag extends StatelessWidget {
     required this.label,
     this.selected = false,
     this.onSelected,
-    this.onBrand = false,
+    this.tone = TfTagTone.light,
     super.key,
   });
 
@@ -31,8 +42,8 @@ class TfTag extends StatelessWidget {
   /// `null` → düz etiket; dolu → seçilebilir çip.
   final VoidCallback? onSelected;
 
-  /// Mor / gradyan zemin için düz etiket görünümü.
-  final bool onBrand;
+  /// Zemin tonu: açık zemin ya da koyu bant.
+  final TfTagTone tone;
 
   @override
   Widget build(BuildContext context) {
@@ -42,17 +53,34 @@ class TfTag extends StatelessWidget {
         label: label,
         selected: selected,
         onSelected: onSelected,
+        band: tone == TfTagTone.band,
       );
     }
     final tf = context.tf;
     final colors = tf.colors;
+    if (tone == TfTagTone.band) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.primaryLine,
+          borderRadius: TfRadius.pillAll,
+          border: Border.all(color: colors.primaryLineStrong),
+        ),
+        child: Padding(
+          padding: TfInsets.tagBand,
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: tf.text.caption.copyWith(color: colors.onBrand),
+          ),
+        ),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: onBrand ? colors.glass : colors.surface,
+        color: colors.surface,
         borderRadius: TfRadius.pillAll,
-        border: Border.all(
-          color: onBrand ? colors.glassBorder : colors.border,
-        ),
+        border: Border.all(color: colors.border),
       ),
       child: Padding(
         padding: TfInsets.tag,
@@ -60,9 +88,7 @@ class TfTag extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: tf.text.caption.copyWith(
-            color: onBrand ? colors.onBrand : colors.primary,
-          ),
+          style: tf.text.caption.copyWith(color: colors.primary),
         ),
       ),
     );
@@ -74,11 +100,13 @@ class _TfSelectableTag extends StatefulWidget {
     required this.label,
     required this.selected,
     required this.onSelected,
+    required this.band,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onSelected;
+  final bool band;
 
   @override
   State<_TfSelectableTag> createState() => _TfSelectableTagState();
@@ -93,18 +121,41 @@ class _TfSelectableTagState extends State<_TfSelectableTag> {
     final tf = context.tf;
     final colors = tf.colors;
     final selected = widget.selected;
-    final borderColor = _focused
-        ? colors.deep
-        : selected || _hovered
-        ? colors.primary
-        : colors.border;
+    final band = widget.band;
+    final Color borderColor;
+    final Color background;
+    final Color foreground;
+    if (band) {
+      // Koyu bant: odak çerçevesi beyaz; seçili (beyaz) çipte primary.
+      borderColor = _focused
+          ? (selected ? colors.primary : colors.onBrand)
+          : selected
+          ? colors.onBrand
+          : _hovered
+          ? colors.bandLineHover
+          : colors.bandLineStrong;
+      background = selected ? colors.card : Colors.transparent;
+      foreground = selected
+          ? colors.deep
+          : _hovered || _focused
+          ? colors.onBrand
+          : colors.onBrandMuted;
+    } else {
+      borderColor = _focused
+          ? colors.deep
+          : selected || _hovered
+          ? colors.primary
+          : colors.border;
+      background = selected ? colors.primary : colors.card;
+      foreground = selected ? colors.onBrand : colors.deep;
+    }
 
     final pill = AnimatedContainer(
       duration: tf.duration(TfMotion.fast),
       curve: TfMotion.standard,
       padding: TfInsets.chip,
       decoration: BoxDecoration(
-        color: selected ? colors.primary : colors.card,
+        color: background,
         borderRadius: TfRadius.pillAll,
         border: Border.all(
           color: borderColor,
@@ -115,8 +166,8 @@ class _TfSelectableTagState extends State<_TfSelectableTag> {
         widget.label,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: tf.text.bodySmall.copyWith(
-          color: selected ? colors.onBrand : colors.deep,
+        style: (band ? tf.text.label : tf.text.bodySmall).copyWith(
+          color: foreground,
         ),
       ),
     );

@@ -10,10 +10,13 @@ import 'package:gu_teknofest/features/landing/view/section/socials_section.dart'
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/join_form_dialog.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
+import 'package:gu_teknofest/features/landing/view/widget/landing_footer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/theme/tf_colors.dart';
 import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
+import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../fakes/fake_app_clock.dart';
@@ -105,12 +108,93 @@ void main() {
       expect(tester.getTopLeft(find.text(l10n.aboutTitle)).dx, headerLeft);
     });
 
+    testWidgets('bölümler önizlemedeki sırada ve bant tonlarıyla dizilir', (
+      tester,
+    ) async {
+      await tester.pumpApp(const LandingView());
+
+      // Hero başlıksız çerçevede gradyan zeminli koyu banttır; ardından açık /
+      // koyu bantlar önizlemedeki (a-uzay) gibi dönüşümlüdür, en sonda koyu
+      // alt bilgi gelir.
+      final expected = <(Type, TfSectionTone)>[
+        (HeroSection, TfSectionTone.dark),
+        (AboutSection, TfSectionTone.surface),
+        (ProjectsSection, TfSectionTone.dark),
+        (EventsSection, TfSectionTone.deep),
+        (GallerySection, TfSectionTone.dark),
+        (TeamSection, TfSectionTone.surface),
+        (SocialsSection, TfSectionTone.deep),
+      ];
+      final frames = tester
+          .widgetList<TfSectionFrame>(
+            find.byType(TfSectionFrame, skipOffstage: false),
+          )
+          .toList();
+      expect(frames.map((f) => f.tone), [for (final e in expected) e.$2]);
+      for (final (section, tone) in expected) {
+        final frame = tester.widget<TfSectionFrame>(
+          find.descendant(
+            of: find.byType(section, skipOffstage: false),
+            matching: find.byType(TfSectionFrame, skipOffstage: false),
+            skipOffstage: false,
+          ),
+        );
+        expect(frame.tone, tone, reason: '$section');
+      }
+
+      double top(Type type) =>
+          tester.getTopLeft(find.byType(type, skipOffstage: false)).dy;
+      final order = [
+        for (final e in expected) e.$1,
+        LandingFooter,
+      ].map(top).toList();
+      for (var i = 1; i < order.length; i++) {
+        expect(order[i], greaterThan(order[i - 1]), reason: 'sıra $i');
+      }
+    });
+
+    testWidgets('alt bilgi menüsü bölüme, başa dön linki en üste kaydırır', (
+      tester,
+    ) async {
+      await tester.pumpApp(const LandingView());
+
+      final controller = pageController(tester);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+
+      final footer = find.byType(LandingFooter);
+      await tester.tap(
+        find.descendant(of: footer, matching: find.text(l10n.navGallery)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        scrollOffset(tester),
+        lessThan(controller.position.maxScrollExtent),
+      );
+      expect(find.text(l10n.galleryTitle).hitTestable(), findsOneWidget);
+
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(of: footer, matching: find.text(l10n.navHome)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(scrollOffset(tester), 0);
+    });
+
     testWidgets('bölüm linkine basınca sayfa o bölüme kayar', (tester) async {
       await tester.pumpApp(const LandingView());
 
       expect(scrollOffset(tester), 0);
 
-      await tester.tap(find.text(l10n.navEvents));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(LandingHeader),
+          matching: find.text(l10n.navEvents),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(scrollOffset(tester), greaterThan(0));
@@ -120,12 +204,21 @@ void main() {
     testWidgets('logoya basınca sayfanın başına döner', (tester) async {
       final semantics = tester.ensureSemantics();
       await tester.pumpApp(const LandingView());
-      await tester.tap(find.text(l10n.navTeam));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(LandingHeader),
+          matching: find.text(l10n.navTeam),
+        ),
+      );
       await tester.pumpAndSettle();
 
       // Etiket, görünür marka adıyla birleşir; bu yüzden içerme aranır.
+      // Alt bilgideki "Sayfanın başına git" linki de aynı metni taşır.
       await tester.tap(
-        find.bySemanticsLabel(RegExp(RegExp.escape(l10n.navHome))),
+        find.descendant(
+          of: find.byType(LandingHeader),
+          matching: find.bySemanticsLabel(RegExp(RegExp.escape(l10n.navHome))),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -227,6 +320,15 @@ void main() {
       });
     }
 
+    testWidgets('çekmece arkası tema karartmasıyla örtülür', (tester) async {
+      await tester.pumpApp(const LandingView(), size: TfTestSizes.mobile);
+
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).first).drawerScrimColor,
+        TfColors.light.scrim,
+      );
+    });
+
     testWidgets('menü butonu çekmeceyi açar; altı link ve buton listelenir', (
       tester,
     ) async {
@@ -258,7 +360,12 @@ void main() {
       await tester.tap(find.byTooltip(l10n.navOpenMenu));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(l10n.navGallery));
+      await tester.tap(
+        find.descendant(
+          of: find.byType(LandingDrawer),
+          matching: find.text(l10n.navGallery),
+        ),
+      );
       await tester.pumpAndSettle();
 
       expect(find.byType(LandingDrawer), findsNothing);

@@ -34,6 +34,11 @@ enum LandingSectionId {
     socials,
   ];
 
+  /// Bölüm numarası (menüdeki sırası, 1'den başlar): Hakkımızda 1 → "01".
+  /// Bölüm başlıkları ve çekmece bu değeri kullanır. Giriş menüde olmadığı
+  /// için 0'dır.
+  int get number => menu.indexOf(this) + 1;
+
   /// Menüdeki adı.
   String label(AppLocalizations l10n) => switch (this) {
     hero => l10n.heroTitle,

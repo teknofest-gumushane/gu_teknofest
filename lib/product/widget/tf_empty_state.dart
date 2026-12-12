@@ -10,7 +10,7 @@ import 'package:gu_teknofest/product/widget/tf_button.dart';
 /// isteğe bağlı eylem butonu.
 ///
 /// Eylem butonu yalnızca [actionLabel] ve [onAction] birlikte verildiğinde
-/// çizilir. [onBrand] mor / gradyan zemin içindir.
+/// çizilir. [onBrand] koyu bant / gradyan zemin içindir.
 class TfEmptyState extends StatelessWidget {
   /// Boş durum görünümü oluşturur.
   const TfEmptyState({

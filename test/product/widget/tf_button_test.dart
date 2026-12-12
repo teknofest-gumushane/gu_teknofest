@@ -5,6 +5,7 @@ import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/icon/tf_icon.dart';
 import 'package:gu_teknofest/product/icon/tf_icons.dart';
 import 'package:gu_teknofest/product/theme/tf_colors.dart';
+import 'package:gu_teknofest/product/theme/tf_shadows.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:material_ui/material_ui.dart';
@@ -306,7 +307,12 @@ void main() {
     testWidgets('mor zeminde (onBrand) odak çerçevesi onBrand olur', (
       tester,
     ) async {
-      for (final variant in TfButtonVariant.values) {
+      // light (beyaz dolgu) ve outline (açık zemin) odakta deep çerçeve alır;
+      // ayrı testte denenir.
+      final variants = TfButtonVariant.values.where(
+        (v) => v != TfButtonVariant.light && v != TfButtonVariant.outline,
+      );
+      for (final variant in variants) {
         await tester.pumpApp(
           ColoredBox(
             color: colors.brandDark,
@@ -508,6 +514,276 @@ void main() {
                   icon: TfIcons.arrowForward,
                   onPressed: () {},
                 ),
+              ],
+            ),
+          ),
+          size: size,
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('TfButton, uzay varyantları', () {
+    Future<void> hover(WidgetTester tester) async {
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: tester.getCenter(find.byType(TfButton)));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+    }
+
+    Widget onDark(Widget child) => ColoredBox(
+      color: colors.brandDark,
+      child: Center(child: child),
+    );
+
+    testWidgets('light: zemin card, yazı deep; hover zemin accent, yazı '
+        'onBrand', (tester) async {
+      await tester.pumpApp(
+        onDark(
+          TfButton(
+            label: l10n.navJoin,
+            variant: TfButtonVariant.light,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(_surface(tester).color, colors.card);
+      expect(_foreground(tester), colors.deep);
+      expect(_side(tester), BorderSide.none);
+
+      await hover(tester);
+
+      expect(_surface(tester).color, colors.accent);
+      expect(_foreground(tester), colors.onBrand);
+    });
+
+    testWidgets('light devre dışı: zemin bandLineStrong, yazı onBrandSubtle', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        onDark(
+          TfButton(
+            label: l10n.navJoin,
+            variant: TfButtonVariant.light,
+            onPressed: null,
+          ),
+        ),
+      );
+
+      expect(_surface(tester).color, colors.bandLineStrong);
+      expect(_foreground(tester), colors.onBrandSubtle);
+    });
+
+    testWidgets('ghost: saydam, bandLineStrong çerçeve, yazı onBrand; hover '
+        'bandHover zemin, bandLineHover çerçeve', (tester) async {
+      await tester.pumpApp(
+        onDark(
+          TfButton(
+            label: l10n.navProjects,
+            variant: TfButtonVariant.ghost,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(_surface(tester).color, Colors.transparent);
+      expect(_foreground(tester), colors.onBrand);
+      expect(_side(tester).color, colors.bandLineStrong);
+
+      await hover(tester);
+
+      expect(_surface(tester).color, colors.bandHover);
+      expect(_side(tester).color, colors.bandLineHover);
+    });
+
+    testWidgets('ghost devre dışı: çerçeve bandLine, yazı onBrandSubtle', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        onDark(
+          TfButton(
+            label: l10n.navProjects,
+            variant: TfButtonVariant.ghost,
+            onPressed: null,
+          ),
+        ),
+      );
+
+      expect(_side(tester).color, colors.bandLine);
+      expect(_foreground(tester), colors.onBrandSubtle);
+    });
+
+    testWidgets('outline: saydam, primaryLine çerçeve, yazı deep; hover '
+        'primaryTint zemin, primary çerçeve', (tester) async {
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.navProjects,
+            variant: TfButtonVariant.outline,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(_surface(tester).color, Colors.transparent);
+      expect(_foreground(tester), colors.deep);
+      expect(_side(tester).color, colors.primaryLine);
+
+      await hover(tester);
+
+      expect(_surface(tester).color, colors.primaryTint);
+      expect(_side(tester).color, colors.primary);
+    });
+
+    testWidgets('odak çerçevesi: ghost onBrand; light ve outline deep', (
+      tester,
+    ) async {
+      const variants = [
+        TfButtonVariant.ghost,
+        TfButtonVariant.light,
+        TfButtonVariant.outline,
+      ];
+      for (final variant in variants) {
+        await tester.pumpApp(
+          onDark(
+            TfButton(label: l10n.navJoin, variant: variant, onPressed: () {}),
+          ),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+
+        final focusColor = variant == TfButtonVariant.ghost
+            ? colors.onBrand
+            : colors.deep;
+        expect(_side(tester).color, focusColor, reason: variant.name);
+        expect(_side(tester).width, TfSizes.focusRing, reason: variant.name);
+      }
+    });
+
+    testWidgets('large: en az buttonHeightLarge yükseklik, büyük ikon', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.navJoin,
+            size: TfButtonSize.large,
+            trailingIcon: TfIcons.arrowForward,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(
+        tester.getSize(find.byType(TfButton)).height,
+        greaterThanOrEqualTo(TfSizes.buttonHeightLarge),
+      );
+      expect(
+        tester.widget<TfIcon>(find.byType(TfIcon)).size,
+        TfSizes.buttonIconLarge,
+      );
+    });
+
+    testWidgets('trailingIcon üzerine gelince iconNudge kadar sağa kayar', (
+      tester,
+    ) async {
+      await tester.pumpApp(
+        Center(
+          child: TfButton(
+            label: l10n.navJoin,
+            trailingIcon: TfIcons.arrowForward,
+            onPressed: () {},
+          ),
+        ),
+      );
+      final finder = find.byKey(const ValueKey('tf-button-trailing-icon'));
+      final before = tester.getTopLeft(find.byType(TfIcon)).dx;
+      expect(finder, findsOneWidget);
+
+      await hover(tester);
+
+      final after = tester.getTopLeft(find.byType(TfIcon)).dx;
+      expect(after - before, moreOrLessEquals(TfSizes.iconNudge));
+    });
+
+    testWidgets('glow: birincil butonda mavi ışıma; hover kırmızı; devre '
+        'dışıyken yok', (tester) async {
+      BoxDecoration? glow() {
+        final finder = find.descendant(
+          of: find.byType(TfButton),
+          matching: find.byType(AnimatedContainer),
+        );
+        if (finder.evaluate().isEmpty) return null;
+        return tester.widget<AnimatedContainer>(finder.first).decoration
+            as BoxDecoration?;
+      }
+
+      await tester.pumpApp(
+        Center(
+          child: TfButton(label: l10n.navJoin, glow: true, onPressed: () {}),
+        ),
+      );
+      expect(glow()?.boxShadow, TfShadows.buttonPrimary);
+
+      await hover(tester);
+      expect(glow()?.boxShadow, TfShadows.buttonAccent);
+
+      await tester.pumpApp(
+        Center(
+          child: TfButton(label: l10n.navJoin, glow: true, onPressed: null),
+        ),
+      );
+      expect(glow(), isNull);
+    });
+
+    testWidgets('light yükleniyor: bekleme göstergesi deep', (tester) async {
+      await tester.pumpApp(
+        onDark(
+          TfButton(
+            label: l10n.navJoin,
+            variant: TfButtonVariant.light,
+            isLoading: true,
+            onPressed: () {},
+          ),
+        ),
+        settle: false,
+      );
+
+      expect(
+        tester
+            .widget<CircularProgressIndicator>(
+              find.byType(CircularProgressIndicator),
+            )
+            .color,
+        colors.deep,
+      );
+    });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('uzay varyantları taşmaz: ${size.width.toInt()} px', (
+        tester,
+      ) async {
+        final long = [for (var i = 0; i < 4; i++) l10n.notFoundBody].join(' ');
+        await tester.pumpApp(
+          onDark(
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final variant in [
+                  TfButtonVariant.light,
+                  TfButtonVariant.ghost,
+                  TfButtonVariant.outline,
+                ])
+                  TfButton(
+                    label: long,
+                    variant: variant,
+                    size: TfButtonSize.large,
+                    trailingIcon: TfIcons.arrowForward,
+                    onPressed: () {},
+                  ),
               ],
             ),
           ),

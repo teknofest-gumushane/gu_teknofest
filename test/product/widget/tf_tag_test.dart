@@ -1,11 +1,11 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/theme/tf_colors.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/tf_test_sizes.dart';
@@ -41,15 +41,6 @@ void main() {
       expect(find.text(l10n.navProjects), findsOneWidget);
       expect(_decoration(tester).color, colors.surface);
       expect(_textColor(tester, l10n.navProjects), colors.primary);
-    });
-
-    testWidgets('onBrand: zemin glass, yazı onBrand', (tester) async {
-      await tester.pumpApp(
-        Center(child: TfTag(label: l10n.navProjects, onBrand: true)),
-      );
-
-      expect(_decoration(tester).color, colors.glass);
-      expect(_textColor(tester, l10n.navProjects), colors.onBrand);
     });
 
     testWidgets('odaklanmaz ve buton olarak bildirilmez', (tester) async {
@@ -219,5 +210,139 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('TfTag, koyu bant (TfTagTone.band)', () {
+    Widget onDark(Widget child) => ColoredBox(
+      color: colors.brandDark,
+      child: Center(child: child),
+    );
+
+    testWidgets('düz etiket: zemin primaryLine, kenarlık primaryLineStrong, '
+        'yazı onBrand', (tester) async {
+      await tester.pumpApp(
+        onDark(TfTag(label: l10n.navProjects, tone: TfTagTone.band)),
+      );
+
+      final decoration = _decoration(tester);
+      expect(decoration.color, colors.primaryLine);
+      expect(
+        (decoration.border! as Border).top.color,
+        colors.primaryLineStrong,
+      );
+      expect(_textColor(tester, l10n.navProjects), colors.onBrand);
+    });
+
+    test('varsayılan ton açık zemindir', () {
+      expect(const TfTag(label: 'x').tone, TfTagTone.light);
+    });
+
+    testWidgets('çip: saydam, bandLineStrong kenarlık, yazı onBrandMuted; '
+        'hover bandLineHover, yazı onBrand', (tester) async {
+      await tester.pumpApp(
+        onDark(
+          TfTag(
+            label: l10n.navProjects,
+            tone: TfTagTone.band,
+            onSelected: () {},
+          ),
+        ),
+      );
+
+      var decoration = _decoration(tester);
+      expect(decoration.color, Colors.transparent);
+      expect((decoration.border! as Border).top.color, colors.bandLineStrong);
+      expect(_textColor(tester, l10n.navProjects), colors.onBrandMuted);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(
+        location: tester.getCenter(find.text(l10n.navProjects)),
+      );
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+
+      decoration = _decoration(tester);
+      expect((decoration.border! as Border).top.color, colors.bandLineHover);
+      expect(_textColor(tester, l10n.navProjects), colors.onBrand);
+    });
+
+    testWidgets('seçili çip: zemin card, yazı deep; ekran okuyucuya seçili', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpApp(
+        onDark(
+          TfTag(
+            label: l10n.navProjects,
+            tone: TfTagTone.band,
+            selected: true,
+            onSelected: () {},
+          ),
+        ),
+      );
+
+      expect(_decoration(tester).color, colors.card);
+      expect(_textColor(tester, l10n.navProjects), colors.deep);
+      expect(
+        tester.getSemantics(find.byType(TfTag)),
+        isSemantics(
+          label: l10n.navProjects,
+          isButton: true,
+          isSelected: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+          isFocusable: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('odak: seçili değilken onBrand, seçiliyken primary kenarlık; '
+        'Enter çalıştırır', (tester) async {
+      var taps = 0;
+      for (final selected in [false, true]) {
+        await tester.pumpApp(
+          onDark(
+            TfTag(
+              label: l10n.navProjects,
+              tone: TfTagTone.band,
+              selected: selected,
+              onSelected: () => taps++,
+            ),
+          ),
+        );
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+
+        final border = _decoration(tester).border! as Border;
+        expect(
+          border.top.color,
+          selected ? colors.primary : colors.onBrand,
+          reason: '$selected',
+        );
+        expect(border.top.width, TfSizes.focusRing);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+      }
+      expect(taps, 2);
+    });
+
+    testWidgets('320 px genişlikte taşma yok', (tester) async {
+      final long = [for (var i = 0; i < 5; i++) l10n.navProjects].join(' ');
+      await tester.pumpApp(
+        onDark(
+          Wrap(
+            children: [
+              TfTag(label: long, tone: TfTagTone.band),
+              TfTag(label: long, tone: TfTagTone.band, onSelected: () {}),
+            ],
+          ),
+        ),
+        size: TfTestSizes.mobile,
+      );
+
+      expect(tester.takeException(), isNull);
+    });
   });
 }

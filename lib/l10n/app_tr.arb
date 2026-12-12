@@ -158,6 +158,15 @@
       "location": { "type": "String", "example": "Gümüşhane Üniversitesi" }
     }
   },
+  "eventsPastShowAll": "Tümünü göster",
+  "@eventsPastShowAll": { "description": "Etkinlikler bölümü, ilk altı geçmiş etkinlikten sonra kalanları açan düğmenin etiketi." },
+  "eventsImageThumbFallback": "{index}. görsel",
+  "@eventsImageThumbFallback": {
+    "description": "Geçmiş etkinlik kartındaki küçük görsel düğmesinin, görselin başlığı yokken ekran okuyucu etiketi.",
+    "placeholders": {
+      "index": { "type": "int", "example": "1" }
+    }
+  },
   "galleryEyebrow": "Galeri",
   "galleryTitle": "Kulüpten kareler",
   "galleryViewerTitle": "Galeri",
@@ -174,6 +183,12 @@
   "@teamEmptyTitle": { "description": "Ekibimiz bölümünde aktif üye yokken gösterilen boş durum başlığı." },
   "teamErrorMessage": "Ekip yüklenemedi.",
   "@teamErrorMessage": { "description": "Ekibimiz bölümünde veri yüklenemediğinde gösterilen hata mesajı." },
+  "teamJoinPanelTitle": "Takıma Katıl",
+  "@teamJoinPanelTitle": { "description": "Ekibimiz bölümünün altındaki koyu katılım panelinin başlığı." },
+  "teamApplicationsOpen": "Başvurular: Açık",
+  "@teamApplicationsOpen": { "description": "Katılım panelinde başvurular açıkken gösterilen durum satırı." },
+  "teamApplicationsClosed": "Başvurular: Kapalı",
+  "@teamApplicationsClosed": { "description": "Katılım panelinde başvurular kapalıyken gösterilen durum satırı." },
   "teamMemberSemantics": "{name}, {title}",
   "@teamMemberSemantics": {
     "description": "Ekibimiz bölümündeki üye kartının ekran okuyucu etiketi.",
@@ -709,6 +724,8 @@
 
   "footerAddress": "Bağlarbaşı Mahallesi, Gümüşhane Üniversitesi Merkez Kampüsü, 29100 Merkez / Gümüşhane",
   "@footerAddress": { "description": "Alt bilgi posta adresi — GEÇİCİ İÇERİK (#21): kulüp onaylı adresle güncellenecek." },
+  "footerBrandFull": "Gümüşhane Üniversitesi TEKNOFEST Kulübü",
+  "@footerBrandFull": { "description": "Alt bilgide logonun yanındaki kulübün tam adı (D-49)." },
   "footerNote": "Kulüp etkinlikleri, proje çalışmaları ve üyelik hakkında bize kulüp e-posta adresimizden ulaşabilirsiniz.",
   "@footerNote": { "description": "Alt bilgi bilgilendirme notu (kulüp içerik formu, #119)." },
   "footerUniversityLogoSemantics": "Gümüşhane Üniversitesi logosu",

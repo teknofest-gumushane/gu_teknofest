@@ -34,7 +34,8 @@ class EventViewerHeader extends StatelessWidget {
       children: [
         Text(
           meta,
-          style: tf.text.caption.copyWith(color: colors.accent),
+          // Açık pencere zemininde küçük metin kırmızı değil deep (kontrast).
+          style: tf.text.caption.copyWith(color: colors.deep),
         ),
         if (description.isNotEmpty) ...[
           TfGap.h8,

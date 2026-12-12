@@ -16,9 +16,9 @@ void main() {
 
   group('TfTypography.forWidth', () {
     test('ana başlık dar ekranda küçülür', () {
-      final mobile = TfTypography.forWidth(320).display.fontSize!;
-      final tablet = TfTypography.forWidth(768).display.fontSize!;
-      final desktop = TfTypography.forWidth(1440).display.fontSize!;
+      final mobile = TfTypography.forWidth(320).heroDisplay.fontSize!;
+      final tablet = TfTypography.forWidth(768).heroDisplay.fontSize!;
+      final desktop = TfTypography.forWidth(1440).heroDisplay.fontSize!;
 
       expect(mobile, lessThan(tablet));
       expect(tablet, lessThan(desktop));
@@ -28,7 +28,8 @@ void main() {
       final text = TfTypography.forWidth(1024);
 
       for (final style in [
-        text.display,
+        text.heroDisplay,
+        text.sectionTitle,
         text.headline,
         text.title,
         text.bodyLarge,

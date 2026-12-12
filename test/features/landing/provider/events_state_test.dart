@@ -23,7 +23,29 @@ void main() {
       expect(state.isFetching, isFalse);
       expect(state.isError, isFalse);
       expect(state.hasFetched, isFalse);
+      expect(state.isPastExpanded, isFalse);
       expect(state.isEmpty, isTrue);
+      expect(state.hasHiddenPast, isFalse);
+      expect(state.visiblePast, isEmpty);
+    });
+
+    test('visiblePast ilk pastPreviewCount kaydı verir, açılınca tamamını', () {
+      final many = [
+        for (var i = 0; i < EventsState.pastPreviewCount + 1; i++)
+          pastEvent.copyWith(id: 'p$i'),
+      ];
+      final exact = many.take(EventsState.pastPreviewCount).toList();
+
+      expect(EventsState(past: exact).hasHiddenPast, isFalse);
+      expect(EventsState(past: exact).visiblePast, exact);
+
+      final collapsed = EventsState(past: many);
+      expect(collapsed.hasHiddenPast, isTrue);
+      expect(collapsed.visiblePast, exact);
+
+      final expanded = collapsed.copyWith(isPastExpanded: true);
+      expect(expanded.hasHiddenPast, isFalse);
+      expect(expanded.visiblePast, many);
     });
 
     test('isEmpty her iki liste de boşken true, biri doluyken false döner', () {
@@ -43,6 +65,7 @@ void main() {
         isFetching: true,
         isError: true,
         hasFetched: true,
+        isPastExpanded: true,
       );
 
       final withUpcoming = base.copyWith(upcoming: const []);
@@ -79,11 +102,20 @@ void main() {
       expect(withHasFetched.isFetching, isTrue);
       expect(withHasFetched.isError, isTrue);
       expect(withHasFetched.hasFetched, isFalse);
+      expect(withHasFetched.isPastExpanded, isTrue);
+
+      final withExpanded = base.copyWith(isPastExpanded: false);
+      expect(withExpanded.upcoming, [upcomingEvent]);
+      expect(withExpanded.past, [pastEvent]);
+      expect(withExpanded.isFetching, isTrue);
+      expect(withExpanded.isError, isTrue);
+      expect(withExpanded.hasFetched, isTrue);
+      expect(withExpanded.isPastExpanded, isFalse);
 
       expect(base.copyWith(), base);
     });
 
-    test('props beş alanın tamamını içerir', () {
+    test('props altı alanın tamamını içerir', () {
       final a = EventsState(
         upcoming: [upcomingEvent],
         past: [pastEvent],
@@ -124,6 +156,17 @@ void main() {
             past: [pastEvent],
             isFetching: true,
             hasFetched: true,
+          ),
+        ),
+      );
+      expect(
+        a,
+        isNot(
+          EventsState(
+            upcoming: [upcomingEvent],
+            past: [pastEvent],
+            isFetching: true,
+            isPastExpanded: true,
           ),
         ),
       );

@@ -4,21 +4,23 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
+import 'package:gu_teknofest/features/landing/provider/events_state.dart';
+import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/section/events_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/event_tile.dart';
 import 'package:gu_teknofest/features/landing/view/widget/event_viewer_header.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/date_time_x.dart';
 import 'package:gu_teknofest/product/extension/string_x.dart';
-import 'package:gu_teknofest/product/theme/tf_colors.dart';
-import 'package:gu_teknofest/product/theme/tf_radius.dart';
-import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
+import 'package:gu_teknofest/product/widget/tf_grid_pattern.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
+import 'package:gu_teknofest/product/widget/tf_network_image.dart';
+import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
@@ -76,9 +78,40 @@ void main() {
 
   Widget wrapSection() => const SingleChildScrollView(child: EventsSection());
 
+  // Alt başlıklar büyük harfle çizilir, ekran okuyucuya özgün yazımla okunur.
+  String upcomingTitle() => l10n.eventsUpcomingTitle.trUpper();
+  String pastTitle() => l10n.eventsPastTitle.trUpper();
+
+  Finder innerScroll() => find.descendant(
+    of: find.byType(EventsSection),
+    matching: find.byType(SingleChildScrollView),
+  );
+
+  Finder tileOf(String name) =>
+      find.ancestor(of: find.text(name), matching: find.byType(EventTile));
+
   group('EventsSection · içerik ve durumlar', () {
     testWidgets(
-      'dolu durumda iki alt başlık ve etkinlikler doğru listede görünür',
+      'deep bant, 03 numaralı başlık ve ızgara deseniyle çizilir',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess([upcomingFull]));
+
+        await tester.pumpApp(wrapSection());
+
+        final frame = tester.widget<TfSectionFrame>(
+          find.byType(TfSectionFrame),
+        );
+        expect(frame.tone, TfSectionTone.deep);
+        expect(frame.number, LandingSectionId.events.number);
+        expect(frame.pattern, TfSectionPattern.grid);
+        expect(find.text('03'), findsOneWidget);
+        expect(find.byType(TfGridPattern), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'dolu durumda iki alt başlık; yaklaşan öne çıkan kartta, geçmiş zaman '
+      'çizelgesinde; iç kaydırma yok',
       (tester) async {
         await registerDependencies(
           FirebaseSuccess([upcomingFull, pastTimeOnly, pastLocationOnly]),
@@ -89,58 +122,34 @@ void main() {
         expect(find.byType(TfComingSoon), findsNothing);
         expect(find.text(l10n.eventsEyebrow.trUpper()), findsOneWidget);
         expect(find.text(l10n.eventsTitle), findsOneWidget);
-        expect(find.text(l10n.eventsUpcomingTitle), findsOneWidget);
-        expect(find.text(l10n.eventsPastTitle), findsOneWidget);
+        expect(find.text(upcomingTitle()), findsOneWidget);
+        expect(find.text(pastTitle()), findsOneWidget);
+        expect(innerScroll(), findsNothing);
 
-        final upcomingHeaderPos = tester.getTopLeft(
-          find.text(l10n.eventsUpcomingTitle),
-        );
-        final pastHeaderPos = tester.getTopLeft(
-          find.text(l10n.eventsPastTitle),
-        );
+        final upcomingHeaderPos = tester.getTopLeft(find.text(upcomingTitle()));
+        final pastHeaderPos = tester.getTopLeft(find.text(pastTitle()));
         expect(upcomingHeaderPos.dx, lessThan(pastHeaderPos.dx));
 
-        final innerScroll = find.descendant(
-          of: find.byType(EventsSection),
-          matching: find.byType(SingleChildScrollView),
+        // Yaklaşan etkinlik sol sütunda, büyük tarih bloklu öne çıkan kartta.
+        final featured = tester.widget<EventTile>(
+          tileOf('Tanışma Toplantısı'),
         );
-        expect(innerScroll, findsOneWidget);
-
-        // Yaklaşan etkinlik sol sütunda (iç kaydırma dışında) ve açıklamasıyla görünür.
-        expect(find.text('Tanışma Toplantısı'), findsOneWidget);
+        expect(featured.variant, EventTileVariant.featured);
         expect(find.text(upcomingFull.description), findsOneWidget);
-        expect(find.text('18 Şubat 2027'), findsOneWidget);
+        expect(find.text('18'), findsOneWidget);
+        expect(find.text('ŞUBAT'), findsOneWidget);
         expect(
           tester.getTopLeft(find.text('Tanışma Toplantısı')).dx,
           lessThan(pastHeaderPos.dx),
         );
-        expect(
-          find.descendant(
-            of: innerScroll,
-            matching: find.text('Tanışma Toplantısı'),
-          ),
-          findsNothing,
-        );
 
-        // Geçmiş etkinlikler sağ sütunda (iç kaydırma içinde) ve en yeni önce sıralıdır.
+        // Geçmiş etkinlikler sağ sütunda, zaman çizelgesi kartında, en yeni önce.
         expect(
-          find.descendant(of: innerScroll, matching: find.text('Teknik Gezi')),
-          findsOneWidget,
+          tester.widget<EventTile>(tileOf('Teknik Gezi')).variant,
+          EventTileVariant.timeline,
         );
-        expect(
-          find.descendant(
-            of: innerScroll,
-            matching: find.text(pastLocationOnly.description),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: innerScroll,
-            matching: find.text('Çevrim İçi Sunum'),
-          ),
-          findsOneWidget,
-        );
+        expect(find.text(pastLocationOnly.description), findsOneWidget);
+        expect(find.text('22 EKİM 2026'), findsOneWidget);
         expect(
           tester.getTopLeft(find.text('Teknik Gezi')).dx,
           greaterThanOrEqualTo(pastHeaderPos.dx),
@@ -153,6 +162,36 @@ void main() {
           tester.getTopLeft(find.text('Teknik Gezi')).dy,
           lessThan(tester.getTopLeft(find.text('Çevrim İçi Sunum')).dy),
         );
+      },
+    );
+
+    testWidgets(
+      'birden çok yaklaşan etkinlikte ilki öne çıkan, sonrakiler sade kart',
+      (tester) async {
+        final secondUpcoming = upcomingFull.copyWith(
+          id: 'e1b',
+          name: 'Bahar Atölyesi',
+          eventTime: DateTime.utc(2027, 3, 4, 9),
+        );
+        await registerDependencies(
+          FirebaseSuccess([secondUpcoming, upcomingFull]),
+        );
+
+        await tester.pumpApp(wrapSection());
+
+        expect(
+          tester.widget<EventTile>(tileOf('Tanışma Toplantısı')).variant,
+          EventTileVariant.featured,
+        );
+        expect(
+          tester.widget<EventTile>(tileOf('Bahar Atölyesi')).variant,
+          EventTileVariant.compact,
+        );
+        expect(
+          tester.getTopLeft(find.text('Tanışma Toplantısı')).dy,
+          lessThan(tester.getTopLeft(find.text('Bahar Atölyesi')).dy),
+        );
+        expect(find.text('4 MART 2027'), findsOneWidget);
       },
     );
 
@@ -211,20 +250,17 @@ void main() {
 
         await tester.pumpApp(wrapSection());
 
-        final upcomingTile = find.ancestor(
-          of: find.text('Tanışma Toplantısı'),
-          matching: find.byType(EventTile),
-        );
+        // Gün, ay, yıl, ad, bilgi satırı, açıklama.
         expect(
-          find.descendant(of: upcomingTile, matching: find.byType(Text)),
-          findsNWidgets(4),
+          find.descendant(
+            of: tileOf('Tanışma Toplantısı'),
+            matching: find.byType(Text),
+          ),
+          findsNWidgets(6),
         );
         expect(find.text(upcomingFull.description), findsOneWidget);
 
-        final whitespaceTile = find.ancestor(
-          of: find.text('Boşluklu Etkinlik'),
-          matching: find.byType(EventTile),
-        );
+        final whitespaceTile = tileOf('Boşluklu Etkinlik');
         expect(
           find.descendant(of: whitespaceTile, matching: find.byType(Text)),
           findsNWidgets(3),
@@ -245,12 +281,8 @@ void main() {
 
         await tester.pumpApp(wrapSection());
 
-        final upcomingHeaderPos = tester.getTopLeft(
-          find.text(l10n.eventsUpcomingTitle),
-        );
-        final pastHeaderPos = tester.getTopLeft(
-          find.text(l10n.eventsPastTitle),
-        );
+        final upcomingHeaderPos = tester.getTopLeft(find.text(upcomingTitle()));
+        final pastHeaderPos = tester.getTopLeft(find.text(pastTitle()));
         final emptyMsgPos = tester.getTopLeft(
           find.text(l10n.eventsUpcomingEmpty),
         );
@@ -259,15 +291,7 @@ void main() {
         expect(find.text(l10n.eventsPastEmpty), findsNothing);
         expect(emptyMsgPos.dx, lessThan(pastHeaderPos.dx));
         expect(emptyMsgPos.dy, greaterThan(upcomingHeaderPos.dy));
-
-        final innerScroll = find.descendant(
-          of: find.byType(EventsSection),
-          matching: find.byType(SingleChildScrollView),
-        );
-        expect(
-          find.descendant(of: innerScroll, matching: find.text('Teknik Gezi')),
-          findsOneWidget,
-        );
+        expect(find.text('Teknik Gezi'), findsOneWidget);
       },
     );
 
@@ -278,12 +302,16 @@ void main() {
 
       await tester.pumpApp(wrapSection());
 
-      final pastHeaderPos = tester.getTopLeft(find.text(l10n.eventsPastTitle));
+      final pastHeaderPos = tester.getTopLeft(find.text(pastTitle()));
       final emptyMsgPos = tester.getTopLeft(find.text(l10n.eventsPastEmpty));
 
       expect(find.text(l10n.eventsPastEmpty), findsOneWidget);
       expect(find.text(l10n.eventsUpcomingEmpty), findsNothing);
-      expect(emptyMsgPos.dx, greaterThanOrEqualTo(pastHeaderPos.dx));
+      // Mesaj sağ sütunda: öne çıkan kartın sağında, alt başlığın altında.
+      expect(
+        emptyMsgPos.dx,
+        greaterThan(tester.getTopRight(tileOf('Tanışma Toplantısı')).dx),
+      );
       expect(emptyMsgPos.dy, greaterThan(pastHeaderPos.dy));
       expect(
         tester.getTopLeft(find.text('Tanışma Toplantısı')).dx,
@@ -297,9 +325,14 @@ void main() {
       await tester.pumpApp(wrapSection());
 
       expect(find.byType(TfEmptyState), findsOneWidget);
+      // Koyu (deep) bantta okunur olması için açık renkli çizilir.
+      expect(
+        tester.widget<TfEmptyState>(find.byType(TfEmptyState)).onBrand,
+        isTrue,
+      );
       expect(find.text(l10n.eventsEmptyTitle), findsOneWidget);
-      expect(find.text(l10n.eventsUpcomingTitle), findsNothing);
-      expect(find.text(l10n.eventsPastTitle), findsNothing);
+      expect(find.text(upcomingTitle()), findsNothing);
+      expect(find.text(pastTitle()), findsNothing);
     });
 
     testWidgets('hata durumunda TfErrorState görünür ve Tekrar dene çalışır', (
@@ -312,6 +345,10 @@ void main() {
       await tester.pumpApp(wrapSection());
 
       expect(find.byType(TfErrorState), findsOneWidget);
+      expect(
+        tester.widget<TfErrorState>(find.byType(TfErrorState)).onBrand,
+        isTrue,
+      );
       expect(find.text(l10n.eventsErrorMessage), findsOneWidget);
       expect(fake.fetchCount, 1);
 
@@ -344,28 +381,113 @@ void main() {
       },
     );
 
-    testWidgets('alt başlıklar ekran okuyucuya başlık olarak bildirilir', (
+    testWidgets(
+      'alt başlıklar ve öne çıkan tarih ekran okuyucuya özgün yazımla okunur',
+      (tester) async {
+        await registerDependencies(
+          FirebaseSuccess([upcomingFull, pastLocationOnly]),
+        );
+        final semantics = tester.ensureSemantics();
+        try {
+          await tester.pumpApp(wrapSection());
+
+          expect(
+            tester.getSemantics(find.text(upcomingTitle())),
+            isSemantics(label: l10n.eventsUpcomingTitle, isHeader: true),
+          );
+          expect(
+            tester.getSemantics(find.text(pastTitle())),
+            isSemantics(label: l10n.eventsPastTitle, isHeader: true),
+          );
+          expect(find.bySemanticsLabel('18 Şubat 2027'), findsOneWidget);
+        } finally {
+          semantics.dispose();
+        }
+      },
+    );
+  });
+
+  group('EventsSection · zaman çizelgesi ve Tümünü göster', () {
+    List<EventModel> manyPastEvents(int count) => [
+      upcomingFull,
+      for (var i = 0; i < count; i++)
+        EventModel(
+          id: 'p$i',
+          name: 'Geçmiş Etkinlik ${i + 1}',
+          description: 'Uzun açıklama satırı ile geçmiş liste.',
+          eventTime: DateTime.utc(2026, 10, 20 - i, 12),
+          location: 'Gümüşhane Üniversitesi',
+          place: 'Salon ${i + 1}',
+        ),
+    ];
+
+    Finder timelineTiles() => find.byWidgetPredicate(
+      (widget) =>
+          widget is EventTile && widget.variant == EventTileVariant.timeline,
+    );
+
+    testWidgets(
+      'ilk altı geçmiş etkinlik gösterilir; Tümünü göster kalanları açar ve '
+      'kaybolur',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess(manyPastEvents(8)));
+
+        await tester.pumpApp(wrapSection());
+
+        expect(timelineTiles(), findsNWidgets(EventsState.pastPreviewCount));
+        expect(find.text('Geçmiş Etkinlik 6'), findsOneWidget);
+        expect(find.text('Geçmiş Etkinlik 7'), findsNothing);
+        final showAll = find.widgetWithText(TfButton, l10n.eventsPastShowAll);
+        expect(showAll, findsOneWidget);
+        expect(tester.widget<TfButton>(showAll).variant, TfButtonVariant.ghost);
+
+        await tester.ensureVisible(showAll);
+        await tester.tap(showAll);
+        await tester.pumpAndSettle();
+
+        expect(timelineTiles(), findsNWidgets(8));
+        expect(find.text('Geçmiş Etkinlik 8'), findsOneWidget);
+        expect(find.text(l10n.eventsPastShowAll), findsNothing);
+      },
+    );
+
+    testWidgets('altı ya da daha az geçmiş etkinlikte Tümünü göster yok', (
       tester,
     ) async {
       await registerDependencies(
-        FirebaseSuccess([upcomingFull, pastLocationOnly]),
+        FirebaseSuccess(manyPastEvents(EventsState.pastPreviewCount)),
       );
-      final semantics = tester.ensureSemantics();
-      try {
+
+      await tester.pumpApp(wrapSection());
+
+      expect(timelineTiles(), findsNWidgets(EventsState.pastPreviewCount));
+      expect(find.text(l10n.eventsPastShowAll), findsNothing);
+    });
+
+    testWidgets(
+      'her geçmiş kartın solunda zaman çizelgesi noktası ve dikey çizgi vardır',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess(manyPastEvents(3)));
+
         await tester.pumpApp(wrapSection());
 
-        expect(
-          tester.getSemantics(find.text(l10n.eventsUpcomingTitle)),
-          isSemantics(label: l10n.eventsUpcomingTitle, isHeader: true),
+        final firstTile = timelineTiles().first;
+        final firstLeft = tester.getTopLeft(firstTile).dx;
+        final dots = find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).shape == BoxShape.circle &&
+              (widget.decoration! as BoxDecoration).boxShadow != null,
         );
-        expect(
-          tester.getSemantics(find.text(l10n.eventsPastTitle)),
-          isSemantics(label: l10n.eventsPastTitle, isHeader: true),
-        );
-      } finally {
-        semantics.dispose();
-      }
-    });
+        expect(dots, findsNWidgets(3));
+        for (final element in dots.evaluate()) {
+          final box = element.renderObject! as RenderBox;
+          final dotRight = box.localToGlobal(Offset.zero).dx + box.size.width;
+          expect(dotRight, lessThan(firstLeft));
+        }
+      },
+    );
   });
 
   group('EventsSection · responsive düzen ve taşma', () {
@@ -375,7 +497,7 @@ void main() {
         EventModel(
           id: 'p$i',
           name: 'Geçmiş Etkinlik ${i + 1}',
-          description: 'Uzun açıklama satırı ile geçmiş liste kaydırması.',
+          description: 'Uzun açıklama satırı ile geçmiş liste.',
           eventTime: DateTime.utc(2026, 10, 20 - i, 12),
           location: 'Gümüşhane Üniversitesi',
           place: 'Salon ${i + 1}',
@@ -384,7 +506,8 @@ void main() {
 
     for (final size in [TfTestSizes.desktop, TfTestSizes.wide]) {
       testWidgets(
-        '${size.width.toInt()} px masaüstünde iki sütun, odak çerçeveli iç kaydırma ve serbest sayfa kaydırması',
+        '${size.width.toInt()} px masaüstünde 5 : 7 iki sütun, iç kaydırma '
+        'yok ve sayfa kaydırması serbest',
         (tester) async {
           await registerDependencies(FirebaseSuccess(manyPastEvents()));
           final outerController = ScrollController();
@@ -400,69 +523,22 @@ void main() {
             size: size,
           );
 
-          final upcomingPos = tester.getTopLeft(
-            find.text(l10n.eventsUpcomingTitle),
-          );
-          final pastPos = tester.getTopLeft(find.text(l10n.eventsPastTitle));
+          final upcomingPos = tester.getTopLeft(find.text(upcomingTitle()));
+          final pastPos = tester.getTopLeft(find.text(pastTitle()));
           expect(upcomingPos.dy, pastPos.dy);
           expect(upcomingPos.dx, lessThan(pastPos.dx));
+          expect(innerScroll(), findsNothing);
 
-          final innerScroll = find.descendant(
-            of: find.byType(EventsSection),
-            matching: find.byType(SingleChildScrollView),
-          );
-          expect(innerScroll, findsOneWidget);
-          final scrollWidget = tester.widget<SingleChildScrollView>(
-            innerScroll,
-          );
-          expect(scrollWidget.primary, isFalse);
-          expect(
-            tester.getSize(innerScroll).height,
-            lessThanOrEqualTo(TfSizes.pastEventsMaxHeight),
-          );
+          final featuredWidth = tester
+              .getSize(tileOf('Tanışma Toplantısı'))
+              .width;
+          final timelineWidth = tester
+              .getSize(tileOf('Geçmiş Etkinlik 1'))
+              .width;
+          expect(featuredWidth, lessThan(timelineWidth));
 
-          final controller = scrollWidget.controller!;
-          expect(controller.position.maxScrollExtent, greaterThan(0));
-          expect(outerController.position.maxScrollExtent, greaterThan(0));
-
-          final focusBoxFinder = find
-              .ancestor(of: innerScroll, matching: find.byType(DecoratedBox))
-              .first;
-          BoxDecoration focusDecoration() =>
-              tester.widget<DecoratedBox>(focusBoxFinder).decoration
-                  as BoxDecoration;
-
-          // Odak öncesinde çerçeve görünmezdir.
-          expect(
-            focusDecoration().border,
-            Border.all(color: Colors.transparent, width: TfSizes.focusRing),
-          );
-
-          // Klavyeyle Tab odağında görünür çerçeve çizilir ve aşağı okla iç liste kaydırılır.
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-          await tester.pump();
-          expect(
-            focusDecoration().border,
-            Border.all(color: TfColors.light.primary, width: TfSizes.focusRing),
-          );
-          expect(focusDecoration().borderRadius, TfRadius.lgAll);
-
-          await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
-          await tester.pumpAndSettle();
-          expect(controller.offset, greaterThan(0));
-          expect(outerController.offset, 0);
-
-          // Odak ayrılınca çerçeve kaybolur.
-          FocusManager.instance.primaryFocus?.unfocus();
-          await tester.pumpAndSettle();
-          expect(
-            focusDecoration().border,
-            Border.all(color: Colors.transparent, width: TfSizes.focusRing),
-          );
-
-          // Dış sayfa kaydırması kilitlenmez.
           await tester.drag(
-            find.text(l10n.eventsUpcomingTitle),
+            find.text(upcomingTitle()),
             const Offset(0, -200),
           );
           await tester.pumpAndSettle();
@@ -479,17 +555,11 @@ void main() {
 
           await tester.pumpApp(wrapSection(), size: size);
 
-          final upcomingTop = tester
-              .getTopLeft(find.text(l10n.eventsUpcomingTitle))
-              .dy;
-          final pastTop = tester.getTopLeft(find.text(l10n.eventsPastTitle)).dy;
+          final upcomingTop = tester.getTopLeft(find.text(upcomingTitle())).dy;
+          final pastTop = tester.getTopLeft(find.text(pastTitle())).dy;
           expect(pastTop, greaterThan(upcomingTop));
-
-          final innerScroll = find.descendant(
-            of: find.byType(EventsSection),
-            matching: find.byType(SingleChildScrollView),
-          );
-          expect(innerScroll, findsNothing);
+          expect(innerScroll(), findsNothing);
+          expect(tester.takeException(), isNull);
         },
       );
     }
@@ -508,10 +578,20 @@ void main() {
           eventTime: DateTime.utc(2027, 2, 18, 13),
           location: 'Gümüşhane Üniversitesi Mühendislik ve Doğa Bilimleri',
           place: 'Merkez Konferans ve Seminer Salonu',
+          images: const [
+            EventImageModel(
+              path: 'events/long/20261001T120000Z_00000000000000d1.jpg',
+              title: 'Uzun görsel başlığı',
+            ),
+          ],
         );
         await registerDependencies(
           FirebaseSuccess([
             longEvent,
+            longEvent.copyWith(
+              id: 'long-2',
+              eventTime: DateTime.utc(2027, 3, 18, 13),
+            ),
             longEvent.copyWith(
               id: 'long-past',
               eventTime: DateTime.utc(2026, 10, 1, 13),
@@ -522,7 +602,7 @@ void main() {
         await tester.pumpApp(wrapSection(), size: size);
 
         expect(tester.takeException(), isNull);
-        expect(find.byType(EventTile), findsNWidgets(2));
+        expect(find.byType(EventTile), findsNWidgets(3));
       });
     }
   });
@@ -664,6 +744,28 @@ void main() {
 
         expect(find.text(l10n.viewerCounter(2, 2)), findsOneWidget);
         expect(find.text('Grup Çalışması'), findsAtLeastNWidgets(1));
+        expect(find.text('Takım masaları.'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'küçük görsele basınca pencere o görselden açılır',
+      (tester) async {
+        await registerDependencies(FirebaseSuccess([pastTwoImages]));
+
+        await tester.pumpApp(wrapSection());
+
+        final thumbs = find.descendant(
+          of: tileOf(pastTwoImages.name),
+          matching: find.byType(TfNetworkImage),
+        );
+        expect(thumbs, findsNWidgets(2));
+
+        await tester.tap(thumbs.at(1));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(TfDialog), findsOneWidget);
+        expect(find.text(l10n.viewerCounter(2, 2)), findsOneWidget);
         expect(find.text('Takım masaları.'), findsOneWidget);
       },
     );

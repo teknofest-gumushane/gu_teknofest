@@ -61,19 +61,6 @@ void main() {
       expect(_border(tester).width, TfSizes.borderThin);
     });
 
-    testWidgets('glass: zemin glass, kenarlık glassBorder, gölge yok', (
-      tester,
-    ) async {
-      await tester.pumpApp(
-        Center(child: TfCard(glass: true, child: Text(l10n.heroTitle))),
-      );
-
-      final decoration = _decoration(tester);
-      expect(decoration.color, colors.glass);
-      expect(decoration.boxShadow, isNull);
-      expect(_border(tester).color, colors.glassBorder);
-    });
-
     testWidgets('içerik kartın köşelerine göre kırpılır', (tester) async {
       await tester.pumpApp(
         Center(child: TfCard(child: Text(l10n.heroTitle))),

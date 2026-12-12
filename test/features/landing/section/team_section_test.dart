@@ -6,15 +6,19 @@ import 'package:get_it/get_it.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/features/landing/provider/club_info_view_model.dart';
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
+import 'package:gu_teknofest/features/landing/view/widget/join_panel.dart';
 import 'package:gu_teknofest/features/landing/view/widget/member_card.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
+import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
 import 'package:gu_teknofest/product/widget/tf_empty_state.dart';
 import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_external_link.dart';
+import 'package:gu_teknofest/product/widget/tf_grid_pattern.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_network_image.dart';
+import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
@@ -321,7 +325,7 @@ void main() {
 
     for (final entry in <Size, int>{
       TfTestSizes.mobile: 1,
-      TfTestSizes.tablet: 2,
+      TfTestSizes.tablet: 3,
       TfTestSizes.desktop: 3,
       TfTestSizes.wide: 3,
     }.entries) {
@@ -384,8 +388,143 @@ void main() {
             if ((y - firstRowY).abs() < 1) firstRowCount++;
           }
           expect(firstRowCount, entry.value);
+
+          // Bir satırdaki kartlar aynı yüksekliktedir ve en fazla 260 px'tir.
+          final firstHeight = tester
+              .getSize(find.byType(MemberCard).first)
+              .height;
+          for (var i = 0; i < firstRowCount; i++) {
+            final size = tester.getSize(find.byType(MemberCard).at(i));
+            expect(size.height, moreOrLessEquals(firstHeight));
+            expect(
+              size.width,
+              lessThanOrEqualTo(TfSizes.memberCardMaxWidth + 0.01),
+            );
+          }
+          expect(find.byType(JoinPanel), findsOneWidget);
         },
       );
     }
+
+    for (final entry in <Size, int>{
+      TfTestSizes.mobile: 1,
+      TfTestSizes.tablet: 3,
+      TfTestSizes.desktop: 5,
+      TfTestSizes.wide: 5,
+    }.entries) {
+      testWidgets(
+        'beş üyede ilk satır ${entry.value} kart, satırlar ortalı ve taşma '
+        'yok — ${entry.key}',
+        (tester) async {
+          await registerDependencies(
+            FirebaseSuccess([
+              for (var i = 1; i <= 5; i++)
+                MemberModel(
+                  id: 'f$i',
+                  name: 'Örnek Üye $i',
+                  title: 'Komite Lideri',
+                  description: 'Bilgisayar Mühendisliği, $i. sınıf',
+                  displayOrder: i,
+                ),
+            ]),
+          );
+
+          await tester.pumpApp(
+            Scaffold(
+              body: SingleChildScrollView(child: TeamSection(onJoin: () {})),
+            ),
+            size: entry.key,
+          );
+
+          expect(find.byType(MemberCard), findsNWidgets(5));
+          expect(tester.takeException(), isNull);
+
+          final firstRowY = tester.getTopLeft(find.byType(MemberCard).first).dy;
+          var firstRowCount = 0;
+          for (var i = 0; i < 5; i++) {
+            final y = tester.getTopLeft(find.byType(MemberCard).at(i)).dy;
+            if ((y - firstRowY).abs() < 1) firstRowCount++;
+          }
+          expect(firstRowCount, entry.value);
+
+          // İlk satır yatayda ortalıdır.
+          final left = tester.getTopLeft(find.byType(MemberCard).first).dx;
+          final right = tester
+              .getTopRight(find.byType(MemberCard).at(firstRowCount - 1))
+              .dx;
+          expect(left, moreOrLessEquals(entry.key.width - right, epsilon: 1));
+        },
+      );
+    }
+
+    testWidgets('uzay başlığı: "05" numarası ve kırmızı çizgi görünür', (
+      tester,
+    ) async {
+      await registerDependencies(const FirebaseSuccess(_threeMembers));
+
+      await tester.pumpApp(
+        Scaffold(
+          body: SingleChildScrollView(child: TeamSection(onJoin: () {})),
+        ),
+      );
+
+      final frame = tester.widget<TfSectionFrame>(find.byType(TfSectionFrame));
+      expect(frame.tone, TfSectionTone.surface);
+      expect(find.text('05'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('tf-section-accent-bar')),
+        findsOneWidget,
+      );
+      expect(find.byType(TfDotPattern), findsOneWidget);
+    });
+
+    testWidgets(
+      'katılım paneli kulüp bilgisinden başvuru durumunu gösterir',
+      (tester) async {
+        await registerDependencies(
+          const FirebaseSuccess(_threeMembers),
+          clubInfoResult: const FirebaseSuccess(
+            ClubInfoModel(contactEmail: _clubEmail, isApplicationOpen: true),
+          ),
+        );
+
+        await tester.pumpApp(
+          Scaffold(
+            body: SingleChildScrollView(child: TeamSection(onJoin: () {})),
+          ),
+        );
+
+        // Kulüp bilgisi gelmeden durum satırı yok.
+        expect(find.text(l10n.teamApplicationsOpen), findsNothing);
+        expect(find.text(l10n.teamApplicationsClosed), findsNothing);
+
+        await fetchClubInfo(tester);
+        expect(find.text(l10n.teamJoinPanelTitle), findsOneWidget);
+        expect(find.text(l10n.teamApplicationsOpen), findsOneWidget);
+        expect(
+          tester.widget<JoinPanel>(find.byType(JoinPanel)).isApplicationOpen,
+          isTrue,
+        );
+      },
+    );
+
+    testWidgets('başvurular kapalıysa katılım panelinde "Kapalı" yazar', (
+      tester,
+    ) async {
+      await registerDependencies(
+        const FirebaseSuccess(_threeMembers),
+        clubInfoResult: const FirebaseSuccess(ClubInfoModel()),
+      );
+
+      await tester.pumpApp(
+        Scaffold(
+          body: SingleChildScrollView(child: TeamSection(onJoin: () {})),
+        ),
+      );
+      await fetchClubInfo(tester);
+
+      expect(find.text(l10n.teamApplicationsClosed), findsOneWidget);
+      expect(find.text(l10n.teamApplicationsOpen), findsNothing);
+    });
   });
 }

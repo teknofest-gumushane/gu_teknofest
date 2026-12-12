@@ -88,6 +88,9 @@ abstract final class TfIcons {
   static const TfIconData visibilityOff = TfMaterialIconData(
     Icons.visibility_off_outlined,
   );
+  static const TfIconData expand = TfMaterialIconData(
+    Icons.open_in_full_rounded,
+  );
   static const TfIconData dashboard = TfMaterialIconData(
     Icons.dashboard_outlined,
   );
