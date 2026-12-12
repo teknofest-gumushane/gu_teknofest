@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gu_teknofest/features/landing/view/landing_section_id.dart';
 import 'package:gu_teknofest/features/landing/view/landing_view.dart';
@@ -9,6 +10,7 @@ import 'package:gu_teknofest/features/landing/view/section/projects_section.dart
 import 'package:gu_teknofest/features/landing/view/section/socials_section.dart';
 import 'package:gu_teknofest/features/landing/view/section/team_section.dart';
 import 'package:gu_teknofest/features/landing/view/widget/join_form_dialog.dart';
+import 'package:gu_teknofest/features/landing/view/widget/join_panel.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_drawer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_footer.dart';
 import 'package:gu_teknofest/features/landing/view/widget/landing_header.dart';
@@ -438,89 +440,287 @@ void main() {
   });
 
   group('LandingView · hareketli arka plan (D-52)', () {
-    // [type] türündeki, hero dışında kalan widget öğeleri.
-    List<Element> outsideHero(Type type) {
-      final inHero = find
-          .descendant(
-            of: find.byType(HeroSection, skipOffstage: false),
-            matching: find.byType(type, skipOffstage: false),
-            skipOffstage: false,
+    // Yalnız göz kırpan koyu bantlar (her birinin kendi saati var).
+    final twinkleBands = <String, Finder>{
+      'Projeler': find.byType(ProjectsSection, skipOffstage: false),
+      'Sosyal medya': find.byType(SocialsSection, skipOffstage: false),
+      'Katılım paneli': find.byType(JoinPanel, skipOffstage: false),
+      'Alt bilgi': find.byType(LandingFooter, skipOffstage: false),
+    };
+    // #125'ten önce yıldızı olmayan bantlar: yıldızlar yalnız saat
+    // çalışırken çizilir, hareket azaltmada görüntü bugünküyle aynı kalır.
+    const motionOnlyBands = {'Projeler', 'Alt bilgi'};
+    final hero = find.byType(HeroSection, skipOffstage: false);
+
+    Finder under(Finder parent, Type type) => find.descendant(
+      of: parent,
+      matching: find.byType(type, skipOffstage: false),
+      skipOffstage: false,
+    );
+
+    // [parent] altındaki tek TfSpaceBackdrop.
+    TfSpaceBackdrop backdropOf(WidgetTester tester, Finder parent) =>
+        tester.widget<TfSpaceBackdrop>(under(parent, TfSpaceBackdrop));
+
+    // [element] altındaki süsleme ressamları.
+    List<CustomPainter> paintersUnder(WidgetTester tester, Element element) =>
+        tester
+            .widgetList<CustomPaint>(
+              find.descendant(
+                of: find.byElementPredicate((e) => e == element),
+                matching: find.byType(CustomPaint, skipOffstage: false),
+                skipOffstage: false,
+              ),
+            )
+            .map((paint) => paint.painter)
+            .nonNulls
+            .toList();
+
+    Object? clockOf(CustomPainter painter) => switch (painter) {
+      TfStarFieldPainter(:final clock) => clock,
+      TfOrbitPainter(:final clock) => clock,
+      TfShootingStarPainter(:final clock) => clock,
+      _ => null,
+    };
+
+    // [parent] altındaki (tek) yıldız alanının saati.
+    ValueListenable<double>? starClock(WidgetTester tester, Finder parent) {
+      final painters = tester
+          .widgetList<CustomPaint>(
+            find.descendant(
+              of: under(parent, TfStarField),
+              matching: find.byType(CustomPaint, skipOffstage: false),
+              skipOffstage: false,
+            ),
           )
-          .evaluate()
-          .toSet();
+          .map((paint) => paint.painter! as TfStarFieldPainter)
+          .toList();
+      return painters.first.clock;
+    }
+
+    // [parents] dışında kalan [type] öğeleri.
+    List<Element> outside(List<Finder> parents, Type type) {
+      final inside = {
+        for (final parent in parents) ...under(parent, type).evaluate(),
+      };
       return find
           .byType(type, skipOffstage: false)
           .evaluate()
-          .where((element) => !inHero.contains(element))
+          .where((element) => !inside.contains(element))
           .toList();
     }
 
-    // [element] altındaki süsleme ressamlarının saati.
-    List<Object?> clocksUnder(WidgetTester tester, Element element) => tester
-        .widgetList<CustomPaint>(
-          find.descendant(
-            of: find.byElementPredicate((e) => e == element),
-            matching: find.byType(CustomPaint, skipOffstage: false),
-            skipOffstage: false,
-          ),
-        )
-        .map(
-          (paint) => switch (paint.painter) {
-            TfStarFieldPainter(:final clock) => clock,
-            TfOrbitPainter(:final clock) => clock,
-            _ => null,
-          },
-        )
-        .toList();
-
-    void expectOnlyHeroMoves(WidgetTester tester) {
-      final backdrop = find.byType(TfSpaceBackdrop, skipOffstage: false);
-      expect(backdrop, findsOneWidget);
+    void expectMotionRule(WidgetTester tester, {required bool running}) {
+      // Tam beş saat: hero (tam hareket) ve dört koyu bant (göz kırpma).
       expect(
-        find.ancestor(
-          of: backdrop,
-          matching: find.byType(HeroSection, skipOffstage: false),
-        ),
-        findsOneWidget,
+        find.byType(TfSpaceBackdrop, skipOffstage: false),
+        findsNWidgets(1 + twinkleBands.length),
       );
-      expect(outsideHero(TfShootingStar), isEmpty);
-
-      final stars = outsideHero(TfStarField);
-      final orbits = outsideHero(TfOrbitRings);
-      // Hero dışında da yıldızlı koyu bantlar ve halkalar var: durağanlar.
-      expect(stars, isNotEmpty);
-      expect(orbits, isNotEmpty);
-      for (final element in stars) {
-        expect((element.widget as TfStarField).animated, isFalse);
-        expect(clocksUnder(tester, element).nonNulls, isEmpty);
+      expect(backdropOf(tester, hero).motion, TfSpaceMotion.full);
+      for (final MapEntry(:key, :value) in twinkleBands.entries) {
+        expect(
+          backdropOf(tester, value).motion,
+          TfSpaceMotion.twinkle,
+          reason: key,
+        );
+        // Bant yıldızları hareketli ama kaymaz; kayan yıldız yok; halkalar
+        // durağan.
+        final stars = under(value, TfStarField).evaluate().toList();
+        expect(stars, hasLength(1), reason: key);
+        final field = stars.single.widget as TfStarField;
+        expect(field.animated, isTrue);
+        expect(field.motionOnly, motionOnlyBands.contains(key), reason: key);
+        final starPainters = paintersUnder(
+          tester,
+          stars.single,
+        ).whereType<TfStarFieldPainter>();
+        if (!running && field.motionOnly) {
+          // Hareket yokken bu bantlarda yıldız çizilmez (önceki görüntü).
+          expect(starPainters, isEmpty, reason: key);
+        } else {
+          final painter = starPainters.single;
+          expect(painter.clock != null, running, reason: key);
+          expect(painter.drift, isFalse, reason: key);
+        }
+        expect(under(value, TfShootingStar), findsNothing, reason: key);
+        for (final orbit in under(value, TfOrbitRings).evaluate()) {
+          expect((orbit.widget as TfOrbitRings).animated, isFalse);
+          expect(paintersUnder(tester, orbit).map(clockOf).nonNulls, isEmpty);
+        }
       }
-      for (final element in orbits) {
-        expect((element.widget as TfOrbitRings).animated, isFalse);
-        expect(clocksUnder(tester, element).nonNulls, isEmpty);
+
+      // Hero: kayan yıldız katmanı, kayan yıldızlar ve ek yıldız katmanı.
+      final heroStars = paintersUnder(
+        tester,
+        under(hero, TfStarField).evaluate().single,
+      ).whereType<TfStarFieldPainter>().single;
+      expect(heroStars.density, TfStarDensity.hero);
+      expect(heroStars.clock != null, running);
+      expect(heroStars.drift, running);
+      expect(under(hero, TfShootingStar), findsOneWidget);
+
+      // Kartlar (etkinlik, üye, hakkımızda listesi) ve diğer bantlar
+      // (galeri) durağan.
+      final parents = [hero, ...twinkleBands.values];
+      expect(outside(parents, TfShootingStar), isEmpty);
+      final stillStars = outside(parents, TfStarField);
+      final stillOrbits = outside(parents, TfOrbitRings);
+      expect(stillStars, isNotEmpty);
+      expect(stillOrbits, isNotEmpty);
+      for (final element in [...stillStars, ...stillOrbits]) {
+        final widget = element.widget;
+        expect(
+          (widget is TfStarField && widget.animated) ||
+              (widget is TfOrbitRings && widget.animated),
+          isFalse,
+          reason: '$widget',
+        );
+        expect(paintersUnder(tester, element).map(clockOf).nonNulls, isEmpty);
       }
     }
 
-    testWidgets("hareket yalnız hero'da; diğer bantlar, kartlar ve katılım "
-        'paneli durağan', (tester) async {
+    Future<void> pumpFrames(WidgetTester tester, [int count = 10]) async {
+      for (var i = 0; i < count; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    testWidgets("tam hareket yalnız hero'da; Projeler, Sosyal medya, katılım "
+        'paneli ve alt bilgi yalnız göz kırpar; kartlar durağan', (
+      tester,
+    ) async {
       allowSpaceMotion();
       await tester.pumpApp(
         const LandingView(),
         size: TfTestSizes.wide,
         settle: false,
       );
-      for (var i = 0; i < 10; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
+      await pumpFrames(tester);
       expect(tester.binding.hasScheduledFrame, isTrue);
-      expectOnlyHeroMoves(tester);
+      expectMotionRule(tester, running: true);
 
-      // Sayfanın sonuna inince (hero ekran dışı) saat durur; bölümler yine
-      // durağandır.
+      // Sayfanın sonuna inince kural aynı.
+      final controller = pageController(tester);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await pumpFrames(tester);
+      expectMotionRule(tester, running: true);
+    });
+
+    testWidgets('her bandın saati yalnız bant ekrandayken ilerler', (
+      tester,
+    ) async {
+      allowSpaceMotion();
+      await tester.pumpApp(
+        const LandingView(),
+        size: TfTestSizes.wide,
+        settle: false,
+      );
+      await pumpFrames(tester, 3);
+
+      final bands = {'Hero': hero, ...twinkleBands};
+      final clocks = {
+        for (final MapEntry(:key, :value) in bands.entries)
+          key: starClock(tester, value)!,
+      };
+
+      for (final MapEntry(:key, :value) in bands.entries) {
+        await tester.ensureVisible(value);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 50));
+        final box = tester.getRect(value);
+        final before = {
+          for (final entry in clocks.entries) entry.key: entry.value.value,
+        };
+        await pumpFrames(tester, 3);
+
+        expect(clocks[key]!.value, greaterThan(before[key]!), reason: key);
+        // Ekranla kesişmeyen bantların saati donuk.
+        for (final MapEntry(key: other, value: finder) in bands.entries) {
+          final rect = tester.getRect(finder);
+          final visible = rect.bottom > 0 && rect.top < TfTestSizes.wide.height;
+          if (!visible) {
+            expect(
+              clocks[other]!.value,
+              before[other],
+              reason: '$key görünürken $other ($rect, $box)',
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('göz kırpan bantlar ekrandayken bölümler her karede yeniden '
+        'kurulmaz', (tester) async {
+      allowSpaceMotion();
+      await tester.pumpApp(
+        const LandingView(),
+        size: TfTestSizes.wide,
+        settle: false,
+      );
+      for (final band in twinkleBands.values) {
+        await tester.ensureVisible(band);
+        // Belirme animasyonları (bir kez) biter.
+        await pumpFrames(tester);
+
+        final rebuilt = <Widget>[];
+        debugOnRebuildDirtyWidget = (element, builtOnce) =>
+            rebuilt.add(element.widget);
+        try {
+          for (var i = 0; i < 10; i++) {
+            await tester.pump(const Duration(milliseconds: 50));
+          }
+        } finally {
+          debugOnRebuildDirtyWidget = null;
+        }
+        expect(tester.binding.hasScheduledFrame, isTrue);
+        expect(rebuilt, isEmpty);
+      }
+    });
+
+    testWidgets('hareket azaltma açıkken her şey durağan: saat yok, kayan '
+        'yıldız yok, pumpAndSettle biter', (tester) async {
+      allowSpaceMotion();
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: const LandingView(),
+          ),
+        ),
+        size: TfTestSizes.wide,
+      );
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expectMotionRule(tester, running: false);
+      final all = find.byType(CustomPaint, skipOffstage: false);
+      final painters = tester
+          .widgetList<CustomPaint>(all)
+          .map((paint) => paint.painter)
+          .nonNulls;
+      expect(painters.map(clockOf).nonNulls, isEmpty);
+      expect(painters.whereType<TfShootingStarPainter>(), isEmpty);
+
       final controller = pageController(tester);
       controller.jumpTo(controller.position.maxScrollExtent);
       await tester.pumpAndSettle();
       expect(tester.binding.hasScheduledFrame, isFalse);
-      expectOnlyHeroMoves(tester);
     });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('$size: hareket sürerken sayfanın hiçbir yerinde taşma '
+          'yok', (tester) async {
+        allowSpaceMotion();
+        await tester.pumpApp(const LandingView(), size: size, settle: false);
+        await pumpFrames(tester, 5);
+        expect(tester.takeException(), isNull);
+
+        final controller = pageController(tester);
+        final max = controller.position.maxScrollExtent;
+        for (final fraction in [0.25, 0.5, 0.75, 1.0]) {
+          controller.jumpTo(max * fraction);
+          await pumpFrames(tester, 5);
+          expect(tester.takeException(), isNull, reason: '$fraction');
+        }
+      });
+    }
   });
 }

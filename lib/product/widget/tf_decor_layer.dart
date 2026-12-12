@@ -6,10 +6,11 @@ import 'package:flutter/widgets.dart';
 /// okuyucudan gizlenir (`ExcludeSemantics`) ve ayrı bir çizim katmanındadır
 /// (`RepaintBoundary`); üstündeki içerik değişince yeniden çizilmez.
 ///
-/// Varsayılan olarak durağandır. Hareket yalnız hero arka planında ve isteğe
-/// bağlıdır (D-52): hareketli ressam `CustomPainter(repaint: …)` ile
-/// `TfSpaceBackdrop` saatini dinler, her karede yalnız bu katman yeniden
-/// çizilir (widget yeniden kurulmaz); o durumda [willChange] açılır.
+/// Varsayılan olarak durağandır. Hareket isteğe bağlıdır (D-52: hero tam
+/// hareket, koyu bantlar yalnız göz kırpma): hareketli ressam
+/// `CustomPainter(repaint: …)` ile `TfSpaceBackdrop` saatini dinler, her
+/// karede yalnız bu katman yeniden çizilir (widget yeniden kurulmaz); o
+/// durumda [willChange] açılır.
 class TfDecorLayer extends StatelessWidget {
   /// Katman oluşturur.
   const TfDecorLayer({

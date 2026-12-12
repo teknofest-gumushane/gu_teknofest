@@ -9,8 +9,13 @@ import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 
 /// [TfStarField] yoğunluğu.
 enum TfStarDensity {
-  /// İki katman (biri kırmızı yıldızlı): hero.
+  /// İki katman (biri kırmızı yıldızlı).
   dense,
+
+  /// Hero: durağan çizimi [dense] ile aynıdır; tam hareketteyken
+  /// ([TfSpaceMotion.full]) üçüncü bir katman ([TfDecor.starsHeroExtra])
+  /// eklenir ve yıldız sayısı yaklaşık %50 artar.
+  hero,
 
   /// Tek katman, soluk: koyu kartlar, bantlar.
   sparse,
@@ -27,17 +32,23 @@ enum TfStarDensity {
 /// deseni tekrarlamaz. Bulunduğu alanı doldurur (genelde `Positioned.fill`).
 ///
 /// Varsayılan olarak durağandır. [animated] açıksa ve üstte saati çalışan bir
-/// [TfSpaceBackdrop] varsa (yalnız hero, D-52) yıldızlar göz kırpar ve
-/// katmanlar farklı hızlarda yatay kayar; saat yoksa (hareket azaltma açık)
-/// durağan görüntü çizilir.
+/// [TfSpaceBackdrop] varsa (D-52) yıldızlar göz kırpar; arka plan tam
+/// hareketteyse ([TfSpaceMotion.full], hero) katmanlar ayrıca farklı
+/// hızlarda yatay kayar, yalnız göz kırpma kipinde ([TfSpaceMotion.twinkle],
+/// koyu bantlar) yerinde kalır. Saat yoksa (hareket azaltma açık) durağan
+/// görüntü çizilir; [motionOnly] açıksa hiçbir şey çizilmez.
 class TfStarField extends StatelessWidget {
   /// Yıldız alanı oluşturur.
   const TfStarField({
     this.density = TfStarDensity.dense,
     this.seed = 0,
     this.animated = false,
+    this.motionOnly = false,
     super.key,
-  });
+  }) : assert(
+         !motionOnly || animated,
+         'motionOnly yalnız hareketli (animated) yıldız alanında anlamlıdır',
+       );
 
   /// Yoğunluk.
   final TfStarDensity density;
@@ -45,15 +56,30 @@ class TfStarField extends StatelessWidget {
   /// Yerleşim tohumu (aynı tohum → aynı yerleşim).
   final int seed;
 
-  /// [TfSpaceBackdrop] saatiyle hareket etsin mi (yalnız hero).
+  /// [TfSpaceBackdrop] saatiyle hareket etsin mi (hero ve koyu bantlar).
   final bool animated;
+
+  /// Yalnız saat çalışırken çizilsin mi: saat yoksa (hareket azaltma açık)
+  /// alan boş kalır. #125'ten önce yıldızı olmayan bantlar (Projeler, alt
+  /// bilgi) içindir: hareket azaltma açıkken görüntüleri bugünküyle aynı
+  /// kalır (D-52).
+  final bool motionOnly;
 
   @override
   Widget build(BuildContext context) {
     final clock = animated ? TfSpaceBackdrop.clockOf(context) : null;
+    if (motionOnly && clock == null) return const SizedBox.shrink();
+    final drift =
+        clock != null &&
+        TfSpaceBackdrop.motionOf(context) == TfSpaceMotion.full;
     return TfDecorLayer(
       willChange: clock != null,
-      painter: TfStarFieldPainter(density: density, seed: seed, clock: clock),
+      painter: TfStarFieldPainter(
+        density: density,
+        seed: seed,
+        clock: clock,
+        drift: drift,
+      ),
     );
   }
 }
@@ -83,11 +109,16 @@ final class _MovingStar {
 ///
 /// [clock] verilirse (saniye) her değişiminde yeniden çizer (`repaint`) ve
 /// yıldızları o ana göre çizer ([starsAt]); verilmezse durağandır
-/// ([starsFor]).
+/// ([starsFor]). [drift] kapalıysa hareketli çizimde yıldızlar yalnız göz
+/// kırpar, yerinden kaymaz.
 class TfStarFieldPainter extends CustomPainter {
   /// Ressam oluşturur.
-  TfStarFieldPainter({required this.density, required this.seed, this.clock})
-    : super(repaint: clock);
+  TfStarFieldPainter({
+    required this.density,
+    required this.seed,
+    this.clock,
+    this.drift = true,
+  }) : super(repaint: clock);
 
   /// Yoğunluk.
   final TfStarDensity density;
@@ -98,6 +129,9 @@ class TfStarFieldPainter extends CustomPainter {
   /// Hareket saati (saniye); `null` ise durağan.
   final ValueListenable<double>? clock;
 
+  /// Hareketli çizimde katmanlar kaysın mı (`false`: yalnız göz kırpma).
+  final bool drift;
+
   static final double _twinkleSeconds =
       TfMotion.starTwinkle.inMicroseconds / Duration.microsecondsPerSecond;
 
@@ -106,9 +140,9 @@ class TfStarFieldPainter extends CustomPainter {
   Size? _cachedSize;
   List<(TfStarLayer, List<_MovingStar>)> _cachedLayers = const [];
 
-  /// Bu yoğunlukta çizilen katmanlar ve katman başına ek opaklık.
+  /// Bu yoğunlukta durağan çizilen katmanlar ve katman başına ek opaklık.
   List<(TfStarLayer, double)> get layers => switch (density) {
-    TfStarDensity.dense => const [
+    TfStarDensity.dense || TfStarDensity.hero => const [
       (TfDecor.starsBase, 1),
       (TfDecor.starsAccent, 1),
     ],
@@ -119,6 +153,13 @@ class TfStarFieldPainter extends CustomPainter {
       (TfDecor.starsBase, TfDecor.starsBandOpacity),
     ],
   };
+
+  /// Hareketli çizimin katmanları: [layers]; hero yoğunluğunda tam hareketteyse
+  /// ([drift]) ek olarak [TfDecor.starsHeroExtra].
+  List<(TfStarLayer, double)> get movingLayers => [
+    ...layers,
+    if (density == TfStarDensity.hero && drift) (TfDecor.starsHeroExtra, 1),
+  ];
 
   /// [size] alanına düşen yıldızların merkezleri, yarıçapları ve renkleri.
   /// Çizim ve test aynı listeyi kullanır.
@@ -156,7 +197,9 @@ class TfStarFieldPainter extends CustomPainter {
   /// [seconds] anında [size] alanında görünen yıldızlar (hareketli çizim).
   /// Sıfır anında [starsFor]'un bütün yıldızları aynı konumdadır; ek olarak
   /// merkezi alanın hemen dışında kalıp yarıçapı kadar içeri taşan kenar
-  /// yıldızları da çizilir (durağan çizim bunları atar). Her katman
+  /// yıldızları da çizilir (durağan çizim bunları atar). Hero yoğunluğunda
+  /// tam hareketteyken [TfDecor.starsHeroExtra] katmanı da eklenir
+  /// ([movingLayers]). [drift] açıksa her katman
   /// [TfStarLayer.drift] hızıyla sağa kayar ve karo kenarı kadar kayınca
   /// desen kendini tekrarlar: sarma anında ne konum ne parlaklık sıçrar
   /// (evre, sarma sayısına göre yan sütunun evresine kaydırılır). Her
@@ -185,7 +228,7 @@ class TfStarFieldPainter extends CustomPainter {
     }
     final cycle = seconds / _twinkleSeconds;
     for (final (layer, stars) in _cachedLayers) {
-      final travelled = seconds * layer.drift;
+      final travelled = drift ? seconds * layer.drift : 0.0;
       final shift = travelled % layer.tile;
       // Karo kenarı kadar kayınca her konumu soldaki sütunun yıldızı devralır;
       // evre de sütun sütun kaydırılır ki devralan yıldız aynı parlaklıkta
@@ -209,17 +252,20 @@ class TfStarFieldPainter extends CustomPainter {
   }
 
   /// Hareketli çizimin yıldızları: kayma boyunca alanı kaplamak için solda
-  /// iki, sağda bir karo fazladan kurulur. Evre karo ve yıldız sırasından
+  /// iki, sağda bir karo fazladan kurulur (yalnız göz kırpmada kayma
+  /// olmadığından fazladan karo yok). Evre karo ve yıldız sırasından
   /// türetilir (rastgelelik yok, ölçü değişince de aynı kalır).
   List<(TfStarLayer, List<_MovingStar>)> _movingLayersFor(Size size) {
     final result = <(TfStarLayer, List<_MovingStar>)>[];
-    for (final (layer, extraOpacity) in layers) {
+    for (final (layer, extraOpacity) in movingLayers) {
       final tile = layer.tile;
       final dx = (seed * TfDecor.seedStepX) % tile;
       final dy = (seed * TfDecor.seedStepY) % tile;
       final stars = <_MovingStar>[];
       var column = 0;
-      for (var tx = -dx - tile * 2; tx < size.width + tile; tx += tile) {
+      final left = drift ? tile * 2 : 0.0;
+      final right = drift ? tile : 0.0;
+      for (var tx = -dx - left; tx < size.width + right; tx += tile) {
         var row = 0;
         for (var ty = -dy; ty < size.height; ty += tile) {
           for (final (index, star) in layer.stars.indexed) {
@@ -269,5 +315,6 @@ class TfStarFieldPainter extends CustomPainter {
   bool shouldRepaint(TfStarFieldPainter oldDelegate) =>
       oldDelegate.density != density ||
       oldDelegate.seed != seed ||
-      oldDelegate.clock != clock;
+      oldDelegate.clock != clock ||
+      oldDelegate.drift != drift;
 }

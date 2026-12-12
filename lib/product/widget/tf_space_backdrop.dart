@@ -4,9 +4,28 @@ import 'package:flutter/widgets.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
 import 'package:gu_teknofest/product/theme/tf_motion.dart';
 
+/// [TfSpaceBackdrop] altındaki süslemelerin ne kadar hareket edeceği (D-52).
+enum TfSpaceMotion {
+  /// Tam hareket (yalnız hero): yıldızlar göz kırpar ve katmanlar kayar,
+  /// yörüngede gezegenler döner, ara sıra kayan yıldız geçer.
+  full,
+
+  /// Yalnız sakin göz kırpma (koyu bantlar: Projeler, Sosyal medya, katılım
+  /// paneli, alt bilgi): yıldızlar yerinde göz kırpar; kayma, yörünge ve
+  /// kayan yıldız yoktur.
+  twinkle,
+}
+
 /// Hareketli uzay arka planının saati (D-52): altındaki hareketli süslemelere
 /// (`TfStarField(animated: true)`, `TfOrbitRings.hero(animated: true)`,
-/// `TfShootingStar`) saniye cinsinden ortak bir zaman verir.
+/// `TfShootingStar`) saniye cinsinden ortak bir zaman ve hareket kipini
+/// ([motion]) verir.
+///
+/// - [TfSpaceMotion.full] (hero): bütün hareketli süslemeler saati kullanır.
+/// - [TfSpaceMotion.twinkle] (koyu bantlar): yıldız alanları yalnız göz kırpar
+///   (kaymaz); yörünge gezegenleri durağan, kayan yıldız çizilmez.
+/// - Her bant kendi [TfSpaceBackdrop]'unu (kendi saatini) taşır; her saat
+///   yalnız kendi bandı ekrandayken ilerler.
 ///
 /// - Tüm arka plan için **tek** [Ticker] vardır. Süslemeler saati
 ///   `CustomPainter(repaint: …)` ile dinler: her karede yalnız süsleme
@@ -17,18 +36,28 @@ import 'package:gu_teknofest/product/theme/tf_motion.dart';
 ///   görünür (`resumed` ya da `inactive`; web'de pencere odağı gidince
 ///   `inactive` gelir ama sayfa hâlâ ekrandadır, hareket sürer; sekme arka
 ///   plandayken `hidden` / `paused` gelir, durur) ve bu widget kaydırılabilir
-///   alanın görünür kısmında. Durunca son kare ekranda
-///   kalır, çizim yapılmaz.
+///   alanın görünür kısmında. Görünürlük kaydırmada ve çizilen her karenin
+///   sonunda yeniden ölçülür: üstteki içerik kaydırmadan uzayıp kısalınca
+///   (ör. veri yüklenince) bant ekrandan çıkarsa durur, ekrana girerse
+///   başlar. Durunca son kare ekranda kalır, çizim yapılmaz.
 /// - Hareket azaltma açıkken saat hiç verilmez ([clockOf] `null`): süslemeler
 ///   durağan ressamlarıyla, bugünkü görüntüyle birebir çizilir.
 /// - Saat bir karede en fazla [TfMotion.spaceMaxFrameStep] ilerler; uzun bir
 ///   aradan sonra yıldızlar sıçramaz.
 class TfSpaceBackdrop extends StatefulWidget {
-  /// Saati [child] alt ağacına verir.
-  const TfSpaceBackdrop({required this.child, super.key});
+  /// Saati [child] alt ağacına verir. [motion] her zaman açıkça verilir:
+  /// tam hareket ([TfSpaceMotion.full]) yalnız hero içindir (D-52).
+  const TfSpaceBackdrop({
+    required this.child,
+    required this.motion,
+    super.key,
+  });
 
   /// Saati kullanacak alt ağaç.
   final Widget child;
+
+  /// Hareket kipi: tam (hero) ya da yalnız göz kırpma (koyu bantlar).
+  final TfSpaceMotion motion;
 
   /// Testlerde hareketli arka planı kapatır (Flutter'ın `debugDisableShadows`
   /// benzeri; yalnız debug kipinde etkilidir). `test/flutter_test_config.dart`
@@ -41,6 +70,20 @@ class TfSpaceBackdrop extends StatefulWidget {
   /// kapanınca çağıran yeniden kurulur (karede bir değil, yalnız o an).
   static ValueListenable<double>? clockOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TfSpaceClockScope>()?.clock;
+
+  /// En yakın [TfSpaceBackdrop]'un hareket kipi; saat yoksa ([clockOf]
+  /// `null`) `null`. Bağımlılık kurar (kip ya da saat değişince yeniden
+  /// kurulur).
+  static TfSpaceMotion? motionOf(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<_TfSpaceClockScope>();
+    return scope?.clock == null ? null : scope?.motion;
+  }
+
+  /// Tam hareketteyse ([TfSpaceMotion.full]) saat, değilse `null`: yörünge
+  /// gezegenleri ve kayan yıldız yalnız hero'da hareket eder.
+  static ValueListenable<double>? fullMotionClockOf(BuildContext context) =>
+      motionOf(context) == TfSpaceMotion.full ? clockOf(context) : null;
 
   @override
   State<TfSpaceBackdrop> createState() => _TfSpaceBackdropState();
@@ -153,12 +196,19 @@ class _TfSpaceBackdropState extends State<TfSpaceBackdrop>
     _scrollPosition = null;
   }
 
+  /// Görünürlüğü bir sonraki çizilen karenin sonunda ölçer ve hareket
+  /// açık kaldıkça her karede yeniden ölçmek üzere kendini yeniden kurar.
+  /// Kare sonu geri çağrısı kendi başına kare istemez: sayfa duruyorsa hiçbir
+  /// şey çalışmaz; üstteki içerik kaydırmadan uzayıp kısalınca (yeni bir
+  /// kare çizilir) bant konumunu kaydırma dinleyicisi olmadan da izler.
   void _scheduleVisibilityCheck() {
     if (_checkScheduled) return;
     _checkScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkScheduled = false;
+      if (!mounted || !_motion) return;
       _checkVisibility();
+      _scheduleVisibilityCheck();
     });
   }
 
@@ -185,18 +235,27 @@ class _TfSpaceBackdropState extends State<TfSpaceBackdrop>
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _TfSpaceClockScope(clock: _motion ? _clock : null, child: widget.child);
+  Widget build(BuildContext context) => _TfSpaceClockScope(
+    clock: _motion ? _clock : null,
+    motion: widget.motion,
+    child: widget.child,
+  );
 }
 
-/// Saati alt ağaca taşır. Saatin kendisi değişmez (aynı nesne); yalnız hareket
-/// açılıp kapanınca (`null` ↔ saat) bağımlılar bilgilendirilir.
+/// Saati ve hareket kipini alt ağaca taşır. Saatin kendisi değişmez (aynı
+/// nesne); yalnız hareket açılıp kapanınca (`null` ↔ saat) ya da kip
+/// değişince bağımlılar bilgilendirilir.
 class _TfSpaceClockScope extends InheritedWidget {
-  const _TfSpaceClockScope({required this.clock, required super.child});
+  const _TfSpaceClockScope({
+    required this.clock,
+    required this.motion,
+    required super.child,
+  });
 
   final ValueListenable<double>? clock;
+  final TfSpaceMotion motion;
 
   @override
   bool updateShouldNotify(_TfSpaceClockScope oldWidget) =>
-      oldWidget.clock != clock;
+      oldWidget.clock != clock || oldWidget.motion != motion;
 }

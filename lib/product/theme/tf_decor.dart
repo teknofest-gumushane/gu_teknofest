@@ -203,7 +203,7 @@ abstract final class TfDecor {
   static const TfStarLayer starsBase = TfStarLayer(
     tile: 260,
     opacity: 1,
-    drift: 3,
+    drift: 5,
     stars: [
       TfStar(x: 0.12, y: 0.18, radius: 1.35, alpha: 0.85),
       TfStar(x: 0.63, y: 0.09, radius: 1.35, alpha: 0.55),
@@ -219,13 +219,32 @@ abstract final class TfDecor {
   static const TfStarLayer starsAccent = TfStarLayer(
     tile: 410,
     opacity: 0.8,
-    drift: 6,
+    drift: 10,
     stars: [
       TfStar(x: 0.08, y: 0.64, radius: 1.65, alpha: 0.7),
       TfStar(x: 0.46, y: 0.22, radius: 1.35, alpha: 0.4),
       TfStar(x: 0.71, y: 0.76, radius: 1.55, alpha: 0.85, accent: true),
       TfStar(x: 0.88, y: 0.14, radius: 1.35, alpha: 0.6),
       TfStar(x: 0.30, y: 0.94, radius: 1.35, alpha: 0.5),
+    ],
+  );
+
+  /// Hero'ya özel üçüncü yıldız katmanı (300 px karo, küçük ve soluk
+  /// yıldızlar): yalnız hareketli hero yıldız alanında
+  /// (`TfStarDensity.hero`, hareket açıkken) çizilir ve hero'daki yıldız
+  /// sayısını yaklaşık %50 artırır. Durağan çizimlere (hareket azaltma,
+  /// seyrek ve şerit yıldızlar) girmez. İki katmanın arasındaki hızla kayar.
+  static const TfStarLayer starsHeroExtra = TfStarLayer(
+    tile: 300,
+    opacity: 0.9,
+    drift: 7,
+    stars: [
+      TfStar(x: 0.05, y: 0.33, radius: 1.1, alpha: 0.6),
+      TfStar(x: 0.29, y: 0.07, radius: 1, alpha: 0.45),
+      TfStar(x: 0.43, y: 0.58, radius: 1.25, alpha: 0.7),
+      TfStar(x: 0.67, y: 0.27, radius: 1, alpha: 0.5),
+      TfStar(x: 0.76, y: 0.83, radius: 1.15, alpha: 0.65),
+      TfStar(x: 0.18, y: 0.86, radius: 1.05, alpha: 0.4),
     ],
   );
 
@@ -240,7 +259,7 @@ abstract final class TfDecor {
   static const int seedStepX = 97;
   static const int seedStepY = 61;
 
-  // ------------------------------------------------- Hareketli hero (D-52)
+  // ------------------------------------- Hareketli uzay arka planı (D-52)
 
   /// Göz kırpmanın derinliği: yıldız parlaklığı kendi opaklığının
   /// `1 - starTwinkleDepth` katına iner, sonra yeniden tam parlaklığa çıkar.

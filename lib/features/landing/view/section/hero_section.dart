@@ -25,14 +25,16 @@ import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_reveal.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 
 /// Giriş bölümü (`docs/analiz.md` §1 "Hero"; uzay görünümü #123): ekran
 /// yüksekliğinde gece gökyüzü (yıldızlar, ufuk ışıması, büyük yay), solda
 /// hap rozet, büyük başlık, alt metin ve iki buton; masaüstünde sağda logo
 /// yörüngesi; altta ince ayraçlı dört kulüp istatistiği.
 ///
-/// Arka plan hareketlidir (D-52, #125): yıldızlar göz kırpar ve yavaşça kayar,
-/// yörüngede gezegenler döner, ara sıra kayan yıldız geçer. Hareket yalnız
+/// Arka plan tam hareketlidir (D-52, #125): yıldızlar göz kırpar ve yavaşça
+/// kayar (hero'da ek bir yıldız katmanı vardır), yörüngede gezegenler döner,
+/// birkaç saniyede bir kayan yıldız geçer. Hareket yalnız
 /// süsleme katmanlarını yeniden çizer; metin ve düğmeler yeniden kurulmaz.
 /// Hareket azaltma açıkken ya da hero ekranda değilken durur.
 class HeroSection extends ConsumerStatefulWidget {
@@ -100,8 +102,8 @@ class _HeroSectionState extends ConsumerState<HeroSection> {
       minHeight: minHeight.toDouble(),
       alignment: Alignment.center,
       padding: EdgeInsets.only(top: topPadding, bottom: TfSpacing.s40),
-      pattern: TfSectionPattern.stars,
-      animated: true,
+      pattern: TfSectionPattern.heroStars,
+      motion: TfSpaceMotion.full,
       backdrop: [
         TfDecor.heroArc.positioned(TfOrbitRings.ring()),
         const Positioned.fill(child: TfHorizonGlow()),

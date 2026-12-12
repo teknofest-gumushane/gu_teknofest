@@ -222,10 +222,22 @@ Açık zemindeki kartın (adım kartı) üzerine gelme gölgesi `soft`'tur.
 
 Yıldız, yörünge, ızgara, nokta deseni ve ufuk ışıması yalnız süslemedir: `IgnorePointer`, `ExcludeSemantics`,
 `RepaintBoundary` içinde `CustomPaint` (`TfDecorLayer`), rastgelelik yok, bulanıklık filtresi yok (D-33). Süslemeler
-durağandır; tek istisna hero arka planıdır (D-52): `TfSectionFrame.bare(animated: true)` bandı `TfSpaceBackdrop`
-saatiyle sarar, `TfStarField(animated: true)`, `TfOrbitRings.hero(animated: true)` ve `TfShootingStar` bu saati
-`CustomPainter(repaint: …)` ile dinler (tek `Ticker`, yalnız süsleme katmanı yeniden çizilir). Hareket azaltma açıkken,
-`TickerMode` kapalıyken, sekme arka plandayken ve hero ekranda değilken saat durur; hareket azaltmada durağan görüntü çizilir.
+durağandır; istisnalar açıkça istenir (D-52). Hareketli bant kendi `TfSpaceBackdrop` saatiyle sarılır (`TfSectionFrame(motion: …)`;
+katılım paneli ve alt bilgi doğrudan `TfSpaceBackdrop(motion: TfSpaceMotion.twinkle)`); `TfStarField(animated: true)`,
+`TfOrbitRings.hero(animated: true)` ve `TfShootingStar` saati `CustomPainter(repaint: …)` ile dinler (bant başına tek `Ticker`,
+yalnız süsleme katmanı yeniden çizilir). İki kip vardır (`TfSpaceMotion`):
+
+- `full` (yalnız hero, `TfSectionPattern.heroStars`): yıldızlar göz kırpar ve kayar, hero'ya özel ek katman (`starsHeroExtra`)
+  çizilir, yörüngede gezegenler döner, kayan yıldız geçer.
+- `twinkle` (Projeler, Sosyal medya, katılım paneli, alt bilgi): seyrek yıldızlar yalnız yerinde göz kırpar; kayma, yörünge ve
+  kayan yıldız yoktur, halkalar ve ışık lekesi durağandır.
+
+Kartlar (etkinlik, üye, Hakkımızda listesi) ve diğer bantlar (Galeri, Etkinlikler) durağandır. Hareket azaltma açıkken,
+`TickerMode` kapalıyken, sekme arka plandayken ve bant ekranda değilken o bandın saati durur; hareket azaltmada durağan görüntü
+çizilir (hero dahil bugünkü görüntü; ek katman yalnız harekette). Önceden yıldızı olmayan Projeler bandı ve alt bilgide yıldızlar
+yalnız saat çalışırken çizilir (`TfStarField(motionOnly: true)`, `TfSectionFrame(patternMotionOnly: true)`); hareket azaltmada
+bu iki bant yıldızsızdır. Görünürlük kaydırmada ve çizilen her karenin sonunda yeniden ölçülür: üstteki içerik kaydırmadan
+uzayıp kısalınca da bant durur ya da başlar.
 Renkleri paletin saydam tonlarıdır ve yalnız süsleme widget'larında kullanılır.
 
 | Token | Değer | Kullanım |
@@ -239,7 +251,8 @@ Renkleri paletin saydam tonlarıdır ve yalnız süsleme widget'larında kullan�
 | `dotOnLight` / `dotSpacing` / `dotRadius` | `primary` %22 / 20 / 1.2 | Açık zemin nokta deseni (`TfDotPattern`) |
 | `horizonFill` / `horizonCore` / `horizonGlow` / `horizonRim` | `brandDark` %55 / `primary` %42 / `primary` %55 / beyaz %22 | Hero ufuk yayı (`TfHorizonGlow`) |
 | `horizonDiameter` / `horizonRise` / `horizonGlowExtent` | 2400 / 150 / 90 | Ufuk yayı çapı, tepesinin alttan yüksekliği, ışıma yayılımı |
-| `starsBase` / `starsAccent` | 260 px karo, 7 yıldız, kayma 3 px/sn / 410 px karo, 5 yıldız (biri kırmızı), %80, kayma 6 px/sn | Yıldız katmanları (`TfStarField`); kayma (`TfStarLayer.drift`) yalnız hareketli hero'da |
+| `starsBase` / `starsAccent` | 260 px karo, 7 yıldız, kayma 5 px/sn / 410 px karo, 5 yıldız (biri kırmızı), %80, kayma 10 px/sn | Yıldız katmanları (`TfStarField`); kayma (`TfStarLayer.drift`) yalnız tam hareketli hero'da |
+| `starsHeroExtra` | 300 px karo, 6 küçük yıldız, %90, kayma 7 px/sn | Yalnız hero'nun hareketli yıldız alanında (`TfStarDensity.hero`, `full` kip) ek katman: hero'da yaklaşık %50 daha çok yıldız; durağan çizimlere ve diğer yoğunluklara girmez |
 | `starsSparseOpacity` / `starsBandOpacity` | 0.45 / 0.7 | Seyrek / şerit yıldız yoğunluğu |
 | `dashLength` / `dashGap` | 6 / 5 | Kesikli halka ve çizgilerin çizgi / boşluk uzunluğu (tek kural `dashPath`; `TfDashedLine`, `TfDashedBorder`, kesikli `TfOrbitRings`) |
 | `stepConnectorInsetFactor` | 0.06 | Hakkımızda adım dizisi kesikli çizgisinin iki yandan girintisi (kutu genişliğine oran) |
@@ -272,8 +285,8 @@ Süsleme yerleşimleri (`TfDecorPlacement`, `placement.positioned(child)` ile `S
 | `scroll` | 500 ms | Menüden bölüme kaydırma |
 | `standard` | `easeOutCubic` | Varsayılan eğri |
 | `emphasized` | `easeInOutCubic` | Kaydırma |
-| `starTwinkle` | 6 sn | Hero yıldızlarının göz kırpma döngüsü (D-52) |
-| `shootingStarInterval` / `shootingStarDuration` | 8 sn / 900 ms | Kayan yıldız aralığı (döngü sonunda bir kez) ve görünme süresi |
+| `starTwinkle` | 6 sn | Yıldızların göz kırpma döngüsü (hero ve koyu bantlar, D-52) |
+| `shootingStarInterval` / `shootingStarDuration` | 4 sn / 900 ms | Hero'da kayan yıldız aralığı (döngü sonunda bir kez) ve görünme süresi |
 | `spaceMaxFrameStep` | 100 ms | Uzay saatinin bir karede en fazla ilerlemesi (aradan sonra sıçrama yok) |
 
 ## Kırılma noktaları — `TfBreakpoints.*`

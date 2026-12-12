@@ -15,12 +15,14 @@ import 'package:gu_teknofest/product/icon/tf_icons.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_external_link.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
+import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../../../fakes/fake_app_clock.dart';
 import '../../../fakes/fake_club_info_repository.dart';
 import '../../../helpers/pump_app.dart';
+import '../../../helpers/space_motion.dart';
 import '../../../helpers/tf_test_sizes.dart';
 
 const _sampleAddress = 'Örnek adres, Gümüşhane';
@@ -697,6 +699,78 @@ void main() {
         await tester.pumpApp(_fullFooter(), size: size);
 
         expect(find.text(l10n.navSocials), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('LandingFooter · göz kırpan yıldızlar (D-52)', () {
+    testWidgets('arkada seyrek yıldızlar var ve yalnız göz kırpar', (
+      tester,
+    ) async {
+      allowSpaceMotion();
+      await tester.pumpApp(_fullFooter(), settle: false);
+      await tester.pump();
+
+      final field = tester.widget<TfStarField>(find.byType(TfStarField));
+      expect(field.density, TfStarDensity.sparse);
+      expect(field.seed, LandingFooter.starSeed);
+      // Bölümlerin tohumlarından (bölüm sırası) farklı.
+      expect(
+        LandingSectionId.values.map((id) => id.index),
+        isNot(contains(LandingFooter.starSeed)),
+      );
+      await expectTwinkleOnly(tester, find.byType(LandingFooter));
+    });
+
+    testWidgets('hareket azaltma açıkken yıldız yok (önceki görüntü)', (
+      tester,
+    ) async {
+      allowSpaceMotion();
+      await tester.pumpApp(reduceMotion(_fullFooter()));
+
+      expectNoStarsWithoutMotion(tester, find.byType(LandingFooter));
+    });
+
+    testWidgets('ekrandan çıkınca saat durur', (tester) async {
+      allowSpaceMotion();
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await tester.pumpApp(
+        Scaffold(
+          body: SingleChildScrollView(
+            controller: controller,
+            child: const Column(
+              children: [
+                SizedBox(height: 3000),
+                LandingFooter(year: 2026, address: _sampleAddress),
+              ],
+            ),
+          ),
+        ),
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isFalse);
+
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+
+      controller.jumpTo(0);
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('$size: göz kırparken taşma yok', (tester) async {
+        allowSpaceMotion();
+        await tester.pumpApp(_fullFooter(), size: size, settle: false);
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+
         expect(tester.takeException(), isNull);
       });
     }

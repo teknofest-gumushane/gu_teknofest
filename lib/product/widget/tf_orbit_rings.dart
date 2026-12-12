@@ -19,11 +19,13 @@ import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 ///
 /// [onLight] açık zeminde halkaları `primary` tonlarıyla çizer.
 ///
-/// Varsayılan olarak durağandır. [animated] açıksa ve üstte saati çalışan bir
-/// [TfSpaceBackdrop] varsa (yalnız hero, D-52) gezegenler kendi halkaları
+/// Varsayılan olarak durağandır. [animated] açıksa ve üstte saati çalışan,
+/// tam hareketli ([TfSpaceMotion.full]) bir [TfSpaceBackdrop] varsa (yalnız
+/// hero, D-52) gezegenler kendi halkaları
 /// üzerinde [TfOrbitPlanet.angularSpeed] hızıyla döner; sıfır anı durağan
 /// görüntüdür. Hareketliyken ışıma ve halkalar durağan bir katmanda, yalnız
-/// gezegenler saati dinleyen ayrı bir katmanda çizilir.
+/// gezegenler saati dinleyen ayrı bir katmanda çizilir. Yalnız göz kırpma
+/// kipinde ([TfSpaceMotion.twinkle], koyu bantlar) halkalar durağandır.
 class TfOrbitRings extends StatelessWidget {
   /// Serbest yörünge kompozisyonu.
   const TfOrbitRings({
@@ -76,7 +78,7 @@ class TfOrbitRings extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clock = animated ? TfSpaceBackdrop.clockOf(context) : null;
+    final clock = animated ? TfSpaceBackdrop.fullMotionClockOf(context) : null;
     if (clock == null) {
       return TfDecorLayer(
         painter: TfOrbitPainter(

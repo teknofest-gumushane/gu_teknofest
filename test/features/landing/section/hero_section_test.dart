@@ -624,6 +624,36 @@ void main() {
       expect(clock.value, greaterThan(before));
     });
 
+    testWidgets('hero tam harekette: yıldızlar kayar, ek yıldız katmanı '
+        'çizilir, kayan yıldız sık geçer', (tester) async {
+      allowSpaceMotion();
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(buildHero(), size: TfTestSizes.wide, settle: false);
+      await tester.pump();
+
+      expect(
+        tester.widget<TfSpaceBackdrop>(find.byType(TfSpaceBackdrop)).motion,
+        TfSpaceMotion.full,
+      );
+      final stars = decorPainters(
+        tester,
+      ).whereType<TfStarFieldPainter>().single;
+      expect(stars.density, TfStarDensity.hero);
+      expect(stars.drift, isTrue);
+      expect(
+        stars.movingLayers.map((layer) => layer.$1),
+        contains(TfDecor.starsHeroExtra),
+      );
+      // Kayan yıldız katmanı kurulur (sıklığı token testinde denetlenir).
+      expect(
+        find.descendant(
+          of: find.byType(TfShootingStar),
+          matching: find.byType(CustomPaint),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('metin ve düğmeler her karede yeniden kurulmaz', (
       tester,
     ) async {

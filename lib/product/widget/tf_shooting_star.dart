@@ -14,15 +14,17 @@ import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 /// inen bir çizgi alanın üst kısmından aşağı doğru kayar.
 ///
 /// Zamanı üstteki [TfSpaceBackdrop] saatinden alır; saat yoksa (hareket
-/// azaltma açık) hiçbir şey çizmez. Rastgelelik yoktur: başlangıç noktası
-/// döngü sırasından türetilir. Bulunduğu alanı doldurur.
+/// azaltma açık) ya da arka plan yalnız göz kırpma kipindeyse
+/// ([TfSpaceMotion.twinkle], koyu bantlar) hiçbir şey çizmez. Rastgelelik
+/// yoktur: başlangıç noktası döngü sırasından türetilir. Bulunduğu alanı
+/// doldurur.
 class TfShootingStar extends StatelessWidget {
   /// Kayan yıldız katmanı oluşturur.
   const TfShootingStar({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final clock = TfSpaceBackdrop.clockOf(context);
+    final clock = TfSpaceBackdrop.fullMotionClockOf(context);
     if (clock == null) return const SizedBox.shrink();
     return TfDecorLayer(
       willChange: true,

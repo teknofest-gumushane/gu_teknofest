@@ -26,6 +26,7 @@ import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_responsive_grid.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,7 +35,9 @@ import 'package:material_ui/material_ui.dart';
 /// en az [TfSizes.projectCardMinWidth] genişlikte kartlardan oluşan ızgara
 /// (`docs/analiz.md` §1 "Projeler").
 ///
-/// Sağ üstte mavi ışık lekesi, solda büyük yörünge halkası süsler.
+/// Sağ üstte mavi ışık lekesi, solda büyük yörünge halkası süsler; arkadaki
+/// seyrek yıldızlar yalnız sakin göz kırpar (D-52; halka ve ışık durağan,
+/// bant ekrandan çıkınca durur; hareket azaltma açıkken yıldızlar çizilmez).
 class ProjectsSection extends ConsumerStatefulWidget {
   /// Projeler bölümünü oluşturur.
   const ProjectsSection({super.key});
@@ -87,6 +90,13 @@ class _ProjectsSectionState extends ConsumerState<ProjectsSection> {
       title: l10n.projectsTitle,
       tone: TfSectionTone.dark,
       number: LandingSectionId.projects.number,
+      // Koyu bantta seyrek yıldızlar yalnız sakin göz kırpar (D-52). Bantta
+      // önceden yıldız yoktu: hareket azaltma açıkken çizilmez, görüntü
+      // bugünküyle aynı kalır.
+      pattern: TfSectionPattern.starsSparse,
+      patternSeed: LandingSectionId.projects.index,
+      motion: TfSpaceMotion.twinkle,
+      patternMotionOnly: true,
       trailing: _hasContent(state)
           ? _ProjectSearchField(
               key: ProjectsSection.searchFieldKey,
