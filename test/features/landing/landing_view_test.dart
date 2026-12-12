@@ -16,7 +16,11 @@ import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/theme/tf_colors.dart';
 import 'package:gu_teknofest/product/widget/tf_dialog.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
+import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
+import 'package:gu_teknofest/product/widget/tf_shooting_star.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
+import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../fakes/fake_app_clock.dart';
@@ -431,5 +435,92 @@ void main() {
         );
       });
     }
+  });
+
+  group('LandingView · hareketli arka plan (D-52)', () {
+    // [type] türündeki, hero dışında kalan widget öğeleri.
+    List<Element> outsideHero(Type type) {
+      final inHero = find
+          .descendant(
+            of: find.byType(HeroSection, skipOffstage: false),
+            matching: find.byType(type, skipOffstage: false),
+            skipOffstage: false,
+          )
+          .evaluate()
+          .toSet();
+      return find
+          .byType(type, skipOffstage: false)
+          .evaluate()
+          .where((element) => !inHero.contains(element))
+          .toList();
+    }
+
+    // [element] altındaki süsleme ressamlarının saati.
+    List<Object?> clocksUnder(WidgetTester tester, Element element) => tester
+        .widgetList<CustomPaint>(
+          find.descendant(
+            of: find.byElementPredicate((e) => e == element),
+            matching: find.byType(CustomPaint, skipOffstage: false),
+            skipOffstage: false,
+          ),
+        )
+        .map(
+          (paint) => switch (paint.painter) {
+            TfStarFieldPainter(:final clock) => clock,
+            TfOrbitPainter(:final clock) => clock,
+            _ => null,
+          },
+        )
+        .toList();
+
+    void expectOnlyHeroMoves(WidgetTester tester) {
+      final backdrop = find.byType(TfSpaceBackdrop, skipOffstage: false);
+      expect(backdrop, findsOneWidget);
+      expect(
+        find.ancestor(
+          of: backdrop,
+          matching: find.byType(HeroSection, skipOffstage: false),
+        ),
+        findsOneWidget,
+      );
+      expect(outsideHero(TfShootingStar), isEmpty);
+
+      final stars = outsideHero(TfStarField);
+      final orbits = outsideHero(TfOrbitRings);
+      // Hero dışında da yıldızlı koyu bantlar ve halkalar var: durağanlar.
+      expect(stars, isNotEmpty);
+      expect(orbits, isNotEmpty);
+      for (final element in stars) {
+        expect((element.widget as TfStarField).animated, isFalse);
+        expect(clocksUnder(tester, element).nonNulls, isEmpty);
+      }
+      for (final element in orbits) {
+        expect((element.widget as TfOrbitRings).animated, isFalse);
+        expect(clocksUnder(tester, element).nonNulls, isEmpty);
+      }
+    }
+
+    testWidgets("hareket yalnız hero'da; diğer bantlar, kartlar ve katılım "
+        'paneli durağan', (tester) async {
+      allowSpaceMotion();
+      await tester.pumpApp(
+        const LandingView(),
+        size: TfTestSizes.wide,
+        settle: false,
+      );
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      expectOnlyHeroMoves(tester);
+
+      // Sayfanın sonuna inince (hero ekran dışı) saat durur; bölümler yine
+      // durağandır.
+      final controller = pageController(tester);
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expectOnlyHeroMoves(tester);
+    });
   });
 }

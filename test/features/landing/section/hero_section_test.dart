@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
@@ -10,6 +11,7 @@ import 'package:gu_teknofest/features/landing/view/widget/hero_stats_card.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/extension/string_x.dart';
 import 'package:gu_teknofest/product/theme/tf_breakpoints.dart';
+import 'package:gu_teknofest/product/theme/tf_decor.dart';
 import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_coming_soon.dart';
@@ -17,6 +19,8 @@ import 'package:gu_teknofest/product/widget/tf_error_state.dart';
 import 'package:gu_teknofest/product/widget/tf_horizon_glow.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
+import 'package:gu_teknofest/product/widget/tf_shooting_star.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
@@ -518,6 +522,198 @@ void main() {
       );
       expect(opacities, isNotEmpty);
       expect(opacities.every((fade) => fade.opacity.value == 1), isTrue);
+    });
+  });
+
+  group('HeroSection · hareketli arka plan (D-52)', () {
+    // Hero'nun süsleme ressamları (yıldız alanı ve yörünge).
+    List<CustomPainter> decorPainters(WidgetTester tester) => [
+      for (final type in [TfStarField, TfOrbitRings, TfShootingStar])
+        ...tester
+            .widgetList<CustomPaint>(
+              find.descendant(
+                of: find.byType(type),
+                matching: find.byType(CustomPaint),
+              ),
+            )
+            .map((paint) => paint.painter!),
+    ];
+
+    ValueListenable<double>? clockOf(CustomPainter painter) =>
+        switch (painter) {
+          TfStarFieldPainter(:final clock) => clock,
+          TfOrbitPainter(:final clock) => clock,
+          TfShootingStarPainter(:final clock) => clock,
+          _ => null,
+        };
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('$size: hareket sürerken taşma yok', (tester) async {
+        allowSpaceMotion();
+        await registerFake(const FirebaseSuccess(sampleInfo));
+        await tester.pumpApp(buildHero(), size: size, settle: false);
+        for (var i = 0; i < 12; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+
+        expect(tester.takeException(), isNull);
+        expect(find.byType(TfSpaceBackdrop), findsOneWidget);
+        expect(tester.binding.hasScheduledFrame, isTrue);
+      });
+    }
+
+    testWidgets('yıldızlar, yörünge gezegenleri ve kayan yıldız aynı saati '
+        'dinler; yalnız hero hareketlidir', (tester) async {
+      allowSpaceMotion();
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(buildHero(), size: TfTestSizes.wide, settle: false);
+      await tester.pump();
+
+      final hero = find.byType(HeroSection);
+      expect(
+        tester
+            .widget<TfStarField>(
+              find.descendant(of: hero, matching: find.byType(TfStarField)),
+            )
+            .animated,
+        isTrue,
+      );
+      final orbits = tester.widgetList<TfOrbitRings>(
+        find.descendant(of: hero, matching: find.byType(TfOrbitRings)),
+      );
+      // Logo yörüngesi hareketli, sol üstteki büyük yay durağan.
+      expect(orbits.where((o) => o.animated), hasLength(1));
+      expect(orbits.where((o) => !o.animated), hasLength(1));
+
+      final painters = decorPainters(tester);
+      final clocks = painters.map(clockOf).nonNulls.toSet();
+      expect(clocks, hasLength(1));
+      final clock = clocks.single;
+
+      // Yıldız alanı, logo yörüngesinin gezegen katmanı ve kayan yıldız aynı
+      // saate bağlı.
+      expect(
+        painters.whereType<TfStarFieldPainter>().single.clock,
+        same(clock),
+      );
+      final movingOrbits = painters.whereType<TfOrbitPainter>().where(
+        (p) => p.clock != null,
+      );
+      expect(movingOrbits, hasLength(1));
+      expect(movingOrbits.single.clock, same(clock));
+      expect(movingOrbits.single.planets, TfDecor.heroPlanets);
+      expect(movingOrbits.single.rings, isEmpty);
+      expect(
+        painters.whereType<TfShootingStarPainter>().single.clock,
+        same(clock),
+      );
+      // Durağan yörünge katmanları: büyük yay ve logo yörüngesinin halkaları
+      // (halkalar her karede yeniden çizilmez).
+      final stillOrbits = painters.whereType<TfOrbitPainter>().where(
+        (p) => p.clock == null,
+      );
+      expect(stillOrbits, hasLength(2));
+      expect(stillOrbits.every((p) => p.planets.isEmpty), isTrue);
+      expect(
+        stillOrbits.where((p) => listEquals(p.rings, TfDecor.heroRings)),
+        hasLength(1),
+      );
+      final before = clock.value;
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(clock.value, greaterThan(before));
+    });
+
+    testWidgets('metin ve düğmeler her karede yeniden kurulmaz', (
+      tester,
+    ) async {
+      allowSpaceMotion();
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(buildHero(), size: TfTestSizes.wide, settle: false);
+      // Belirme animasyonları (bir kez) biter.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+
+      final rebuilt = <Widget>[];
+      debugOnRebuildDirtyWidget = (element, builtOnce) =>
+          rebuilt.add(element.widget);
+      try {
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+      } finally {
+        debugOnRebuildDirtyWidget = null;
+      }
+
+      expect(tester.binding.hasScheduledFrame, isTrue);
+      expect(rebuilt, isEmpty);
+    });
+
+    testWidgets('hareket azaltma açıkken durağan: saat yok, pumpAndSettle '
+        'biter, kayan yıldız çizilmez', (tester) async {
+      allowSpaceMotion();
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      await tester.pumpApp(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: buildHero(),
+          ),
+        ),
+        size: TfTestSizes.wide,
+      );
+
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      final painters = decorPainters(tester);
+      expect(painters, isNotEmpty);
+      expect(painters.map(clockOf).nonNulls, isEmpty);
+      expect(painters.whereType<TfShootingStarPainter>(), isEmpty);
+    });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('$size: hareket azaltma açıkken taşma yok', (tester) async {
+        allowSpaceMotion();
+        await registerFake(const FirebaseSuccess(sampleInfo));
+        await tester.pumpApp(
+          Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(disableAnimations: true),
+              child: buildHero(),
+            ),
+          ),
+          size: size,
+        );
+
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('hero ekrandan çıkınca durur', (tester) async {
+      allowSpaceMotion();
+      await registerFake(const FirebaseSuccess(sampleInfo));
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
+      await tester.pumpApp(
+        SingleChildScrollView(
+          controller: controller,
+          child: Column(
+            children: [
+              HeroSection(onJoin: () {}, onSectionSelected: (_) {}),
+              const SizedBox(height: 4000),
+            ],
+          ),
+        ),
+        size: TfTestSizes.wide,
+        settle: false,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(tester.binding.hasScheduledFrame, isTrue);
+
+      controller.jumpTo(3000);
+      // Belirme animasyonları (bir kez) biter, ardından kare istenmez.
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
     });
   });
 }

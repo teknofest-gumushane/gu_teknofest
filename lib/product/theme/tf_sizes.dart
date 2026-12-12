@@ -41,11 +41,16 @@ abstract final class TfSizes {
   /// Durum görünümlerinin (hata, yükleniyor, boş) en fazla genişliği.
   static const double stateMaxWidth = 480;
 
-  /// Açılır pencerelerin (`TfDialog`) en fazla genişliği.
-  static const double dialogMaxWidth = 560;
+  /// Açılır pencerelerin (`TfDialog`: görsel penceresi, katılım formu, KVKK
+  /// metni, onay penceresi) en fazla genişliği.
+  static const double dialogMaxWidth = 1040;
 
   /// Görsel penceresindeki (`TfImageViewer`) görsel alanının en/boy oranı.
   static const double viewerAspectRatio = 16 / 9;
+
+  /// Görsel penceresindeki görsel alanının en fazla yüksekliği, ekran
+  /// yüksekliğinin oranı olarak; pencere alçak ekranda da sığar.
+  static const double viewerImageMaxHeightFactor = 0.5;
 
   /// Galeri bölümündeki görsel karolarının en/boy oranı.
   static const double galleryAspectRatio = 4 / 3;

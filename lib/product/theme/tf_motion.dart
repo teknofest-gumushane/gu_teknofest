@@ -16,4 +16,19 @@ abstract final class TfMotion {
 
   static const Curve standard = Curves.easeOutCubic;
   static const Curve emphasized = Curves.easeInOutCubic;
+
+  // ------------------------------------------------- Hareketli hero (D-52)
+
+  /// Bir yıldızın göz kırpma döngüsü (parlaklık azalıp yeniden artar).
+  static const Duration starTwinkle = Duration(seconds: 6);
+
+  /// İki kayan yıldız arasındaki süre (döngünün sonunda bir kez geçer).
+  static const Duration shootingStarInterval = Duration(seconds: 8);
+
+  /// Kayan yıldızın görünür kaldığı süre.
+  static const Duration shootingStarDuration = Duration(milliseconds: 900);
+
+  /// Uzay saatinin bir karede en fazla ilerleyeceği süre: sekme arka plandan
+  /// dönünce ya da takılan bir kareden sonra yıldızlar sıçramaz.
+  static const Duration spaceMaxFrameStep = Duration(milliseconds: 100);
 }

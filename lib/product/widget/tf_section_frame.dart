@@ -8,6 +8,8 @@ import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_grid_pattern.dart';
 import 'package:gu_teknofest/product/widget/tf_max_width_box.dart';
+import 'package:gu_teknofest/product/widget/tf_shooting_star.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 
 /// Bölüm bandının tonu (uzay görünümü, #123): zemin rengi ve metin renkleri.
@@ -77,6 +79,7 @@ enum TfSectionPattern {
 /// [TfSectionFrame.bare] başlığı kendi düzeninde çizen bölüm (hero) içindir:
 /// zemin (isteğe bağlı [gradient]), desen, süslemeler, iç boşluk ve en fazla
 /// içerik genişliği yine çerçeveden gelir; başlık ve içerik [child]'dadır.
+/// Yalnız hero [animated] ile hareketli arka plan ister (D-52).
 class TfSectionFrame extends StatelessWidget {
   /// Çerçeve oluşturur.
   const TfSectionFrame({
@@ -96,7 +99,8 @@ class TfSectionFrame extends StatelessWidget {
   }) : gradient = null,
        padding = null,
        minHeight = 0,
-       alignment = AlignmentDirectional.topStart;
+       alignment = AlignmentDirectional.topStart,
+       animated = false;
 
   /// Başlıksız çerçeve: [child] başlığı da kendi düzeninde çizer (ör. hero).
   /// [padding] verilmezse bölüm dikey boşluğu kullanılır; [minHeight] bandın
@@ -111,6 +115,7 @@ class TfSectionFrame extends StatelessWidget {
     this.pattern = TfSectionPattern.none,
     this.patternSeed = 0,
     this.backdrop = const [],
+    this.animated = false,
     super.key,
   }) : eyebrow = null,
        title = null,
@@ -172,6 +177,13 @@ class TfSectionFrame extends StatelessWidget {
   /// İçeriğin band içindeki hizası (band [minHeight] ile içerikten uzunsa).
   final AlignmentGeometry alignment;
 
+  /// Hareketli arka plan (yalnız hero, D-52): bant [TfSpaceBackdrop] saatiyle
+  /// sarılır, yıldız deseni göz kırpar ve kayar, ara sıra kayan yıldız
+  /// ([TfShootingStar]) geçer. İçerikteki süslemeler de saati kullanabilir
+  /// (ör. `TfOrbitRings.hero(animated: true)`). Hareket azaltma açıkken ya da
+  /// bant ekranda değilken durağandır.
+  final bool animated;
+
   /// [number]'ı iki haneli yazar: 1 → "01".
   static String formatNumber(int number) => number.toString().padLeft(2, '0');
 
@@ -232,7 +244,7 @@ class TfSectionFrame extends StatelessWidget {
         // Stack varsayılan olarak kenarda kırpar: taşan süslemeler görünmez.
         : Stack(alignment: alignment, children: [...layers, content]);
 
-    return DecoratedBox(
+    final framed = DecoratedBox(
       decoration: BoxDecoration(
         color: gradient == null ? tone.backgroundOf(colors) : null,
         gradient: gradient,
@@ -244,20 +256,30 @@ class TfSectionFrame extends StatelessWidget {
             )
           : band,
     );
+    return animated ? TfSpaceBackdrop(child: framed) : framed;
   }
 
-  List<Widget> _patternLayer() => switch (pattern) {
-    TfSectionPattern.none => const [],
-    TfSectionPattern.stars => [
-      Positioned.fill(child: TfStarField(seed: patternSeed)),
-    ],
-    TfSectionPattern.starsSparse => [
-      Positioned.fill(
-        child: TfStarField(density: TfStarDensity.sparse, seed: patternSeed),
-      ),
-    ],
-    TfSectionPattern.grid => const [Positioned.fill(child: TfGridPattern())],
-  };
+  List<Widget> _patternLayer() => [
+    ...switch (pattern) {
+      TfSectionPattern.none => const <Widget>[],
+      TfSectionPattern.stars => [
+        Positioned.fill(
+          child: TfStarField(seed: patternSeed, animated: animated),
+        ),
+      ],
+      TfSectionPattern.starsSparse => [
+        Positioned.fill(
+          child: TfStarField(
+            density: TfStarDensity.sparse,
+            seed: patternSeed,
+            animated: animated,
+          ),
+        ),
+      ],
+      TfSectionPattern.grid => const [Positioned.fill(child: TfGridPattern())],
+    },
+    if (animated) const Positioned.fill(child: TfShootingStar()),
+  ];
 
   Widget _buildHeading(BuildContext context, String eyebrow, String title) {
     final heading = TfSectionHeader(

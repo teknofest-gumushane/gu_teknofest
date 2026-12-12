@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:gu_teknofest/product/extension/build_context_l10n_x.dart';
 import 'package:gu_teknofest/product/extension/build_context_x.dart';
@@ -131,11 +133,29 @@ class _TfImageViewerBodyState extends State<_TfImageViewerBody> {
               borderRadius: TfRadius.mdAll,
               child: ColoredBox(
                 color: colors.surface,
-                child: TfNetworkImage(
-                  path: current.path,
-                  placeholderLabel: placeholderLabel,
-                  fit: BoxFit.contain,
-                  aspectRatio: TfSizes.viewerAspectRatio,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    // Görsel alanı genişliğe göre 16:9; alçak ekranda
+                    // yükseklik ekranın belli bir oranıyla sınırlanır ve
+                    // görsel ortada, oranı korunarak küçülür.
+                    final height = math.min(
+                      constraints.maxWidth / TfSizes.viewerAspectRatio,
+                      MediaQuery.sizeOf(context).height *
+                          TfSizes.viewerImageMaxHeightFactor,
+                    );
+                    return SizedBox(
+                      key: const ValueKey('tf-image-viewer-stage'),
+                      height: height,
+                      child: Center(
+                        child: TfNetworkImage(
+                          path: current.path,
+                          placeholderLabel: placeholderLabel,
+                          fit: BoxFit.contain,
+                          aspectRatio: TfSizes.viewerAspectRatio,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),

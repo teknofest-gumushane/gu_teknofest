@@ -387,5 +387,73 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets(
+      'geniş ekranda pencere geniş açılır, dialogMaxWidth ile sınırlıdır',
+      (tester) async {
+        await tester.pumpApp(
+          _launcherPage(
+            openLabel: l10n.navGallery,
+            title: l10n.galleryEyebrow,
+            images: _threeImages,
+          ),
+          size: TfTestSizes.wide,
+        );
+
+        await tester.tap(find.byType(TfButton));
+        await tester.pumpAndSettle();
+
+        final surfaceWidth = tester
+            .getSize(
+              find
+                  .descendant(
+                    of: find.byType(TfDialog),
+                    matching: find.byType(Material),
+                  )
+                  .first,
+            )
+            .width;
+        expect(surfaceWidth, greaterThan(TfSizes.proseMaxWidth));
+        expect(surfaceWidth, lessThanOrEqualTo(TfSizes.dialogMaxWidth));
+      },
+    );
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('görsel alanı ekran yüksekliğine sığar — $size', (
+        tester,
+      ) async {
+        await tester.pumpApp(
+          _launcherPage(
+            openLabel: l10n.navGallery,
+            title: l10n.galleryEyebrow,
+            images: _threeImages,
+          ),
+          size: size,
+        );
+
+        await tester.tap(find.byType(TfButton));
+        await tester.pumpAndSettle();
+
+        final stage = tester.getSize(
+          find.byKey(const ValueKey('tf-image-viewer-stage')),
+        );
+        expect(
+          stage.height,
+          lessThanOrEqualTo(
+            size.height * TfSizes.viewerImageMaxHeightFactor + 0.01,
+          ),
+        );
+        expect(
+          stage.height,
+          lessThanOrEqualTo(stage.width / TfSizes.viewerAspectRatio + 0.01),
+        );
+        final image = tester.getSize(find.byType(TfNetworkImage));
+        expect(
+          image.width / image.height,
+          moreOrLessEquals(TfSizes.viewerAspectRatio, epsilon: 0.01),
+        );
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 }

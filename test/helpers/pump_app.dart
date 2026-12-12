@@ -7,6 +7,7 @@ import 'package:gu_teknofest/core/bootstrap/tf_app.dart';
 import 'package:gu_teknofest/core/di/project_dependency.dart';
 import 'package:gu_teknofest/l10n/app_localizations.dart';
 import 'package:gu_teknofest/product/theme/tf_theme.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
@@ -43,6 +44,14 @@ Future<void> setUpTestDependencies({AppClock? clock}) async {
     clock: clock ?? FakeAppClock(),
   );
   addTearDown(ProjectDependency.reset);
+}
+
+/// Hero'nun hareketli arka planını (D-52) bu test için açar; test bitince
+/// yeniden kapatır (`test/flutter_test_config.dart` varsayılanı). Hareket
+/// açıkken hero görünürken `pumpAndSettle` bitmez: `pump(süre)` kullanın.
+void allowSpaceMotion() {
+  TfSpaceBackdrop.debugDisableMotion = false;
+  addTearDown(() => TfSpaceBackdrop.debugDisableMotion = true);
 }
 
 /// Widget'ı uygulamanın teması, dili ve `ProviderScope` ile çizen yardımcılar.
