@@ -123,17 +123,20 @@ Orijinalde yaklaşan ve geçmiş etkinlikler ayrı tablolarda. Firestore'da tek 
 
 | Rol | Renk | Nerede |
 |---|---|---|
-| Mor | `#682D8B` | Üst menü (%95 opak), alt bilgi, gradyan başlangıcı |
-| Mavi | `#2F97C1` | Butonlar, linkler, etiketler, odak çerçevesi |
-| Lacivert | `#1B3C73` | Başlıklar ve metinler (%60–80 opak tonlarıyla) |
-| Turuncu | `#F47A1F` | Bölüm üst etiketleri, hover, rozetler |
-| Yüzey | `#F8F9FA` | Sayfa arka planı |
+| Koyu lacivert | `#0A0E2E` | Üst menü (%95 opak), alt bilgi, gradyan başlangıcı |
+| Mavi | `#1D3FD1` | Butonlar, linkler, etiketler, odak çerçevesi |
+| Lacivert | `#0E137A` | Başlıklar ve metinler (%60–80 opak tonlarıyla) |
+| Kırmızı-turuncu | `#E93820` | Bölüm üst etiketleri, hover, rozetler |
+| Yüzey | `#EEF6FA` | Sayfa arka planı |
 | Beyaz | `#FFFFFF` | Kartlar, pencereler |
-| Gövde metni | `#0F172A` | Varsayılan metin rengi |
+| Gövde metni | `#0A0F2C` | Varsayılan metin rengi |
 
-- **Hero gradyanı:** sol üstten sağ alta `#682D8B` → `#2F97C1` → `#1B3C73`.
+Renkler referans sitenin mor-turkuaz paletinden TEKNOFEST'in renk diline (teknofest.org: koyu uzay
+laciverti, parlak mavi, kırmızı-turuncu vurgu) çekildi (D-50, #121). Yerleşim ve ölçüler değişmedi.
+
+- **Hero gradyanı:** sol üstten sağ alta `#0A0E2E` → `#0E137A` → `#0721AC`.
 - **Pencere arka planı:** koyu yarı saydam katman + bulanıklık.
-- **Yazı tipi:** Inter. Ana başlık 60px kalın; gövde 16px; bölüm üst etiketleri büyük harf, aralıklı, turuncu.
+- **Yazı tipi:** Inter. Ana başlık 60px kalın; gövde 16px; bölüm üst etiketleri büyük harf, aralıklı, kırmızı-turuncu.
 - **Köşeler:** 12 / 16 / 24px ve tam yuvarlak butonlar.
 - **Gölge:** `0 20px 45px -20px rgba(43,79,135,0.35)`.
 - **Düzen:** en fazla 1152px içerik genişliği; kırılma noktaları 640 / 768 / 1024px.

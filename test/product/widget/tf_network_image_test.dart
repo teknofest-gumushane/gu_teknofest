@@ -126,7 +126,7 @@ void main() {
         expect(repository.callCount, 2);
 
         final palette = [
-          TfColors.light.brandPurple,
+          TfColors.light.brandDark,
           TfColors.light.primary,
           TfColors.light.deep,
           TfColors.light.accent,

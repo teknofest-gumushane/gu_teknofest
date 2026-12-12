@@ -162,7 +162,7 @@ class _LabeledPlaceholder extends StatelessWidget {
     final tf = context.tf;
     final colors = tf.colors;
     final palette = [
-      colors.brandPurple,
+      colors.brandDark,
       colors.primary,
       colors.deep,
       colors.accent,

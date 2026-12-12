@@ -44,7 +44,7 @@ class AdminSideNav extends StatelessWidget {
       container: true,
       label: l10n.adminPanelTitle,
       child: Material(
-        color: colors.brandPurple,
+        color: colors.brandDark,
         child: SizedBox(
           width: TfSizes.adminSideNavWidth,
           child: SafeArea(
