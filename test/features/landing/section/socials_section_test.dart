@@ -17,12 +17,14 @@ import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
 
 import '../../../fakes/fake_club_info_repository.dart';
 import '../../../helpers/pump_app.dart';
+import '../../../helpers/space_motion.dart';
 import '../../../helpers/tf_test_sizes.dart';
 
 const Map<SocialAccount, String> _allUrls = {
@@ -280,6 +282,37 @@ void main() {
       expect(find.byType(TfStarField), findsOneWidget);
       expect(find.byType(TfOrbitRings), findsNWidgets(2));
     });
+
+    testWidgets('seyrek yıldızlar yalnız göz kırpar (D-52)', (tester) async {
+      allowSpaceMotion();
+      await tester.pumpApp(_section(), settle: false);
+      await tester.pump();
+
+      expect(
+        tester.widget<TfSectionFrame>(find.byType(TfSectionFrame)).motion,
+        TfSpaceMotion.twinkle,
+      );
+      await expectTwinkleOnly(tester, find.byType(SocialsSection));
+    });
+
+    testWidgets('hareket azaltma açıkken durağan', (tester) async {
+      allowSpaceMotion();
+      await tester.pumpApp(reduceMotion(_section()));
+
+      expectStillStars(tester, find.byType(SocialsSection));
+    });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('$size: göz kırparken taşma yok', (tester) async {
+        allowSpaceMotion();
+        await tester.pumpApp(_section(), size: size, settle: false);
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+
+        expect(tester.takeException(), isNull);
+      });
+    }
 
     testWidgets('karolar kare karo görünümündedir', (tester) async {
       await tester.pumpApp(_section());

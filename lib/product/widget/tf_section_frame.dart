@@ -8,6 +8,8 @@ import 'package:gu_teknofest/product/theme/tf_sizes.dart';
 import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_grid_pattern.dart';
 import 'package:gu_teknofest/product/widget/tf_max_width_box.dart';
+import 'package:gu_teknofest/product/widget/tf_shooting_star.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 
 /// Bölüm bandının tonu (uzay görünümü, #123): zemin rengi ve metin renkleri.
@@ -58,6 +60,10 @@ enum TfSectionPattern {
   /// Yoğun yıldızlar ([TfStarDensity.dense]).
   stars,
 
+  /// Hero yıldızları ([TfStarDensity.hero]): durağan görüntüsü [stars] ile
+  /// aynı; tam hareketteyken ek bir katmanla yaklaşık %50 daha çok yıldız.
+  heroStars,
+
   /// Seyrek yıldızlar ([TfStarDensity.sparse]).
   starsSparse,
 
@@ -77,6 +83,10 @@ enum TfSectionPattern {
 /// [TfSectionFrame.bare] başlığı kendi düzeninde çizen bölüm (hero) içindir:
 /// zemin (isteğe bağlı [gradient]), desen, süslemeler, iç boşluk ve en fazla
 /// içerik genişliği yine çerçeveden gelir; başlık ve içerik [child]'dadır.
+///
+/// Hareket (D-52) isteğe bağlıdır ve [motion] ile açıkça istenir: hero
+/// [TfSpaceMotion.full], koyu bantlar (Projeler, Sosyal medya)
+/// [TfSpaceMotion.twinkle]; verilmezse bant durağandır.
 class TfSectionFrame extends StatelessWidget {
   /// Çerçeve oluşturur.
   const TfSectionFrame({
@@ -92,8 +102,21 @@ class TfSectionFrame extends StatelessWidget {
     this.pattern = TfSectionPattern.none,
     this.patternSeed = 0,
     this.backdrop = const [],
+    this.motion,
+    this.patternMotionOnly = false,
     super.key,
-  }) : gradient = null,
+  }) : assert(
+         motion == null ||
+             pattern == TfSectionPattern.stars ||
+             pattern == TfSectionPattern.heroStars ||
+             pattern == TfSectionPattern.starsSparse,
+         'motion yalnız yıldız deseniyle anlamlıdır',
+       ),
+       assert(
+         !patternMotionOnly || motion != null,
+         'patternMotionOnly yalnız motion verilince anlamlıdır',
+       ),
+       gradient = null,
        padding = null,
        minHeight = 0,
        alignment = AlignmentDirectional.topStart;
@@ -111,8 +134,21 @@ class TfSectionFrame extends StatelessWidget {
     this.pattern = TfSectionPattern.none,
     this.patternSeed = 0,
     this.backdrop = const [],
+    this.motion,
+    this.patternMotionOnly = false,
     super.key,
-  }) : eyebrow = null,
+  }) : assert(
+         motion == null ||
+             pattern == TfSectionPattern.stars ||
+             pattern == TfSectionPattern.heroStars ||
+             pattern == TfSectionPattern.starsSparse,
+         'motion yalnız yıldız deseniyle anlamlıdır',
+       ),
+       assert(
+         !patternMotionOnly || motion != null,
+         'patternMotionOnly yalnız motion verilince anlamlıdır',
+       ),
+       eyebrow = null,
        title = null,
        subtitle = null,
        number = null,
@@ -171,6 +207,29 @@ class TfSectionFrame extends StatelessWidget {
 
   /// İçeriğin band içindeki hizası (band [minHeight] ile içerikten uzunsa).
   final AlignmentGeometry alignment;
+
+  /// Hareketli arka plan (D-52); `null` ise bant durağandır. Verilirse bant
+  /// kendi [TfSpaceBackdrop] saatiyle sarılır ve yıldız deseni hareketlenir:
+  ///
+  /// - [TfSpaceMotion.full] (yalnız hero): yıldızlar göz kırpar ve kayar,
+  ///   ara sıra kayan yıldız ([TfShootingStar]) geçer; içerikteki süslemeler
+  ///   de saati kullanabilir (ör. `TfOrbitRings.hero(animated: true)`).
+  /// - [TfSpaceMotion.twinkle] (koyu bantlar): yıldızlar yalnız yerinde göz
+  ///   kırpar; kayma, kayan yıldız ve yörünge hareketi yoktur.
+  ///
+  /// [backdrop] süslemeleri (halkalar, ışık lekesi) her iki kipte durağandır.
+  /// Hareket azaltma açıkken ya da bant ekranda değilken durağandır.
+  ///
+  /// Yalnız yıldız desenleriyle ([TfSectionPattern.stars],
+  /// [TfSectionPattern.heroStars], [TfSectionPattern.starsSparse]) verilir;
+  /// başka desende hareket edecek bir şey yoktur.
+  final TfSpaceMotion? motion;
+
+  /// Yıldız deseni yalnız saat çalışırken çizilsin mi (`TfStarField
+  /// .motionOnly`): hareket azaltma açıkken bant desensiz kalır. #125'ten
+  /// önce yıldızı olmayan bantlar (Projeler) içindir; hareket azaltma
+  /// açıkken görüntüleri bugünküyle aynı kalır (D-52). [motion] gerektirir.
+  final bool patternMotionOnly;
 
   /// [number]'ı iki haneli yazar: 1 → "01".
   static String formatNumber(int number) => number.toString().padLeft(2, '0');
@@ -232,7 +291,7 @@ class TfSectionFrame extends StatelessWidget {
         // Stack varsayılan olarak kenarda kırpar: taşan süslemeler görünmez.
         : Stack(alignment: alignment, children: [...layers, content]);
 
-    return DecoratedBox(
+    final framed = DecoratedBox(
       decoration: BoxDecoration(
         color: gradient == null ? tone.backgroundOf(colors) : null,
         gradient: gradient,
@@ -244,20 +303,36 @@ class TfSectionFrame extends StatelessWidget {
             )
           : band,
     );
+    final motion = this.motion;
+    return motion == null
+        ? framed
+        : TfSpaceBackdrop(motion: motion, child: framed);
   }
 
-  List<Widget> _patternLayer() => switch (pattern) {
-    TfSectionPattern.none => const [],
-    TfSectionPattern.stars => [
-      Positioned.fill(child: TfStarField(seed: patternSeed)),
-    ],
-    TfSectionPattern.starsSparse => [
-      Positioned.fill(
-        child: TfStarField(density: TfStarDensity.sparse, seed: patternSeed),
+  List<Widget> _patternLayer() {
+    final animated = motion != null;
+    Widget stars(TfStarDensity density) => Positioned.fill(
+      child: TfStarField(
+        density: density,
+        seed: patternSeed,
+        animated: animated,
+        motionOnly: patternMotionOnly,
       ),
-    ],
-    TfSectionPattern.grid => const [Positioned.fill(child: TfGridPattern())],
-  };
+    );
+    return [
+      ...switch (pattern) {
+        TfSectionPattern.none => const <Widget>[],
+        TfSectionPattern.stars => [stars(TfStarDensity.dense)],
+        TfSectionPattern.heroStars => [stars(TfStarDensity.hero)],
+        TfSectionPattern.starsSparse => [stars(TfStarDensity.sparse)],
+        TfSectionPattern.grid => const [
+          Positioned.fill(child: TfGridPattern()),
+        ],
+      },
+      if (motion == TfSpaceMotion.full)
+        const Positioned.fill(child: TfShootingStar()),
+    ];
+  }
 
   Widget _buildHeading(BuildContext context, String eyebrow, String title) {
     final heading = TfSectionHeader(

@@ -4,7 +4,8 @@ import 'package:flutter/widgets.dart';
 /// kesikli çizgi) token'ları (`docs/token-map.md` → Süsleme). Renk ve çizim
 /// ölçülerini yalnız `lib/product/widget` içindeki süsleme widget'ları
 /// (`TfStarField`, `TfOrbitRings`, `TfGridPattern`, `TfDotPattern`,
-/// `TfHorizonGlow`, `TfGlowSpot`, `TfDashedLine`, `TfDashedBorder`) ve bölüm
+/// `TfHorizonGlow`, `TfGlowSpot`, `TfDashedLine`, `TfDashedBorder`,
+/// `TfShootingStar`) ve bölüm
 /// çerçevesi kullanır; bölümler yalnız yerleşimleri ([TfDecorPlacement]) ve
 /// yerleşim oranlarını (ör. [stepConnectorInsetFactor]) kullanır. Renkler
 /// D-50 paletinin saydam tonlarıdır; yeni renk yok.
@@ -83,6 +84,9 @@ abstract final class TfDecor {
 
   /// Maske katmanlarında saydam renk.
   static const Color maskClear = Color(0x00000000);
+
+  /// Kayan yıldızın kuyruk ucu (beyaz %0; baş [star] rengindedir).
+  static const Color shootingStarTail = Color(0x00FFFFFF);
 
   // ---------------------------------------------------------------- Ölçüler
 
@@ -165,20 +169,31 @@ abstract final class TfDecor {
     ),
   ];
 
-  /// Hero yörüngesindeki üç küçük gezegen.
+  /// Hero yörüngesindeki üç küçük gezegen. Konumlar hareketin başlangıcıdır
+  /// (durağan görüntü); hareketli hero'da (D-52) her gezegen kendi halkası
+  /// üzerinde [TfOrbitPlanet.angularSpeed] hızıyla döner: dış halkadaki yavaş,
+  /// içteki hızlı, ortadaki ters yönde.
   static const List<TfOrbitPlanet> heroPlanets = [
     TfOrbitPlanet(
       x: 0.883,
       y: 0.179,
       diameter: 12,
       kind: TfPlanetKind.accent,
+      angularSpeed: 0.05,
     ),
-    TfOrbitPlanet(x: 0.143, y: 0.63, diameter: 8, kind: TfPlanetKind.star),
+    TfOrbitPlanet(
+      x: 0.143,
+      y: 0.63,
+      diameter: 8,
+      kind: TfPlanetKind.star,
+      angularSpeed: -0.075,
+    ),
     TfOrbitPlanet(
       x: 0.63,
       y: 0.725,
       diameter: 10,
       kind: TfPlanetKind.primary,
+      angularSpeed: 0.11,
     ),
   ];
 
@@ -188,6 +203,7 @@ abstract final class TfDecor {
   static const TfStarLayer starsBase = TfStarLayer(
     tile: 260,
     opacity: 1,
+    drift: 5,
     stars: [
       TfStar(x: 0.12, y: 0.18, radius: 1.35, alpha: 0.85),
       TfStar(x: 0.63, y: 0.09, radius: 1.35, alpha: 0.55),
@@ -203,12 +219,32 @@ abstract final class TfDecor {
   static const TfStarLayer starsAccent = TfStarLayer(
     tile: 410,
     opacity: 0.8,
+    drift: 10,
     stars: [
       TfStar(x: 0.08, y: 0.64, radius: 1.65, alpha: 0.7),
       TfStar(x: 0.46, y: 0.22, radius: 1.35, alpha: 0.4),
       TfStar(x: 0.71, y: 0.76, radius: 1.55, alpha: 0.85, accent: true),
       TfStar(x: 0.88, y: 0.14, radius: 1.35, alpha: 0.6),
       TfStar(x: 0.30, y: 0.94, radius: 1.35, alpha: 0.5),
+    ],
+  );
+
+  /// Hero'ya özel üçüncü yıldız katmanı (300 px karo, küçük ve soluk
+  /// yıldızlar): yalnız hareketli hero yıldız alanında
+  /// (`TfStarDensity.hero`, hareket açıkken) çizilir ve hero'daki yıldız
+  /// sayısını yaklaşık %50 artırır. Durağan çizimlere (hareket azaltma,
+  /// seyrek ve şerit yıldızlar) girmez. İki katmanın arasındaki hızla kayar.
+  static const TfStarLayer starsHeroExtra = TfStarLayer(
+    tile: 300,
+    opacity: 0.9,
+    drift: 7,
+    stars: [
+      TfStar(x: 0.05, y: 0.33, radius: 1.1, alpha: 0.6),
+      TfStar(x: 0.29, y: 0.07, radius: 1, alpha: 0.45),
+      TfStar(x: 0.43, y: 0.58, radius: 1.25, alpha: 0.7),
+      TfStar(x: 0.67, y: 0.27, radius: 1, alpha: 0.5),
+      TfStar(x: 0.76, y: 0.83, radius: 1.15, alpha: 0.65),
+      TfStar(x: 0.18, y: 0.86, radius: 1.05, alpha: 0.4),
     ],
   );
 
@@ -222,6 +258,40 @@ abstract final class TfDecor {
   /// ama bölümden bölüme farklı yerleşim).
   static const int seedStepX = 97;
   static const int seedStepY = 61;
+
+  // ------------------------------------- Hareketli uzay arka planı (D-52)
+
+  /// Göz kırpmanın derinliği: yıldız parlaklığı kendi opaklığının
+  /// `1 - starTwinkleDepth` katına iner, sonra yeniden tam parlaklığa çıkar.
+  static const double starTwinkleDepth = 0.6;
+
+  /// Göz kırpma evresi ve kayan yıldız konumu üretirken kullanılan adım
+  /// (altın oranın kesirli kısmı): ardışık yıldızların evreleri birbirinden
+  /// uzak düşer, rastgelelik yoktur.
+  static const double twinklePhaseStep = 0.618034;
+
+  /// Kayan yıldızın başlangıç bölgesi (alan genişliği / yüksekliğine oran).
+  static const Rect shootingStarStartArea = Rect.fromLTRB(
+    0.08,
+    0.06,
+    0.62,
+    0.4,
+  );
+
+  /// Kayan yıldızın yönü (yataydan aşağı, radyan; soldan sağa iner).
+  static const double shootingStarAngle = 0.42;
+
+  /// Kayan yıldızın baş noktasının toplam yolu.
+  static const double shootingStarTravel = 260;
+
+  /// Kayan yıldızın kuyruk uzunluğu.
+  static const double shootingStarLength = 120;
+
+  /// Kayan yıldızın çizgi kalınlığı.
+  static const double shootingStarWidth = 1.4;
+
+  /// Kayan yıldızın en parlak anındaki opaklığı.
+  static const double shootingStarOpacity = 0.85;
 
   // ---------------------------------------------------------------- Yerleşim
 
@@ -415,6 +485,7 @@ final class TfOrbitPlanet {
     required this.y,
     required this.diameter,
     required this.kind,
+    this.angularSpeed = 0,
   });
 
   final double x;
@@ -422,16 +493,21 @@ final class TfOrbitPlanet {
   final double diameter;
   final TfPlanetKind kind;
 
+  /// Hareketli yörüngede halka üzerindeki dönüş hızı (radyan / saniye;
+  /// negatif: ters yön). Durağan çizimde kullanılmaz.
+  final double angularSpeed;
+
   @override
   bool operator ==(Object other) =>
       other is TfOrbitPlanet &&
       other.x == x &&
       other.y == y &&
       other.diameter == diameter &&
-      other.kind == kind;
+      other.kind == kind &&
+      other.angularSpeed == angularSpeed;
 
   @override
-  int get hashCode => Object.hash(x, y, diameter, kind);
+  int get hashCode => Object.hash(x, y, diameter, kind, angularSpeed);
 }
 
 /// Bir yıldız: karo içindeki konumu (0–1), yarıçapı ve opaklığı.
@@ -470,10 +546,15 @@ final class TfStarLayer {
     required this.tile,
     required this.opacity,
     required this.stars,
+    this.drift = 0,
   });
 
   /// Karo kenarı (mantıksal piksel).
   final double tile;
+
+  /// Hareketli yıldız alanında yatay kayma hızı (mantıksal piksel / saniye).
+  /// Katmanlar farklı hızda kayar (derinlik); durağan çizimde kullanılmaz.
+  final double drift;
 
   /// Katmanın toplam opaklığı.
   final double opacity;

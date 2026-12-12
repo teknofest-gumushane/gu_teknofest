@@ -17,6 +17,8 @@ import 'package:gu_teknofest/product/widget/tf_horizon_glow.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
+import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:gu_teknofest/product/widget/tf_tag.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tf_data/tf_data.dart';
@@ -24,6 +26,7 @@ import 'package:tf_data/tf_data.dart';
 import '../../../fakes/fake_image_url_repository.dart';
 import '../../../fakes/fake_project_repository.dart';
 import '../../../helpers/pump_app.dart';
+import '../../../helpers/space_motion.dart';
 import '../../../helpers/tf_test_sizes.dart';
 
 void main() {
@@ -509,6 +512,50 @@ void main() {
         );
       },
     );
+  });
+
+  group('ProjectsSection · göz kırpan yıldızlar (D-52)', () {
+    testWidgets('seyrek yıldızlar yalnız göz kırpar; halka ve ışık durağan', (
+      tester,
+    ) async {
+      allowSpaceMotion();
+      await registerDependencies(FirebaseSuccess(sampleProjects));
+      await tester.pumpApp(wrapSection(), settle: false);
+      await tester.pump();
+
+      final frame = tester.widget<TfSectionFrame>(find.byType(TfSectionFrame));
+      expect(frame.pattern, TfSectionPattern.starsSparse);
+      expect(frame.patternSeed, LandingSectionId.projects.index);
+      expect(frame.motion, TfSpaceMotion.twinkle);
+      expect(
+        tester.widget<TfStarField>(find.byType(TfStarField)).density,
+        TfStarDensity.sparse,
+      );
+      await expectTwinkleOnly(tester, find.byType(ProjectsSection));
+    });
+
+    testWidgets('hareket azaltma açıkken yıldız yok (önceki görüntü)', (
+      tester,
+    ) async {
+      allowSpaceMotion();
+      await registerDependencies(FirebaseSuccess(sampleProjects));
+      await tester.pumpApp(reduceMotion(wrapSection()));
+
+      expectNoStarsWithoutMotion(tester, find.byType(ProjectsSection));
+    });
+
+    for (final size in TfTestSizes.all) {
+      testWidgets('$size: göz kırparken taşma yok', (tester) async {
+        allowSpaceMotion();
+        await registerDependencies(FirebaseSuccess(sampleProjects));
+        await tester.pumpApp(wrapSection(), size: size, settle: false);
+        for (var i = 0; i < 8; i++) {
+          await tester.pump(const Duration(milliseconds: 250));
+        }
+
+        expect(tester.takeException(), isNull);
+      });
+    }
   });
 
   group('ProjectsSection · responsive düzen, sütunlar ve taşma', () {

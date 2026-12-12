@@ -739,6 +739,10 @@ void main() {
         expect(find.text('Atölye Açılışı'), findsAtLeastNWidgets(1));
         expect(find.text('İlk sunum karesi.'), findsOneWidget);
 
+        // Büyük görsel penceresinde gezinme satırı alçak ekranda kaydırılarak
+        // görünür olur (pencere gövdesi kaydırılabilir).
+        await tester.ensureVisible(find.byTooltip(l10n.viewerNext));
+        await tester.pumpAndSettle();
         await tester.tap(find.byTooltip(l10n.viewerNext));
         await tester.pumpAndSettle();
 

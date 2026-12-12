@@ -18,13 +18,16 @@ import 'package:gu_teknofest/product/widget/tf_icon_button.dart';
 import 'package:gu_teknofest/product/widget/tf_loading_state.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
 import 'package:gu_teknofest/product/widget/tf_section_frame.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Sosyal medya bölümü: kulübün Instagram, WhatsApp, YouTube, LinkedIn ve
 /// NSosyal hesaplarına giden büyük kare ikon karoları.
 ///
 /// Uzay görünümü (#123): deep tonlu bant, seyrek yıldızlar ve sağda dikeyde
-/// ortalı iki yörünge halkası. Masaüstünde başlık solda, karolar sağdadır;
+/// ortalı iki yörünge halkası. Yıldızlar yalnız sakin göz kırpar (D-52;
+/// halkalar durağan, bant ekrandan çıkınca ya da hareket azaltma açıkken
+/// durur). Masaüstünde başlık solda, karolar sağdadır;
 /// dar ekranda karolar başlığın altında beş sütunluk bir ızgaradadır.
 ///
 /// [urls] verilmezse adresler `clubInfoViewModelProvider`'dan okunur. Adresi
@@ -84,6 +87,8 @@ class _SocialsSectionState extends ConsumerState<SocialsSection>
       number: LandingSectionId.socials.number,
       pattern: TfSectionPattern.starsSparse,
       patternSeed: LandingSectionId.socials.index,
+      // Koyu bantta yıldızlar yalnız sakin göz kırpar (D-52).
+      motion: TfSpaceMotion.twinkle,
       trailing: beside ? body : null,
       trailingMaxWidth: _SocialTiles.maxRowWidth,
       backdrop: [

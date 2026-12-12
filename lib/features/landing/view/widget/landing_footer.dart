@@ -22,6 +22,8 @@ import 'package:gu_teknofest/product/theme/tf_spacing.dart';
 import 'package:gu_teknofest/product/widget/tf_external_link.dart';
 import 'package:gu_teknofest/product/widget/tf_logo.dart';
 import 'package:gu_teknofest/product/widget/tf_max_width_box.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
+import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Genel sayfanın alt bilgisi (uzay görünümü, #123): `brandDark` zemin,
@@ -29,6 +31,10 @@ import 'package:material_ui/material_ui.dart';
 /// notu, menü linkleri, iletişim, üniversite logosu ve kampüs görseli
 /// masaüstünde dört, tablette iki, telefonda tek sütunda; altta telif ve
 /// "Sayfanın başına git".
+///
+/// Arkada seyrek yıldızlar vardır ve yalnız sakin göz kırpar (D-52,
+/// [TfSpaceMotion.twinkle]); alt bilgi ekranda değilken durur. Hareket
+/// azaltma açıkken yıldızlar çizilmez (önceki görüntü korunur).
 ///
 /// İçeriği boş olan alanlar ve bütün alanları boş olan bloklar çizilmez.
 /// Menü sütunu yalnız [onSectionSelected] verilince çizilir.
@@ -52,6 +58,10 @@ class LandingFooter extends ConsumerWidget {
   static const int _menuFlex = 7;
   static const int _contactFlex = 11;
   static const int _mediaFlex = 10;
+
+  /// Yıldız deseninin tohumu: bölümlerin tohumlarından (bölüm sırası)
+  /// farklı, son bölümden sonraki sıra.
+  static final int starSeed = LandingSectionId.values.length;
 
   /// Telif satırındaki yıl; verilmezse uygulama saatine göre Türkiye'de
   /// içinde bulunulan yıl ([currentYearProvider], D-34).
@@ -121,43 +131,56 @@ class LandingFooter extends ConsumerWidget {
         ),
     ];
 
-    return DecoratedBox(
-      decoration: BoxDecoration(color: colors.brandDark),
-      child: Stack(
-        children: [
-          TfMaxWidthBox(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: TfSpacing.s64,
-                    bottom: TfSpacing.s40,
-                  ),
-                  child: _buildGrid(context, blocks),
-                ),
-                _FooterBottomBar(
-                  copyright: l10n.footerCopyright(
-                    '${year ?? ref.watch(currentYearProvider)}',
-                  ),
-                  onBackToTop: onBackToTop ?? () => _scrollToTop(context),
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            key: const ValueKey('landing-footer-light-line'),
-            left: 0,
-            right: 0,
-            top: 0,
-            height: TfSizes.accentBarThickness,
-            child: ExcludeSemantics(
-              child: DecoratedBox(
-                decoration: BoxDecoration(gradient: TfGradients.footerLine),
+    return TfSpaceBackdrop(
+      motion: TfSpaceMotion.twinkle,
+      child: DecoratedBox(
+        decoration: BoxDecoration(color: colors.brandDark),
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: TfStarField(
+                density: TfStarDensity.sparse,
+                seed: starSeed,
+                animated: true,
+                // Alt bilgide önceden yıldız yoktu: hareket azaltma açıkken
+                // çizilmez, görüntü bugünküyle aynı kalır.
+                motionOnly: true,
               ),
             ),
-          ),
-        ],
+            TfMaxWidthBox(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(
+                      top: TfSpacing.s64,
+                      bottom: TfSpacing.s40,
+                    ),
+                    child: _buildGrid(context, blocks),
+                  ),
+                  _FooterBottomBar(
+                    copyright: l10n.footerCopyright(
+                      '${year ?? ref.watch(currentYearProvider)}',
+                    ),
+                    onBackToTop: onBackToTop ?? () => _scrollToTop(context),
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              key: const ValueKey('landing-footer-light-line'),
+              left: 0,
+              right: 0,
+              top: 0,
+              height: TfSizes.accentBarThickness,
+              child: ExcludeSemantics(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(gradient: TfGradients.footerLine),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

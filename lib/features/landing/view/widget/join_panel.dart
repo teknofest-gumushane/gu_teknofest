@@ -14,6 +14,7 @@ import 'package:gu_teknofest/product/widget/tf_button.dart';
 import 'package:gu_teknofest/product/widget/tf_dot.dart';
 import 'package:gu_teknofest/product/widget/tf_external_link.dart';
 import 'package:gu_teknofest/product/widget/tf_orbit_rings.dart';
+import 'package:gu_teknofest/product/widget/tf_space_backdrop.dart';
 import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 
 /// Ekibimiz bölümünün altındaki koyu gradyanlı katılım paneli (#123).
@@ -22,6 +23,9 @@ import 'package:gu_teknofest/product/widget/tf_star_field.dart';
 /// sağda iletişim e-postası ve "Ekibe Katıl" butonu. Dar ekranda sağ blok
 /// başlığın altına iner. Arkada seyrek yıldızlar ve sağ üstte iki yörünge
 /// halkası vardır (süs; dokunmayı geçirir, ekran okuyucudan gizlidir).
+/// Yıldızlar yalnız sakin göz kırpar (D-52, [TfSpaceMotion.twinkle]):
+/// halkalar durağan; panel ekrandan çıkınca ya da hareket azaltma açıkken
+/// durur.
 class JoinPanel extends StatelessWidget {
   /// Katılım paneli oluşturur.
   const JoinPanel({
@@ -117,6 +121,13 @@ class JoinPanel extends StatelessWidget {
       ],
     );
 
+    return TfSpaceBackdrop(
+      motion: TfSpaceMotion.twinkle,
+      child: _buildSurface(context, heading, actions),
+    );
+  }
+
+  Widget _buildSurface(BuildContext context, Widget heading, Widget actions) {
     return DecoratedBox(
       key: const ValueKey('join-panel-surface'),
       decoration: BoxDecoration(
@@ -129,7 +140,11 @@ class JoinPanel extends StatelessWidget {
         child: Stack(
           children: [
             const Positioned.fill(
-              child: TfStarField(density: TfStarDensity.sparse, seed: 5),
+              child: TfStarField(
+                density: TfStarDensity.sparse,
+                seed: 5,
+                animated: true,
+              ),
             ),
             TfDecor.joinRingOuter.positioned(
               TfOrbitRings.ring(tone: TfOrbitTone.line),
